@@ -188,7 +188,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       <AnimatedGridBackdrop variant="console" />
 
       {/* Consumer Top Header */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+      <header className="sticky top-0 z-40 pt-safe px-safe bg-white/95 dark:bg-slate-900/92 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand + Consumer Badge */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">

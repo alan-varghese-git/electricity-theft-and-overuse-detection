@@ -137,18 +137,18 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen bg-mystic-atmosphere text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-hidden">
+    <div className="relative min-h-screen bg-mystic-atmosphere text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-clip">
       <ScrollProgressBar />
       <AnimatedGridBackdrop variant="hero" />
 
       {/* Top Bar */}
-      <motion.header
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-        className="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+      <header className="sticky top-0 z-30 pt-safe px-safe bg-white/95 dark:bg-slate-900/92 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+          className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6"
+        >
           <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
             <motion.svg
               whileHover={{ scale: 1.05 }}
@@ -210,8 +210,8 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               )}
             </motion.button>
           </div>
-        </div>
-      </motion.header>
+        </motion.div>
+      </header>
 
       {/* Main Authentication Container */}
       <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">

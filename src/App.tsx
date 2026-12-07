@@ -61,6 +61,10 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0e0d24' : '#ffffff');
+    }
     try {
       localStorage.setItem('voltwatch-theme-v2', theme);
     } catch {

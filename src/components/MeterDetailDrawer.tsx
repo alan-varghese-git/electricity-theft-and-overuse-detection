@@ -137,7 +137,7 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
         className="w-full max-w-full sm:max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 h-full overflow-y-auto flex flex-col shadow-2xl"
       >
         {/* Header */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 sticky top-0 z-10">
+        <div className="px-4 sm:px-6 pt-safe-drawer pb-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 sticky top-0 z-10">
           <div className="min-w-0 pr-2">
             <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
               <span className="font-bold text-slate-900 dark:text-white">{meter.id}</span>
