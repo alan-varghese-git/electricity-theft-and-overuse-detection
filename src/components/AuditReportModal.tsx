@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { X, Download, Printer } from 'lucide-react';
 import { Meter, Incident, Transformer } from '../types';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface AuditReportModalProps {
   meters: Meter[];
@@ -66,8 +68,22 @@ export const AuditReportModal: React.FC<AuditReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px]">
-      <div className="w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-[2px]"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
+      >
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -157,13 +173,13 @@ export const AuditReportModal: React.FC<AuditReportModalProps> = ({
           <button
             type="button"
             onClick={handleExportCSV}
-            className="min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            className="min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
           >
             <Download className="w-4 h-4" />
             <span>Download CSV</span>
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

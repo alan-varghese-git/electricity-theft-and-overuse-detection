@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   RotateCcw,
   Plus,
@@ -16,6 +17,7 @@ import {
   Database
 } from 'lucide-react';
 import { AuthSession } from '../types';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface NavbarProps {
   onOpenAddMeter: () => void;
@@ -55,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-colors duration-150">
+      <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 text-slate-900 dark:text-slate-100 transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Professional Custom SVG Brand Logo & Wordmark */}
           <a
@@ -77,24 +79,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-hidden="true"
             >
               {/* Outer Precision Hexagonal Shield */}
-              <rect width="36" height="36" rx="8" fill="#0F172A" />
+              <rect width="36" height="36" rx="8" fill="#060517" />
               <path
                 d="M18 4.5L29.5 10.8V25.2L18 31.5L6.5 25.2V10.8L18 4.5Z"
-                stroke="#334155"
+                stroke="#292849"
                 strokeWidth="1.2"
-                fill="#1E293B"
+                fill="#171633"
               />
               {/* Multi-Source Water Sine Wave */}
               <path
                 d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                stroke="#38BDF8"
-                strokeWidth="2"
+                stroke="#E37956"
+                strokeWidth="1.8"
                 strokeLinecap="round"
+                opacity="0.75"
               />
               {/* High-Voltage Precision Vector Bolt */}
               <path
                 d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
-                fill="#F59E0B"
+                fill="#D05B37"
               />
             </svg>
             <div>
@@ -115,48 +118,69 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('grid')}
-              className={`py-5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative py-5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'grid'
-                  ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white font-semibold'
-                  : 'border-transparent hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-slate-900 dark:text-white font-semibold'
+                  : 'hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Grid Telemetry
+              {activeTab === 'grid' && (
+                <motion.span
+                  layoutId="adminNavUnderline"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full"
+                />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('topology')}
-              className={`py-5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative py-5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'topology'
-                  ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white font-semibold'
-                  : 'border-transparent hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-slate-900 dark:text-white font-semibold'
+                  : 'hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Substations
+              {activeTab === 'topology' && (
+                <motion.span
+                  layoutId="adminNavUnderline"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full"
+                />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('incidents')}
-              className={`py-5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+              className={`relative py-5 transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'incidents'
-                  ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white font-semibold'
-                  : 'border-transparent hover:text-slate-900 dark:hover:text-white'
+                  ? 'text-slate-900 dark:text-white font-semibold'
+                  : 'hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <span>Incidents</span>
               {alertTotal > 0 && (
-                <span className="font-mono text-xs font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
+                <span className="font-mono text-xs font-semibold text-fire-600 dark:text-fire-400 tabular-nums">
                   ({alertTotal})
                 </span>
+              )}
+              {activeTab === 'incidents' && (
+                <motion.span
+                  layoutId="adminNavUnderline"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full"
+                />
               )}
             </button>
 
             <button
               type="button"
               onClick={onOpenXGBoost}
-              className="py-5 border-b-2 border-transparent hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="py-5 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               XGBoost Engine
             </button>
@@ -168,7 +192,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <select
               value={currentDataset}
               onChange={(e) => onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc')}
-              className="hidden md:block bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-900 dark:focus:border-slate-400 cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden md:block bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-fire-500 cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Select Grid Dataset"
             >
               <option value="sgcc">SGCC State Grid (28 Nodes)</option>
@@ -185,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-fire-400" />
               ) : (
                 <Moon className="w-4 h-4 text-slate-600" />
               )}
@@ -213,7 +237,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAddMeter}
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Meter</span>
@@ -248,84 +272,93 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Dropdown Panel for Quick Settings & Dataset Switcher */}
-        {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 space-y-3 animate-fade-in shadow-xl">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                Active Grid Dataset
-              </label>
-              <div className="relative">
-                <Database className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <select
-                  value={currentDataset}
-                  onChange={(e) => {
-                    onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-                >
-                  <option value="sgcc">SGCC State Grid (28 Nodes)</option>
-                  <option value="us_cities">US Cities Dataset (30 Nodes)</option>
-                  <option value="default">Greenwood Grid (12 Nodes)</option>
-                </select>
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              key="mobile-menu-panel"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+              className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-4 space-y-3 shadow-xl"
+            >
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                  Active Grid Dataset
+                </label>
+                <div className="relative">
+                  <Database className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={currentDataset}
+                    onChange={(e) => {
+                      onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+                  >
+                    <option value="sgcc">SGCC State Grid (28 Nodes)</option>
+                    <option value="us_cities">US Cities Dataset (30 Nodes)</option>
+                    <option value="default">Greenwood Grid (12 Nodes)</option>
+                  </select>
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  onOpenAddMeter();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="min-h-[44px] p-2.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Meter</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onOpenAuditReport();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="min-h-[44px] p-2.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export Audit</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onResetGrid();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="min-h-[44px] p-2.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Reset Baseline</span>
-              </button>
-
-              {onSignOut && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => {
-                    onSignOut();
+                    onOpenAddMeter();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="min-h-[44px] p-2.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] p-2.5 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
+                  <Plus className="w-4 h-4" />
+                  <span>Add Meter</span>
                 </button>
-              )}
-            </div>
-          </div>
-        )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenAuditReport();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="min-h-[44px] p-2.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Export Audit</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetGrid();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="min-h-[44px] p-2.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Reset Baseline</span>
+                </button>
+
+                {onSignOut && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSignOut();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="min-h-[44px] p-2.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Fixed Mobile Bottom Tab Bar (Visible on mobile screens < 1024px) */}
@@ -338,7 +371,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className={`flex-1 py-1.5 px-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer min-h-[44px] ${
             activeTab === 'grid'
-              ? 'text-slate-900 dark:text-white font-bold bg-slate-100 dark:bg-slate-800/80'
+              ? 'text-fire-600 dark:text-fire-400 font-bold bg-fire-500/10'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
@@ -354,7 +387,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className={`flex-1 py-1.5 px-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer min-h-[44px] ${
             activeTab === 'topology'
-              ? 'text-slate-900 dark:text-white font-bold bg-slate-100 dark:bg-slate-800/80'
+              ? 'text-fire-600 dark:text-fire-400 font-bold bg-fire-500/10'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
@@ -370,14 +403,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className={`flex-1 py-1.5 px-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer relative min-h-[44px] ${
             activeTab === 'incidents'
-              ? 'text-slate-900 dark:text-white font-bold bg-slate-100 dark:bg-slate-800/80'
+              ? 'text-fire-600 dark:text-fire-400 font-bold bg-fire-500/10'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
           <div className="relative">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             {alertTotal > 0 && (
-              <span className="absolute -top-1.5 -right-2.5 px-1 py-0.2 bg-rose-600 text-white font-mono text-[9px] font-bold rounded-full min-w-[14px] text-center leading-tight">
+              <span className="absolute -top-1.5 -right-2.5 px-1 py-0.2 bg-fire-500 text-white font-mono text-[9px] font-bold rounded-full min-w-[14px] text-center leading-tight">
                 {alertTotal}
               </span>
             )}

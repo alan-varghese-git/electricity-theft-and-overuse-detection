@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useState, useRef } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { StatsOverview } from './components/StatsOverview';
 import { SimulationBar } from './components/SimulationBar';
@@ -17,13 +18,14 @@ import { AuditReportModal } from './components/AuditReportModal';
 import { XGBoostModelModal } from './components/XGBoostModelModal';
 import { LoginPortal } from './components/LoginPortal';
 import { UserDashboard } from './components/UserDashboard';
+import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
+import { ScrollProgressBar, EASE_OUT_EXPO } from './components/MotionPrimitives';
 import { Meter, Incident, Transformer, AuthSession } from './types';
 import {
   subscribeToMeters,
   subscribeToIncidents,
   subscribeToTransformers,
   seedInitialGridDataIfEmpty,
-  resetGridToDefault,
   switchGridDataset,
   updateMeterSimulationReading,
   endFirebaseAuthSession,
@@ -41,15 +43,15 @@ export default function App() {
   // Active Authentication Session
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
 
-  // Theme State ('light' | 'dark') persisted in localStorage
+  // Theme State ('dark' | 'light') persisted in localStorage — defaults to Mystic Black dark theme
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      const saved = localStorage.getItem('voltwatch-theme');
+      const saved = localStorage.getItem('voltwatch-theme-v2');
       if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // ignore storage errors
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function App() {
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem('voltwatch-theme', theme);
+      localStorage.setItem('voltwatch-theme-v2', theme);
     } catch {
       // ignore storage errors
     }
@@ -241,15 +243,17 @@ export default function App() {
   // 1. Initial Login Gate: Ask user to sign in as Consumer User or Administrator
   if (!authSession) {
     return (
-      <LoginPortal
-        meters={meters}
-        currentDataset={currentDataset}
-        onSwitchDataset={handleSwitchDataset}
-        onAuthenticated={(session) => setAuthSession(session)}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        isLoadingData={isLoading}
-      />
+      <MotionConfig reducedMotion="user">
+        <LoginPortal
+          meters={meters}
+          currentDataset={currentDataset}
+          onSwitchDataset={handleSwitchDataset}
+          onAuthenticated={(session) => setAuthSession(session)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          isLoadingData={isLoading}
+        />
+      </MotionConfig>
     );
   }
 
@@ -257,156 +261,216 @@ export default function App() {
   if (authSession.role === 'user') {
     const userMeter = meters.find((m) => m.id === authSession.subjectId) || null;
     return (
-      <UserDashboard
-        session={authSession}
-        meter={userMeter}
-        allMeters={meters}
-        transformers={transformers}
-        incidents={incidents}
-        onSwitchUserMeter={handleSwitchUserMeter}
-        onSignOut={handleSignOut}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <MotionConfig reducedMotion="user">
+        <UserDashboard
+          session={authSession}
+          meter={userMeter}
+          allMeters={meters}
+          transformers={transformers}
+          incidents={incidents}
+          onSwitchUserMeter={handleSwitchUserMeter}
+          onSignOut={handleSignOut}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      </MotionConfig>
     );
   }
 
   // 3. Grid Administrator Interface
   return (
-    <div id="top" className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
-      <Navbar
-        onOpenAddMeter={() => setIsAddMeterOpen(true)}
-        onResetGrid={handleResetGrid}
-        onOpenAuditReport={() => setIsAuditReportOpen(true)}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        theftCount={theftCount}
-        overuseCount={overuseCount}
-        currentDataset={currentDataset}
-        onSwitchDataset={handleSwitchDataset}
-        onOpenXGBoost={() => setIsXGBoostOpen(true)}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        adminSession={authSession}
-        onSignOut={handleSignOut}
-      />
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+        <ScrollProgressBar />
+        <AnimatedGridBackdrop variant="console" />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-6">
-        {errorMessage && (
-          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200 flex items-center gap-3 text-xs">
-            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-            <div>{errorMessage}</div>
-          </div>
-        )}
-
-        <StatsOverview
-          meters={meters}
-          transformers={transformers}
-          onFilterByStatus={(filter) => {
-            setStatusFilter(filter);
-            setActiveTab('grid');
-          }}
-          activeFilter={statusFilter}
+        <Navbar
+          onOpenAddMeter={() => setIsAddMeterOpen(true)}
+          onResetGrid={handleResetGrid}
+          onOpenAuditReport={() => setIsAuditReportOpen(true)}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          theftCount={theftCount}
+          overuseCount={overuseCount}
+          currentDataset={currentDataset}
+          onSwitchDataset={handleSwitchDataset}
+          onOpenXGBoost={() => setIsXGBoostOpen(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          adminSession={authSession}
+          onSignOut={handleSignOut}
         />
 
-        <SimulationBar
-          meters={meters}
-          selectedMeter={selectedMeter}
-          onSelectMeter={setSelectedMeter}
-          isSimulating={isSimulating}
-          setIsSimulating={setIsSimulating}
-          simSpeed={simSpeed}
-          setSimSpeed={setSimSpeed}
-          simulationHour={simulationHour}
-          setSimulationHour={setSimulationHour}
-        />
-
-        {isLoading ? (
-          <div className="py-24 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
-            <Loader2 className="w-6 h-6 text-slate-900 dark:text-slate-100 animate-spin" />
-            <span className="text-xs">Loading smart grid telemetry...</span>
-          </div>
-        ) : (
-          <>
-            {activeTab === 'grid' && (
-              <MetersTable
-                meters={meters}
-                transformers={transformers}
-                selectedMeter={selectedMeter}
-                onSelectMeter={setSelectedMeter}
-                statusFilter={statusFilter}
-                setStatusFilter={setStatusFilter}
-              />
+        <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-6">
+          <AnimatePresence>
+            {errorMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200 flex items-center gap-3 text-xs"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                <div>{errorMessage}</div>
+              </motion.div>
             )}
+          </AnimatePresence>
 
-            {activeTab === 'topology' && (
-              <TopologyView
-                meters={meters}
-                transformers={transformers}
-                selectedMeter={selectedMeter}
-                onSelectMeter={setSelectedMeter}
-              />
-            )}
+          <StatsOverview
+            meters={meters}
+            transformers={transformers}
+            onFilterByStatus={(filter) => {
+              setStatusFilter(filter);
+              setActiveTab('grid');
+            }}
+            activeFilter={statusFilter}
+          />
 
-            {activeTab === 'incidents' && (
-              <IncidentDesk
-                incidents={incidents}
-                onSelectMeterById={handleSelectMeterById}
-              />
-            )}
-          </>
-        )}
-      </main>
+          <SimulationBar
+            meters={meters}
+            selectedMeter={selectedMeter}
+            onSelectMeter={setSelectedMeter}
+            isSimulating={isSimulating}
+            setIsSimulating={setIsSimulating}
+            simSpeed={simSpeed}
+            setSimSpeed={setSimSpeed}
+            simulationHour={simulationHour}
+            setSimulationHour={setSimulationHour}
+          />
 
-      {selectedMeter && (
-        <MeterDetailDrawer
-          meter={selectedMeter}
-          onClose={() => setSelectedMeter(null)}
-          onDispatchWorkOrder={(m) => setWorkOrderMeter(m)}
-          onMeterUpdated={(updated) => setSelectedMeter(updated)}
-          simulationHour={simulationHour}
-        />
-      )}
+          {isLoading ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="py-24 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 gap-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl"
+            >
+              <Loader2 className="w-6 h-6 text-fire-500 animate-spin" />
+              <span className="text-xs">Loading smart grid telemetry...</span>
+            </motion.div>
+          ) : (
+            <AnimatePresence mode="wait">
+              {activeTab === 'grid' && (
+                <motion.div
+                  key="tab-grid"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                >
+                  <MetersTable
+                    meters={meters}
+                    transformers={transformers}
+                    selectedMeter={selectedMeter}
+                    onSelectMeter={setSelectedMeter}
+                    statusFilter={statusFilter}
+                    setStatusFilter={setStatusFilter}
+                  />
+                </motion.div>
+              )}
 
-      {isAddMeterOpen && (
-        <AddMeterModal
-          onClose={() => setIsAddMeterOpen(false)}
-          existingCount={meters.length}
-          transformers={transformers}
-        />
-      )}
+              {activeTab === 'topology' && (
+                <motion.div
+                  key="tab-topology"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                >
+                  <TopologyView
+                    meters={meters}
+                    transformers={transformers}
+                    selectedMeter={selectedMeter}
+                    onSelectMeter={setSelectedMeter}
+                  />
+                </motion.div>
+              )}
 
-      {workOrderMeter && (
-        <WorkOrderModal
-          meter={workOrderMeter}
-          onClose={() => setWorkOrderMeter(null)}
-        />
-      )}
+              {activeTab === 'incidents' && (
+                <motion.div
+                  key="tab-incidents"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                >
+                  <IncidentDesk
+                    incidents={incidents}
+                    onSelectMeterById={handleSelectMeterById}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+        </main>
 
-      {isAuditReportOpen && (
-        <AuditReportModal
-          meters={meters}
-          incidents={incidents}
-          transformers={transformers}
-          onClose={() => setIsAuditReportOpen(false)}
-        />
-      )}
+        <AnimatePresence>
+          {selectedMeter && (
+            <MeterDetailDrawer
+              key="meter-detail-drawer"
+              meter={selectedMeter}
+              onClose={() => setSelectedMeter(null)}
+              onDispatchWorkOrder={(m) => setWorkOrderMeter(m)}
+              onMeterUpdated={(updated) => setSelectedMeter(updated)}
+              simulationHour={simulationHour}
+            />
+          )}
+        </AnimatePresence>
 
-      <XGBoostModelModal
-        isOpen={isXGBoostOpen}
-        onClose={() => setIsXGBoostOpen(false)}
-      />
+        <AnimatePresence>
+          {isAddMeterOpen && (
+            <AddMeterModal
+              key="add-meter-modal"
+              onClose={() => setIsAddMeterOpen(false)}
+              existingCount={meters.length}
+              transformers={transformers}
+            />
+          )}
+        </AnimatePresence>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-xs py-4 px-6 transition-colors duration-150">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div>
-            VoltWatch Admin Console · Signed in as <strong>{authSession.subjectId}</strong>
+        <AnimatePresence>
+          {workOrderMeter && (
+            <WorkOrderModal
+              key="work-order-modal"
+              meter={workOrderMeter}
+              onClose={() => setWorkOrderMeter(null)}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {isAuditReportOpen && (
+            <AuditReportModal
+              key="audit-report-modal"
+              meters={meters}
+              incidents={incidents}
+              transformers={transformers}
+              onClose={() => setIsAuditReportOpen(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {isXGBoostOpen && (
+            <XGBoostModelModal
+              key="xgboost-model-modal"
+              isOpen={isXGBoostOpen}
+              onClose={() => setIsXGBoostOpen(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        <footer className="relative z-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-slate-500 dark:text-slate-400 text-xs py-4 px-6 transition-colors duration-150">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>
+              VoltWatch Admin Console · Signed in as <strong>{authSession.subjectId}</strong>
+            </div>
+            <div className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+              Session: {authSession.id}
+            </div>
           </div>
-          <div className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
-            Session: {authSession.id}
-          </div>
-        </div>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }

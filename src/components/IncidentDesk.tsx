@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Incident, IncidentStatus } from '../types';
 import { ExternalLink } from 'lucide-react';
 import { updateIncident } from '../services/firestoreService';
+import { ScrollReveal } from './MotionPrimitives';
 
 interface IncidentDeskProps {
   incidents: Incident[];
@@ -28,7 +30,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
+    <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
       <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -51,13 +53,22 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`min-h-[36px] sm:min-h-0 flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center ${
+                className={`relative min-h-[36px] sm:min-h-0 flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center ${
                   isActive
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs'
+                    ? 'text-fire-600 dark:text-fire-400 font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {st} ({count})
+                {isActive && (
+                  <motion.span
+                    layoutId="incidentStatusFilter"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">
+                  {st} ({count})
+                </span>
               </button>
             );
           })}
@@ -70,12 +81,14 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
             No incidents found in this status category.
           </div>
         ) : (
-          filteredIncidents.map((inc) => {
+          filteredIncidents.map((inc, idx) => {
             const isTheft = inc.type === 'theft';
 
             return (
-              <div
+              <ScrollReveal
                 key={inc.id}
+                delay={Math.min(idx * 0.04, 0.2)}
+                yOffset={10}
                 className="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
               >
                 <div className="space-y-1 flex-1">
@@ -85,7 +98,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectMeterById(inc.meterId)}
-                      className="font-mono font-semibold text-sky-700 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      className="font-mono font-semibold text-fire-600 dark:text-fire-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                     >
                       {inc.meterId}
                       <ExternalLink className="w-3 h-3" />
@@ -146,7 +159,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
                   <select
                     value={inc.inspectorAssigned || 'Field Unit A-101'}
                     onChange={(e) => handleAssignInspector(inc.id, e.target.value)}
-                    className="min-h-[38px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-slate-900 dark:focus:border-slate-400 cursor-pointer"
+                    className="min-h-[38px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-fire-500 cursor-pointer"
                   >
                     <option value="Field Unit A-101">Field Unit A-101</option>
                     <option value="Field Unit B-204">Field Unit B-204</option>
@@ -154,7 +167,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
                     <option value="Grid Audit Unit D-12">Grid Audit Unit D-12</option>
                   </select>
                 </div>
-              </div>
+              </ScrollReveal>
             );
           })
         )}

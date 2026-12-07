@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Play,
   Pause,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Meter } from '../types';
 import { updateMeterSimulationReading } from '../services/firestoreService';
+import { ScrollReveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface SimulationBarProps {
   meters: Meter[];
@@ -112,7 +114,11 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 mb-5 transition-colors duration-150 shadow-xs overflow-hidden">
+    <ScrollReveal
+      delay={0.05}
+      yOffset={12}
+      className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 mb-5 transition-colors duration-150 shadow-xs overflow-hidden"
+    >
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 min-w-0">
         {/* Left: Target Meter Selection & Scenario Injection Controls */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto min-w-0">
@@ -146,7 +152,7 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
                     if (found) onSelectMeter(found);
                   }
                 }}
-                className="w-full min-w-0 max-w-full min-h-[42px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-3 pr-8 py-2 sm:py-1.5 text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-900 dark:focus:border-slate-400 cursor-pointer appearance-none truncate"
+                className="w-full min-w-0 max-w-full min-h-[42px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-3 pr-8 py-2 sm:py-1.5 text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-fire-500 cursor-pointer appearance-none truncate"
               >
                 {meters.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -226,8 +232,8 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
               onClick={() => setIsSimulating(!isSimulating)}
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isSimulating
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'
+                  ? 'bg-fire-500 hover:bg-fire-600 text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
               }`}
             >
               {isSimulating ? (
@@ -247,12 +253,21 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
       </div>
 
       {/* Inline Feedback Banner */}
-      {statusFeedback && (
-        <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs font-mono text-slate-700 dark:text-slate-300">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{statusFeedback}</span>
-        </div>
-      )}
-    </div>
+      <AnimatePresence>
+        {statusFeedback && (
+          <motion.div
+            key="sim-feedback"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+            className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs font-mono text-slate-700 dark:text-slate-300"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span>{statusFeedback}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </ScrollReveal>
   );
 };

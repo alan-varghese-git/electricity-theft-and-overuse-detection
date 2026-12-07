@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  Zap,
-  Droplets,
   AlertTriangle,
   Flame,
   ShieldCheck,
@@ -10,13 +9,12 @@ import {
   LogOut,
   Sun,
   Moon,
-  Clock,
-  DollarSign,
-  Activity,
   RotateCcw
 } from 'lucide-react';
 import { AuthSession, Incident, Meter, Transformer } from '../types';
 import { updateMeterSimulationReading } from '../services/firestoreService';
+import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
+import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface UserDashboardProps {
   session: AuthSession;
@@ -56,7 +54,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           <button
             type="button"
             onClick={onSignOut}
-            className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white transition-colors cursor-pointer"
           >
             Return to Login
           </button>
@@ -183,9 +181,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const sanctionedY = chartHeight - (meter.sanctionedLoadKw / maxPower) * (chartHeight - 36) - 18;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+    <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+      <ScrollProgressBar />
+      <AnimatedGridBackdrop variant="console" />
+
       {/* Consumer Top Header */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand + Consumer Badge */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -198,22 +199,23 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               className="shrink-0"
               aria-hidden="true"
             >
-              <rect width="36" height="36" rx="8" fill="#0F172A" />
+              <rect width="36" height="36" rx="8" fill="#060517" />
               <path
                 d="M18 4.5L29.5 10.8V25.2L18 31.5L6.5 25.2V10.8L18 4.5Z"
-                stroke="#334155"
+                stroke="#292849"
                 strokeWidth="1.2"
-                fill="#1E293B"
+                fill="#171633"
               />
               <path
                 d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                stroke="#38BDF8"
-                strokeWidth="2"
+                stroke="#E37956"
+                strokeWidth="1.8"
                 strokeLinecap="round"
+                opacity="0.75"
               />
               <path
                 d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
-                fill="#F59E0B"
+                fill="#D05B37"
               />
             </svg>
             <div className="min-w-0">
@@ -266,7 +268,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-fire-400" />
               ) : (
                 <Moon className="w-4 h-4 text-slate-600" />
               )}
@@ -275,7 +277,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -284,10 +286,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
         {/* Account Profile & Status Banner */}
-        <div
-          className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+          className={`p-4 rounded-xl border backdrop-blur-sm flex flex-col md:flex-row md:items-center justify-between gap-4 ${
             isTheft
               ? 'bg-rose-50/70 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100'
               : isOveruse
@@ -335,10 +340,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               Tariff: {meter.consumerType} · Sanctioned Limit: {meter.sanctionedLoadKw.toFixed(1)} kW
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* 5 Key Consumer Usage Statistics Cards */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
+        <ScrollReveal
+          delay={0.05}
+          yOffset={14}
+          className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs"
+        >
           <div className="grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
             {/* 1. Real-Time Power Demand */}
             <div className="p-3.5 sm:p-4">
@@ -346,7 +355,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 Current Power Draw
               </div>
               <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
-                {meter.currentPowerKw.toFixed(2)}{' '}
+                <AnimatedCounter value={meter.currentPowerKw} decimals={2} />{' '}
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">kW</span>
               </div>
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
@@ -360,7 +369,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 24-Hour Energy Usage
               </div>
               <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
-                {dailyEnergyKwh.toFixed(1)}{' '}
+                <AnimatedCounter value={dailyEnergyKwh} decimals={1} />{' '}
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">kWh</span>
               </div>
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums truncate">
@@ -374,7 +383,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 Water Usage (24h)
               </div>
               <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
-                {dailyWaterLiters.toFixed(0)}{' '}
+                <AnimatedCounter value={dailyWaterLiters} decimals={0} />{' '}
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">Liters</span>
               </div>
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums truncate">
@@ -388,7 +397,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 Est. Monthly Bill (30d)
               </div>
               <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
-                ${estimatedTotalMonthlyBill.toFixed(2)}
+                <AnimatedCounter value={estimatedTotalMonthlyBill} decimals={2} prefix="$" />
               </div>
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums truncate">
                 Elec ${estimatedMonthlyEnergyCost.toFixed(0)} · Water ${estimatedMonthlyWaterCost.toFixed(0)}
@@ -408,12 +417,15 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Chart & Self-Service Appliance Controls Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* 24-Hour Diurnal Load & Water Chart */}
-          <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <ScrollReveal
+            delay={0.08}
+            className="lg:col-span-8 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between"
+          >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
@@ -431,13 +443,22 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       key={mode}
                       type="button"
                       onClick={() => setChartMetric(mode)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
+                      className={`relative px-2.5 py-1 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
                         chartMetric === mode
-                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold'
+                          ? 'text-fire-600 dark:text-fire-400 font-semibold'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      {mode === 'both' ? 'Combined' : mode === 'power' ? 'Power (kW)' : 'Water (L/h)'}
+                      {chartMetric === mode && (
+                        <motion.span
+                          layoutId="consumerChartToggle"
+                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">
+                        {mode === 'both' ? 'Combined' : mode === 'power' ? 'Power (kW)' : 'Water (L/h)'}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -463,12 +484,30 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                 {/* Water Polyline */}
                 {(chartMetric === 'both' || chartMetric === 'water') && waterPoints && (
-                  <polyline fill="none" stroke="#0ea5e9" strokeWidth="2.2" points={waterPoints} />
+                  <motion.polyline
+                    key={`water-${meter.id}-${chartMetric}`}
+                    fill="none"
+                    stroke="#0ea5e9"
+                    strokeWidth="2.2"
+                    points={waterPoints}
+                    initial={{ pathLength: 0, opacity: 0.4 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
+                  />
                 )}
 
                 {/* Power Polyline */}
                 {(chartMetric === 'both' || chartMetric === 'power') && powerPoints && (
-                  <polyline fill="none" stroke="#f59e0b" strokeWidth="2.4" points={powerPoints} />
+                  <motion.polyline
+                    key={`power-${meter.id}-${chartMetric}`}
+                    fill="none"
+                    stroke="#d05b37"
+                    strokeWidth="2.5"
+                    points={powerPoints}
+                    initial={{ pathLength: 0, opacity: 0.4 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  />
                 )}
               </svg>
 
@@ -493,15 +532,15 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50">
                 <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">Peak Hours (06–09, 17–22)</div>
-                <div className="font-bold text-amber-600 dark:text-amber-400 mt-0.5">{onPeakKwh.toFixed(1)} kWh</div>
+                <div className="font-bold text-fire-600 dark:text-fire-400 mt-0.5">{onPeakKwh.toFixed(1)} kWh</div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Usage Summary & Consumer Controls */}
-          <div className="lg:col-span-4 space-y-5">
+          <ScrollReveal delay={0.14} className="lg:col-span-4 space-y-5">
             {/* Consumer Load & Mode Controls */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xs">
+            <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xs">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Household Mode &amp; Load Controls
@@ -556,16 +595,24 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 </button>
               </div>
 
-              {feedbackMessage && (
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>{feedbackMessage}</span>
-                </div>
-              )}
+              <AnimatePresence>
+                {feedbackMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                    className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-2"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{feedbackMessage}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Billing & Contract Summary Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs">
+            <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Billing &amp; Contract Breakdown
               </h3>
@@ -595,11 +642,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* 24-Hour Hourly Usage Log Table */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+        <ScrollReveal className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
           <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -664,10 +711,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </tbody>
             </table>
           </div>
-        </div>
+        </ScrollReveal>
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-xs py-4 px-6">
+      <footer className="relative z-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-slate-500 dark:text-slate-400 text-xs py-4 px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
             VoltWatch Consumer Portal · Logged in as <strong>{meter.consumerName}</strong> ({meter.id})

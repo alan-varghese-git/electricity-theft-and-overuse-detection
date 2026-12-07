@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   X,
   Cpu,
@@ -17,6 +18,7 @@ import {
   runXGBoostInference,
   extractXGBoostFeatures,
 } from '../services/xgboostEngine';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface XGBoostModelModalProps {
   isOpen: boolean;
@@ -54,12 +56,26 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
   const probOveruse = (livePrediction.classProbabilities.overuse * 100).toFixed(1);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-2.5 sm:p-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-2.5 sm:p-4"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+      >
         {/* Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-400 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-fire-500/10 dark:bg-fire-500/15 border border-fire-500/30 flex items-center justify-center text-fire-600 dark:text-fire-400 shrink-0">
               <Cpu className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -130,7 +146,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
           <div className="p-5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-700/80 pb-3">
               <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <Sliders className="w-4 h-4 text-fire-600 dark:text-fire-400" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Interactive Live Inference Sandbox
                 </h3>
@@ -146,7 +162,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                 <div>
                   <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
                     <span className="flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-amber-500" />
+                      <Zap className="w-3.5 h-3.5 text-fire-500" />
                       Active Power (kW)
                     </span>
                     <span className="font-mono font-bold text-slate-900 dark:text-white">{simPower.toFixed(2)} kW</span>
@@ -158,7 +174,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                     step="0.02"
                     value={simPower}
                     onChange={(e) => setSimPower(parseFloat(e.target.value))}
-                    className="w-full accent-blue-600 cursor-pointer"
+                    className="w-full accent-fire-500 cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
                     <span>0.00 kW (Bypass)</span>
@@ -170,7 +186,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                 <div>
                   <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
                     <span className="flex items-center gap-1.5">
-                      <Droplets className="w-3.5 h-3.5 text-blue-500" />
+                      <Droplets className="w-3.5 h-3.5 text-sky-500" />
                       Water AMI Flow (L/h)
                     </span>
                     <span className="font-mono font-bold text-slate-900 dark:text-white">{simWater.toFixed(1)} L/h</span>
@@ -182,7 +198,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                     step="0.5"
                     value={simWater}
                     onChange={(e) => setSimWater(parseFloat(e.target.value))}
-                    className="w-full accent-blue-600 cursor-pointer"
+                    className="w-full accent-fire-500 cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
                     <span>0.0 L/h (Vacation)</span>
@@ -197,7 +213,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                     <select
                       value={simSanctioned}
                       onChange={(e) => setSimSanctioned(parseFloat(e.target.value))}
-                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white font-mono focus:outline-none focus:border-fire-500"
                     >
                       <option value="3.0">3.0 kW (Standard)</option>
                       <option value="4.0">4.0 kW (Enhanced)</option>
@@ -211,7 +227,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                     <select
                       value={simHours}
                       onChange={(e) => setSimHours(parseInt(e.target.value))}
-                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-white font-mono focus:outline-none focus:border-fire-500"
                     >
                       <option value="0">0 hrs (Momentary)</option>
                       <option value="1">1 hr sustained</option>
@@ -327,7 +343,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                     </div>
                     <div>
                       <span className="text-slate-500 dark:text-slate-400">Confidence: </span>
-                      <span className="font-bold text-blue-700 dark:text-blue-400">{(livePrediction.confidence * 100).toFixed(1)}%</span>
+                      <span className="font-bold text-fire-600 dark:text-fire-400">{(livePrediction.confidence * 100).toFixed(1)}%</span>
                     </div>
                   </div>
                 </div>
@@ -378,13 +394,13 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                     <div
                       className={`h-full ${
                         idx === 0
-                          ? 'bg-blue-600'
+                          ? 'bg-fire-500'
                           : idx === 1
-                          ? 'bg-amber-500'
+                          ? 'bg-fire-400'
                           : idx === 2
-                          ? 'bg-cyan-500'
+                          ? 'bg-sky-500'
                           : idx === 3
-                          ? 'bg-indigo-500'
+                          ? 'bg-amber-500'
                           : 'bg-slate-400'
                       }`}
                       style={{ width: `${item.globalGain}%` }}
@@ -409,7 +425,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
                   <th className="py-2.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Evaluation Metric</th>
                   <th className="py-2.5 px-4 font-semibold text-slate-500 dark:text-slate-400">Single-Utility Baseline (SGCC)</th>
-                  <th className="py-2.5 px-4 font-semibold text-blue-700 dark:text-blue-400">VoltWatch Multi-Source XGBoost</th>
+                  <th className="py-2.5 px-4 font-semibold text-fire-600 dark:text-fire-400">VoltWatch Multi-Source XGBoost</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -427,7 +443,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
           {/* Mathematical Formulation */}
           <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2">
             <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <Binary className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Binary className="w-4 h-4 text-fire-600 dark:text-fire-400" />
               Mathematical Objective Function &amp; Second-Order Taylor Optimization
             </h4>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -450,12 +466,12 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg font-semibold text-xs hover:bg-slate-800 dark:hover:bg-slate-200 transition cursor-pointer shrink-0 shadow-xs"
+            className="min-h-[44px] px-4 py-2 bg-fire-500 hover:bg-fire-600 text-white rounded-lg font-semibold text-xs transition cursor-pointer shrink-0 shadow-xs"
           >
             Close Inspector
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

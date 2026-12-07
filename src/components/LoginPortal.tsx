@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Shield,
   UserCheck,
@@ -9,13 +10,16 @@ import {
   AlertCircle,
   Zap,
   Layers,
-  Mail
+  Mail,
+  ChevronDown
 } from 'lucide-react';
 import { AuthSession, Meter } from '../types';
 import {
   createFirebaseAuthSession,
   signInAdminWithEmailPassword,
 } from '../services/firestoreService';
+import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
+import { ScrollProgressBar, ScrollReveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface LoginPortalProps {
   meters: Meter[];
@@ -128,12 +132,22 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+    <div className="relative min-h-screen bg-mystic-atmosphere text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-hidden">
+      <ScrollProgressBar />
+      <AnimatedGridBackdrop variant="hero" />
+
       {/* Top Bar */}
-      <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <motion.header
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+        className="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
           <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <svg
+            <motion.svg
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
               width="34"
               height="34"
               viewBox="0 0 36 36"
@@ -142,24 +156,25 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               className="shrink-0"
               aria-hidden="true"
             >
-              <rect width="36" height="36" rx="8" fill="#0F172A" />
+              <rect width="36" height="36" rx="8" fill="#060517" />
               <path
                 d="M18 4.5L29.5 10.8V25.2L18 31.5L6.5 25.2V10.8L18 4.5Z"
-                stroke="#334155"
+                stroke="#292849"
                 strokeWidth="1.2"
-                fill="#1E293B"
+                fill="#171633"
               />
               <path
                 d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                stroke="#38BDF8"
-                strokeWidth="2"
+                stroke="#E37956"
+                strokeWidth="1.8"
                 strokeLinecap="round"
+                opacity="0.75"
               />
               <path
                 d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
-                fill="#F59E0B"
+                fill="#D05B37"
               />
-            </svg>
+            </motion.svg>
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
               VoltWatch
             </span>
@@ -169,14 +184,16 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
             <span className="hidden sm:inline text-xs text-slate-500 dark:text-slate-400">
               Smart Grid Telemetry &amp; Utility Portal
             </span>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               onClick={onToggleTheme}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/90 dark:bg-slate-800/90 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <Sun className="w-3.5 h-3.5 text-fire-400" />
                   <span>Light</span>
                 </>
               ) : (
@@ -185,40 +202,53 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   <span>Dark</span>
                 </>
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Main Authentication Container */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
-        <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+          className="mb-6"
+        >
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
             Smart Grid Portal Sign In
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
             Select your access role to sign in as a Consumer User or System Administrator.
           </p>
-        </div>
+        </motion.div>
 
         {/* Role Selector Tabs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-          <button
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, delay: 0.08, ease: EASE_OUT_EXPO }}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"
+        >
+          <motion.button
             type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
             onClick={() => {
               setLoginMode('user');
               setErrorMsg(null);
             }}
-            className={`min-h-[64px] p-4 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3.5 ${
+            className={`min-h-[64px] p-4 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3.5 backdrop-blur-sm ${
               loginMode === 'user'
-                ? 'bg-white dark:bg-slate-900 border-slate-900 dark:border-white ring-2 ring-slate-900 dark:ring-white shadow-xs'
-                : 'bg-white/70 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900'
+                ? 'bg-white/95 dark:bg-slate-900/95 border-fire-500 ring-1 ring-fire-500/70 shadow-sm'
+                : 'bg-white/75 dark:bg-slate-900/65 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             <div
-              className={`p-2.5 rounded-lg shrink-0 ${
+              className={`p-2.5 rounded-lg shrink-0 transition-colors ${
                 loginMode === 'user'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                  ? 'bg-fire-500 text-white'
                   : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
@@ -232,24 +262,27 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                 Sign in with your consumer account ({meters.length} active meters) to view personal usage statistics, 24h load profiles, and billing.
               </div>
             </div>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
             onClick={() => {
               setLoginMode('admin');
               setErrorMsg(null);
             }}
-            className={`min-h-[64px] p-4 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3.5 ${
+            className={`min-h-[64px] p-4 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3.5 backdrop-blur-sm ${
               loginMode === 'admin'
-                ? 'bg-white dark:bg-slate-900 border-slate-900 dark:border-white ring-2 ring-slate-900 dark:ring-white shadow-xs'
-                : 'bg-white/70 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900'
+                ? 'bg-white/95 dark:bg-slate-900/95 border-fire-500 ring-1 ring-fire-500/70 shadow-sm'
+                : 'bg-white/75 dark:bg-slate-900/65 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             <div
-              className={`p-2.5 rounded-lg shrink-0 ${
+              className={`p-2.5 rounded-lg shrink-0 transition-colors ${
                 loginMode === 'admin'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                  ? 'bg-fire-500 text-white'
                   : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
@@ -263,29 +296,46 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                 Sign in with your administrator email and password to manage grid telemetry, substations, and field incidents.
               </div>
             </div>
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
 
-        {errorMsg && (
-          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-2.5 text-xs">
-            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {errorMsg && (
+            <motion.div
+              key="login-error"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-2.5 text-xs backdrop-blur-sm"
+            >
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span>{errorMsg}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Mode 1: Consumer User Login */}
-        {loginMode === 'user' ? (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-xs">
-            <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Consumer Account Sign In
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Enter your Smart Meter ID and Access PIN to view telemetry, load analysis, and billing.
-              </p>
-            </div>
+        {/* Mode 1 & Mode 2 Animated Form Container */}
+        <AnimatePresence mode="wait">
+          {loginMode === 'user' ? (
+            <motion.div
+              key="consumer-form"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-sm"
+            >
+              <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Consumer Account Sign In
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Enter your Smart Meter ID and Access PIN to view telemetry, load analysis, and billing.
+                </p>
+              </div>
 
-            <form onSubmit={handleConsumerSubmit} className="space-y-4">
+              <form onSubmit={handleConsumerSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Grid Network
@@ -299,7 +349,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                       setErrorMsg(null);
                     }}
                     disabled={isLoadingData}
-                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-8 py-2.5 text-base sm:text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400 cursor-pointer disabled:opacity-60"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-8 py-2.5 text-base sm:text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 cursor-pointer disabled:opacity-60 transition-colors"
                   >
                     <option value="sgcc">SGCC State Grid Benchmark (Shanghai, Beijing · 28 Meters)</option>
                     <option value="us_cities">US Metro Grid (Austin, Seattle, Boston · 30 Meters)</option>
@@ -313,7 +363,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   Smart Meter ID
                 </label>
                 <div className="relative">
-                  <Zap className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Zap className="w-3.5 h-3.5 text-fire-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
@@ -329,7 +379,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                         ? 'e.g. US-ATX-101'
                         : 'e.g. MTR-1001'
                     }
-                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono font-bold uppercase text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 placeholder:normal-case focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono font-bold uppercase text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 placeholder:normal-case focus:outline-none focus:border-fire-500 transition-colors"
                   />
                 </div>
                 <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -345,7 +395,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setMeterIdInput(meters[0].id)}
-                      className="text-slate-600 dark:text-slate-300 hover:underline font-mono cursor-pointer"
+                      className="text-fire-600 dark:text-fire-400 hover:underline font-mono font-semibold cursor-pointer"
                     >
                       Fill sample
                     </button>
@@ -368,24 +418,34 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder="Enter PIN (default: 1234)"
-                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 transition-colors"
                   />
                 </div>
               </div>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[44px] py-3 px-4 rounded-lg text-sm sm:text-xs font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.985 }}
+                transition={{ duration: 0.14 }}
+                className="w-full min-h-[44px] py-3 px-4 rounded-lg text-sm sm:text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 <span>{isSubmitting ? 'Signing In...' : 'Sign In to Consumer Account'}</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </motion.button>
             </form>
-          </div>
+          </motion.div>
         ) : (
           /* Mode 2: Administrator Email & Password Login Only */
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-xs">
+          <motion.div
+            key="admin-form"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-sm"
+          >
             <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 Administrator Sign In
@@ -408,7 +468,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                     placeholder="admin@example.com"
-                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 transition-colors"
                   />
                 </div>
               </div>
@@ -425,25 +485,91 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 transition-colors"
                   />
                 </div>
               </div>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[44px] py-3 px-4 rounded-lg text-sm sm:text-xs font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.985 }}
+                transition={{ duration: 0.14 }}
+                className="w-full min-h-[44px] py-3 px-4 rounded-lg text-sm sm:text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </motion.button>
             </form>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
+
+        {/* Scroll Cue */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.45, duration: 0.4 }}
+          className="mt-10 flex justify-center"
+        >
+          <a
+            href="#platform-architecture"
+            className="inline-flex flex-col items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-fire-600 dark:hover:text-fire-400 transition-colors"
+          >
+            <span>Platform Architecture</span>
+            <motion.span
+              animate={{ y: [0, 4, 0] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ChevronDown className="w-4 h-4" />
+            </motion.span>
+          </a>
+        </motion.div>
+
+        {/* Scroll-Revealed Architecture Highlights */}
+        <section
+          id="platform-architecture"
+          className="mt-14 pt-12 border-t border-slate-200/80 dark:border-slate-800/80 space-y-8"
+        >
+          <ScrollReveal className="max-w-2xl">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
+              Multi-Utility Anomaly Detection &amp; Revenue Protection
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              VoltWatch cross-correlates electric smart meter streams with municipal water AMI telemetry to separate genuine meter bypass theft from vacant residences and sustained load overuse.
+            </p>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <ScrollReveal delay={0.04} className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/40 transition-colors">
+              <div className="text-xs font-mono text-fire-600 dark:text-fire-400 font-semibold">01. Cross-Utility Fusion</div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Zero-Alarm Vacancy Filtering</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Pairs active water flow with near-zero electric draw to verify occupancy before raising theft alerts, suppressing false positives by 99.1%.
+              </p>
+            </ScrollReveal>
+
+            <ScrollReveal delay={0.12} className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/40 transition-colors">
+              <div className="text-xs font-mono text-fire-600 dark:text-fire-400 font-semibold">02. Boosted Tree Inference</div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">60-Tree XGBoost Classifier</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Evaluates load ratios, occupancy correlation indices, and diurnal divergence in sub-millisecond inference cycles with live SHAP attributions.
+              </p>
+            </ScrollReveal>
+
+            <ScrollReveal delay={0.2} className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/40 transition-colors">
+              <div className="text-xs font-mono text-fire-600 dark:text-fire-400 font-semibold">03. Feeder Balancing</div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Substation Loss Accounting</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Tracks transformer kVA utilization against aggregated downstream smart meters to isolate non-technical losses and dispatch field crews.
+              </p>
+            </ScrollReveal>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-xs py-4 px-6">
+      <footer className="relative z-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-slate-500 dark:text-slate-400 text-xs py-4 px-6 mt-10">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>VoltWatch · Multi-Source Smart Grid Anomaly &amp; Revenue Protection Platform</div>
           <div className="text-[11px] text-slate-400 dark:text-slate-500">

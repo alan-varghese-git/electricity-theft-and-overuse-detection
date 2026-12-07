@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { X, Send, CheckCircle2 } from 'lucide-react';
 import { Meter } from '../types';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface WorkOrderModalProps {
   meter: Meter | null;
@@ -26,8 +28,22 @@ export const WorkOrderModal: React.FC<WorkOrderModalProps> = ({ meter, onClose }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px]">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-[2px]"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
+      >
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
             Create Field Inspection Work Order
@@ -73,7 +89,7 @@ export const WorkOrderModal: React.FC<WorkOrderModalProps> = ({ meter, onClose }
               <select
                 value={inspector}
                 onChange={(e) => setInspector(e.target.value)}
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500"
               >
                 <option value="Field Unit A-101">Field Unit A-101 (Revenue Protection)</option>
                 <option value="Field Unit B-204">Field Unit B-204 (Substation Engineering)</option>
@@ -87,7 +103,7 @@ export const WorkOrderModal: React.FC<WorkOrderModalProps> = ({ meter, onClose }
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500"
               >
                 <option value="Urgent / Immediate Dispatch">Urgent / Immediate Dispatch</option>
                 <option value="High (Within 4 Hours)">High (Within 4 Hours)</option>
@@ -101,7 +117,7 @@ export const WorkOrderModal: React.FC<WorkOrderModalProps> = ({ meter, onClose }
                 rows={3}
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
-                className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400 leading-relaxed"
+                className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 leading-relaxed"
               />
             </div>
 
@@ -115,7 +131,7 @@ export const WorkOrderModal: React.FC<WorkOrderModalProps> = ({ meter, onClose }
               </button>
               <button
                 type="submit"
-                className="min-h-[44px] px-5 py-2 rounded-lg font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="min-h-[44px] px-5 py-2 rounded-lg font-semibold bg-fire-500 hover:bg-fire-600 text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Dispatch Work Order</span>
@@ -123,7 +139,7 @@ export const WorkOrderModal: React.FC<WorkOrderModalProps> = ({ meter, onClose }
             </div>
           </form>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

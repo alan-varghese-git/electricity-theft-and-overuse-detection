@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Meter, Transformer } from '../types';
 import { Zap, Droplets } from 'lucide-react';
+import { ScrollReveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface TopologyViewProps {
   meters: Meter[];
@@ -16,7 +18,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
   onSelectMeter,
 }) => {
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5 mb-6 transition-colors duration-150 shadow-xs">
+    <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5 mb-6 transition-colors duration-150 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-5 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -39,7 +41,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {transformers.map((tx) => {
+        {transformers.map((tx, txIndex) => {
           const childMeters = meters.filter((m) => m.transformerId === tx.id);
           const totalMeterLoad = childMeters.reduce((acc, m) => acc + (m.currentPowerKw || 0), 0);
           const feederLoad = Math.max(tx.currentLoadKw, totalMeterLoad + 2.4);
@@ -50,8 +52,10 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
           const loadCapacityRatio = Math.round((feederLoad / tx.capacityKva) * 100);
 
           return (
-            <div
+            <ScrollReveal
               key={tx.id}
+              delay={Math.min(txIndex * 0.06, 0.24)}
+              yOffset={16}
               className={`rounded-xl border p-4 transition-colors ${
                 hasTheft
                   ? 'border-rose-200 dark:border-rose-900/70 bg-rose-50/15 dark:bg-rose-950/15'
@@ -88,9 +92,13 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
                   <span>{loadCapacityRatio}%</span>
                 </div>
                 <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      loadCapacityRatio > 85 ? 'bg-amber-500' : 'bg-slate-800 dark:bg-slate-200'
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+                    className={`h-full rounded-full origin-left ${
+                      loadCapacityRatio > 85 ? 'bg-amber-500' : 'bg-fire-500'
                     }`}
                     style={{ width: `${Math.min(100, loadCapacityRatio)}%` }}
                   />
@@ -128,13 +136,16 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
                   }
 
                   if (isSelected) {
-                    statusCard += ' ring-2 ring-slate-900 dark:ring-white border-slate-900 dark:border-white';
+                    statusCard += ' ring-2 ring-fire-500 border-fire-500';
                   }
 
                   return (
-                    <button
+                    <motion.button
                       key={meter.id}
                       type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
                       onClick={() => onSelectMeter(meter)}
                       className={`min-h-[64px] p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${statusCard}`}
                     >
@@ -153,7 +164,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
 
                       <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] font-mono tabular-nums">
                         <span className="flex items-center gap-0.5 text-slate-800 dark:text-slate-200">
-                          <Zap className="w-2.5 h-2.5 text-amber-500" />
+                          <Zap className="w-2.5 h-2.5 text-fire-500" />
                           {meter.currentPowerKw.toFixed(1)} kW
                         </span>
                         <span className="flex items-center gap-0.5 text-slate-600 dark:text-slate-400">
@@ -161,7 +172,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
                           {meter.currentWaterLph.toFixed(0)} L/h
                         </span>
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -172,7 +183,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
                 </div>
                 <div>{childMeters.length} connected meters</div>
               </div>
-            </div>
+            </ScrollReveal>
           );
         })}
       </div>

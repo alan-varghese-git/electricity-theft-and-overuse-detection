@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { ConsumerType, Transformer } from '../types';
 import { addCustomMeter } from '../services/firestoreService';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface AddMeterModalProps {
   onClose: () => void;
@@ -59,8 +61,22 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px]">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-[2px]"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
+      >
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
             Add New Smart Meter Node
@@ -89,7 +105,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
                 value={meterId}
                 onChange={(e) => setMeterId(e.target.value)}
                 required
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-fire-500"
               />
             </div>
             <div>
@@ -97,7 +113,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
               <select
                 value={transformerId}
                 onChange={(e) => setTransformerId(e.target.value)}
-                className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-fire-500"
               >
                 {transformers.length > 0 ? (
                   transformers.map((tx) => (
@@ -127,7 +143,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
               value={consumerName}
               onChange={(e) => setConsumerName(e.target.value)}
               required
-              className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+              className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-fire-500"
             />
           </div>
 
@@ -139,7 +155,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
                 placeholder="e.g., 2410 Aldrich St, Austin, TX"
                 value={consumerAddress}
                 onChange={(e) => setConsumerAddress(e.target.value)}
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-fire-500"
               />
             </div>
             <div>
@@ -147,7 +163,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
               <select
                 value={consumerType}
                 onChange={(e) => setConsumerType(e.target.value as ConsumerType)}
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500"
               >
                 <option value="residential">Residential</option>
                 <option value="commercial">Commercial</option>
@@ -166,7 +182,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
                 value={sanctionedLoadKw}
                 onChange={(e) => setSanctionedLoadKw(parseFloat(e.target.value))}
                 required
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 sm:px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 sm:px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500"
               />
             </div>
             <div>
@@ -178,7 +194,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
                 value={initialPowerKw}
                 onChange={(e) => setInitialPowerKw(parseFloat(e.target.value))}
                 required
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 sm:px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 sm:px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500"
               />
             </div>
             <div>
@@ -190,7 +206,7 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
                 value={initialWaterLph}
                 onChange={(e) => setInitialWaterLph(parseFloat(e.target.value))}
                 required
-                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 sm:px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-slate-400"
+                className="w-full min-h-[44px] sm:min-h-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 sm:px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fire-500"
               />
             </div>
           </div>
@@ -206,13 +222,13 @@ export const AddMeterModal: React.FC<AddMeterModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-[44px] px-5 py-2 rounded-lg font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              className="min-h-[44px] px-5 py-2 rounded-lg font-semibold bg-fire-500 hover:bg-fire-600 text-white transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {isSubmitting ? 'Adding...' : 'Add Meter'}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

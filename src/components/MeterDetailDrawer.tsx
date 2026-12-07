@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Meter } from '../types';
 import {
   X,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { updateMeterSimulationReading } from '../services/firestoreService';
 import { runXGBoostInference } from '../services/xgboostEngine';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface MeterDetailDrawerProps {
   meter: Meter | null;
@@ -116,8 +118,22 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
   const probOveruse = (xgb.classProbabilities.overuse * 100).toFixed(1);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-[1px]">
-      <div className="w-full max-w-full sm:max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 h-full overflow-y-auto flex flex-col shadow-2xl">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-[2px]"
+    >
+      <motion.div
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-full sm:max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 h-full overflow-y-auto flex flex-col shadow-2xl"
+      >
         {/* Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 sticky top-0 z-10">
           <div className="min-w-0 pr-2">
@@ -231,7 +247,7 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               <span className="font-semibold text-slate-900 dark:text-white">24-Hour Electricity &amp; Water Profile</span>
               <div className="flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
                 <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-0.5 bg-amber-500 inline-block" /> Power (kW)
+                  <span className="w-2.5 h-0.5 bg-fire-500 inline-block" /> Power (kW)
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="w-2.5 h-0.5 bg-sky-500 inline-block" /> Water (L/h)
@@ -258,11 +274,29 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               />
 
               {waterPoints && (
-                <polyline fill="none" stroke="#0ea5e9" strokeWidth="2" points={waterPoints} />
+                <motion.polyline
+                  key={`drawer-water-${meter.id}`}
+                  fill="none"
+                  stroke="#0ea5e9"
+                  strokeWidth="2"
+                  points={waterPoints}
+                  initial={{ pathLength: 0, opacity: 0.4 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+                />
               )}
 
               {powerPoints && (
-                <polyline fill="none" stroke="#f59e0b" strokeWidth="2" points={powerPoints} />
+                <motion.polyline
+                  key={`drawer-power-${meter.id}`}
+                  fill="none"
+                  stroke="#d05b37"
+                  strokeWidth="2"
+                  points={powerPoints}
+                  initial={{ pathLength: 0, opacity: 0.4 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 0.85, delay: 0.08, ease: EASE_OUT_EXPO }}
+                />
               )}
             </svg>
 
@@ -369,13 +403,13 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
           <button
             type="button"
             onClick={() => onDispatchWorkOrder(meter)}
-            className="min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 flex items-center gap-2 transition-colors cursor-pointer shrink-0 shadow-xs"
+            className="min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0 shadow-xs"
           >
             <FileText className="w-4 h-4" />
             <span>Create Work Order</span>
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Meter, Transformer } from '../types';
 import {
   AlertTriangle,
@@ -57,7 +58,7 @@ export const MetersTable: React.FC<MetersTableProps> = ({
   });
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
+    <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
       {/* Table Filter Bar */}
       <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
@@ -68,7 +69,7 @@ export const MetersTable: React.FC<MetersTableProps> = ({
               placeholder="Search ID, consumer, or city..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[44px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-slate-900 dark:focus:border-slate-400 transition-colors"
+              className="w-full min-h-[44px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-fire-500 transition-colors"
             />
           </div>
 
@@ -76,7 +77,7 @@ export const MetersTable: React.FC<MetersTableProps> = ({
             <select
               value={transformerFilter}
               onChange={(e) => setTransformerFilter(e.target.value)}
-              className="w-full sm:w-auto min-w-0 min-h-[44px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-3 pr-8 py-2 sm:py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-slate-900 dark:focus:border-slate-400 font-mono cursor-pointer appearance-none truncate"
+              className="w-full sm:w-auto min-w-0 min-h-[44px] sm:min-h-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-3 pr-8 py-2 sm:py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-fire-500 font-mono cursor-pointer appearance-none truncate"
             >
               <option value="all">All Substations ({feederOptions.length})</option>
               {feederOptions.map((f) => (
@@ -105,13 +106,22 @@ export const MetersTable: React.FC<MetersTableProps> = ({
                 key={filter}
                 type="button"
                 onClick={() => setStatusFilter(filter)}
-                className={`min-h-[36px] sm:min-h-0 flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center ${
+                className={`relative min-h-[36px] sm:min-h-0 flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center ${
                   isActive
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs'
+                    ? 'text-fire-600 dark:text-fire-400 font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {filter} ({count})
+                {isActive && (
+                  <motion.span
+                    layoutId="meterStatusFilter"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">
+                  {filter} ({count})
+                </span>
               </button>
             );
           })}
@@ -138,7 +148,7 @@ export const MetersTable: React.FC<MetersTableProps> = ({
                 onClick={() => onSelectMeter(meter)}
                 className={`p-4 transition-colors cursor-pointer active:bg-slate-100 dark:active:bg-slate-800 ${
                   isSelected
-                    ? 'bg-slate-100 dark:bg-slate-800 ring-2 ring-inset ring-slate-900 dark:ring-white'
+                    ? 'bg-fire-500/[0.07] dark:bg-fire-500/15 ring-2 ring-inset ring-fire-500'
                     : isTheft
                     ? 'bg-rose-50/30 dark:bg-rose-950/20'
                     : isOveruse
@@ -268,7 +278,7 @@ export const MetersTable: React.FC<MetersTableProps> = ({
                     onClick={() => onSelectMeter(meter)}
                     className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-slate-100 dark:bg-slate-800'
+                        ? 'bg-fire-500/[0.08] dark:bg-fire-500/15 shadow-[inset_3px_0_0_0_#d05b37]'
                         : isTheft
                         ? 'bg-rose-50/30 dark:bg-rose-950/20 hover:bg-rose-50/60 dark:hover:bg-rose-950/35'
                         : isOveruse
