@@ -85,12 +85,14 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
   const maxPower = Math.max(12, meter.sanctionedLoadKw * 2.6);
   const maxWater = 85;
 
-  const powerPoints = history
-    .map((pt, idx) => {
-      const x = (idx / 23) * (chartWidth - 40) + 20;
-      const y = chartHeight - (pt.powerKw / maxPower) * (chartHeight - 30) - 15;
-      return `${x},${y}`;
-    })
+  const powerCoords = history.map((pt, idx) => {
+    const x = (idx / 23) * (chartWidth - 40) + 20;
+    const y = chartHeight - (pt.powerKw / maxPower) * (chartHeight - 30) - 15;
+    return { x, y };
+  });
+  const powerPoints = powerCoords.map((c) => `${c.x},${c.y}`).join(' ');
+  const powerPathD = powerCoords
+    .map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c.y}`)
     .join(' ');
 
   const waterPoints = history
@@ -287,16 +289,24 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               )}
 
               {powerPoints && (
-                <motion.polyline
-                  key={`drawer-power-${meter.id}`}
-                  fill="none"
-                  stroke="#d05b37"
-                  strokeWidth="2"
-                  points={powerPoints}
-                  initial={{ pathLength: 0, opacity: 0.4 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 0.85, delay: 0.08, ease: EASE_OUT_EXPO }}
-                />
+                <>
+                  <motion.polyline
+                    key={`drawer-power-${meter.id}`}
+                    fill="none"
+                    stroke="#d05b37"
+                    strokeWidth="2.2"
+                    points={powerPoints}
+                    style={{ filter: 'drop-shadow(0 0 4px rgba(208, 91, 55, 0.45))' }}
+                    initial={{ pathLength: 0, opacity: 0.4 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 0.85, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  />
+                  {powerPathD && (
+                    <circle r="3" fill="#fdf4f1" stroke="#d05b37" strokeWidth="1.6">
+                      <animateMotion dur="4.6s" repeatCount="indefinite" path={powerPathD} />
+                    </circle>
+                  )}
+                </>
               )}
             </svg>
 

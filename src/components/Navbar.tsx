@@ -98,6 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <path
                 d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
                 fill="#D05B37"
+                className="animate-bolt-surge"
               />
             </svg>
             <div>
@@ -129,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <motion.span
                   layoutId="adminNavUnderline"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full"
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full shadow-[0_0_8px_rgba(208,91,55,0.75)]"
                 />
               )}
             </button>
@@ -148,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <motion.span
                   layoutId="adminNavUnderline"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full"
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full shadow-[0_0_8px_rgba(208,91,55,0.75)]"
                 />
               )}
             </button>
@@ -172,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <motion.span
                   layoutId="adminNavUnderline"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full"
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-fire-500 rounded-full shadow-[0_0_8px_rgba(208,91,55,0.75)]"
                 />
               )}
             </button>

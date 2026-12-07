@@ -162,12 +162,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const maxPower = Math.max(10, meter.sanctionedLoadKw * 2.5, peakPowerKw * 1.15);
   const maxWater = Math.max(70, ...history.map((h) => h.waterLph));
 
-  const powerPoints = history
-    .map((pt, idx) => {
-      const x = (idx / 23) * (chartWidth - 50) + 30;
-      const y = chartHeight - (pt.powerKw / maxPower) * (chartHeight - 36) - 18;
-      return `${x},${y}`;
-    })
+  const powerCoords = history.map((pt, idx) => {
+    const x = (idx / 23) * (chartWidth - 50) + 30;
+    const y = chartHeight - (pt.powerKw / maxPower) * (chartHeight - 36) - 18;
+    return { x, y };
+  });
+  const powerPoints = powerCoords.map((c) => `${c.x},${c.y}`).join(' ');
+  const powerPathD = powerCoords
+    .map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c.y}`)
     .join(' ');
 
   const waterPoints = history
@@ -216,6 +218,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <path
                 d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
                 fill="#D05B37"
+                className="animate-bolt-surge"
               />
             </svg>
             <div className="min-w-0">
@@ -496,18 +499,26 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   />
                 )}
 
-                {/* Power Polyline */}
+                {/* Power Polyline + Traveling Current Pulse */}
                 {(chartMetric === 'both' || chartMetric === 'power') && powerPoints && (
-                  <motion.polyline
-                    key={`power-${meter.id}-${chartMetric}`}
-                    fill="none"
-                    stroke="#d05b37"
-                    strokeWidth="2.5"
-                    points={powerPoints}
-                    initial={{ pathLength: 0, opacity: 0.4 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
-                  />
+                  <>
+                    <motion.polyline
+                      key={`power-${meter.id}-${chartMetric}`}
+                      fill="none"
+                      stroke="#d05b37"
+                      strokeWidth="2.5"
+                      points={powerPoints}
+                      style={{ filter: 'drop-shadow(0 0 4px rgba(208, 91, 55, 0.45))' }}
+                      initial={{ pathLength: 0, opacity: 0.4 }}
+                      animate={{ pathLength: 1, opacity: 1 }}
+                      transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
+                    />
+                    {powerPathD && (
+                      <circle r="3.4" fill="#fdf4f1" stroke="#d05b37" strokeWidth="1.8">
+                        <animateMotion dur="5.2s" repeatCount="indefinite" path={powerPathD} />
+                      </circle>
+                    )}
+                  </>
                 )}
               </svg>
 

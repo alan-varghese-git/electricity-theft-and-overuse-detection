@@ -97,11 +97,16 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
                     whileInView={{ scaleX: 1 }}
                     viewport={{ once: true, amount: 'some' }}
                     transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-                    className={`h-full rounded-full origin-left ${
+                    className={`relative h-full rounded-full origin-left overflow-hidden ${
                       loadCapacityRatio > 85 ? 'bg-amber-500' : 'bg-fire-500'
                     }`}
                     style={{ width: `${Math.min(100, loadCapacityRatio)}%` }}
-                  />
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-fire-100/80 to-transparent animate-current-flow"
+                    />
+                  </motion.div>
                 </div>
               </div>
 

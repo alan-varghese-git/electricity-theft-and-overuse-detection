@@ -19,7 +19,12 @@ import {
   signInAdminWithEmailPassword,
 } from '../services/firestoreService';
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
-import { ScrollProgressBar, ScrollReveal, EASE_OUT_EXPO } from './MotionPrimitives';
+import {
+  ScrollProgressBar,
+  ScrollReveal,
+  ElectricWaveformDivider,
+  EASE_OUT_EXPO,
+} from './MotionPrimitives';
 
 interface LoginPortalProps {
   meters: Meter[];
@@ -173,6 +178,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               <path
                 d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
                 fill="#D05B37"
+                className="animate-bolt-surge"
               />
             </motion.svg>
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
@@ -324,7 +330,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-              className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-sm"
+              className="electric-card-sheen bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-sm"
             >
               <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -444,7 +450,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-            className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-sm"
+            className="electric-card-sheen bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 max-w-md mx-auto w-full space-y-5 shadow-sm"
           >
             <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -527,10 +533,13 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           </a>
         </motion.div>
 
+        {/* Live AC Waveform Divider */}
+        <ElectricWaveformDivider className="mt-10" />
+
         {/* Scroll-Revealed Architecture Highlights */}
         <section
           id="platform-architecture"
-          className="mt-14 pt-12 border-t border-slate-200/80 dark:border-slate-800/80 space-y-8"
+          className="mt-4 pt-8 space-y-8"
         >
           <ScrollReveal className="max-w-2xl">
             <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
@@ -542,7 +551,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ScrollReveal delay={0.04} className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/40 transition-colors">
+            <ScrollReveal delay={0.04} className="electric-card-sheen bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/50 transition-colors">
               <div className="text-xs font-mono text-fire-600 dark:text-fire-400 font-semibold">01. Cross-Utility Fusion</div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Zero-Alarm Vacancy Filtering</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -550,7 +559,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={0.12} className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/40 transition-colors">
+            <ScrollReveal delay={0.12} className="electric-card-sheen bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/50 transition-colors">
               <div className="text-xs font-mono text-fire-600 dark:text-fire-400 font-semibold">02. Boosted Tree Inference</div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">60-Tree XGBoost Classifier</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -558,7 +567,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={0.2} className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/40 transition-colors">
+            <ScrollReveal delay={0.2} className="electric-card-sheen bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 hover:border-fire-500/50 transition-colors">
               <div className="text-xs font-mono text-fire-600 dark:text-fire-400 font-semibold">03. Feeder Balancing</div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Substation Loss Accounting</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
