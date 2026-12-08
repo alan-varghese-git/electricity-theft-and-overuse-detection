@@ -212,6 +212,14 @@ body {
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+:root {
+  --dia-text-color: #0e0d24;
+}
+
+.dark {
+  --dia-text-color: #ffffff;
+}
+
 .dark body {
   background-color: #060517;
   color: #f4f3fa;

@@ -19,6 +19,8 @@ import { updateMeterSimulationReading } from '../services/firestoreService';
 import { computeRealisticMeterTick } from '../services/gridSimulation';
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { UsageVariationChart } from './UsageVariationChart';
+import { DiaTextReveal } from './DiaTextReveal';
+import { BorderBeam } from './BorderBeam';
 import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface UserDashboardProps {
@@ -246,9 +248,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </svg>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-white truncate">
-                  VoltWatch
-                </span>
+                <DiaTextReveal
+                  className="text-xs sm:text-sm font-bold tracking-tight truncate"
+                  text="VoltWatch"
+                  colors={['#A97CF8', '#F38CB8', '#FDCC92']}
+                  duration={1.5}
+                />
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
                   {meter.id}
@@ -368,15 +373,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
         </motion.div>
 
-        {/* 5 Key Consumer Usage Statistics Cards */}
-        <ScrollReveal
-          delay={0.05}
-          yOffset={14}
-          className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs"
-        >
-          <div className="grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+        {/* 5 Key Consumer Usage Statistics Tiles */}
+        <ScrollReveal delay={0.05} yOffset={14}>
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {/* 1. Real-Time Power Demand */}
-            <div className="p-3.5 sm:p-4">
+            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 shadow-xs">
               <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Current Power Draw
               </div>
@@ -387,10 +388,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
                 {loadPct}% of {meter.sanctionedLoadKw.toFixed(1)} kW
               </div>
+              <BorderBeam duration={8.5} size={75} delay={0} colorFrom="#D05B37" colorTo="#FDCC92" />
             </div>
 
             {/* 2. 24-Hour Energy Consumption */}
-            <div className="p-3.5 sm:p-4">
+            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 shadow-xs">
               <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 24-Hour Energy Usage
               </div>
@@ -401,10 +403,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums truncate">
                 Avg {avgHourlyKw.toFixed(1)} kW · Peak {peakPowerKw.toFixed(1)} kW
               </div>
+              <BorderBeam duration={9} size={75} delay={1.6} colorFrom="#A97CF8" colorTo="#F38CB8" />
             </div>
 
             {/* 3. Municipal Water Usage */}
-            <div className="p-3.5 sm:p-4">
+            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 shadow-xs">
               <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Water Usage (24h)
               </div>
@@ -415,10 +418,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums truncate">
                 Live: {meter.currentWaterLph.toFixed(1)} L/h
               </div>
+              <BorderBeam duration={9.5} size={75} delay={3.2} colorFrom="#0EA5E9" colorTo="#A97CF8" />
             </div>
 
             {/* 4. Estimated Monthly Utility Bill */}
-            <div className="p-3.5 sm:p-4">
+            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 shadow-xs">
               <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Est. Monthly Bill (30d)
               </div>
@@ -428,10 +432,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums truncate">
                 Elec ${estimatedMonthlyEnergyCost.toFixed(0)} · Water ${estimatedMonthlyWaterCost.toFixed(0)}
               </div>
+              <BorderBeam duration={9} size={75} delay={4.8} colorFrom="#10B981" colorTo="#FDCC92" />
             </div>
 
             {/* 5. Line Quality & Occupancy */}
-            <div className="p-3.5 sm:p-4 col-span-2 lg:col-span-1">
+            <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 shadow-xs col-span-2 lg:col-span-1">
               <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Power Quality &amp; Status
               </div>
@@ -441,6 +446,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 capitalize">
                 Occupancy: <strong className="text-slate-800 dark:text-slate-200">{meter.occupancyStatus}</strong>
               </div>
+              <BorderBeam duration={9.5} size={75} delay={6.4} colorFrom="#F38CB8" colorTo="#A97CF8" />
             </div>
           </div>
         </ScrollReveal>
@@ -450,7 +456,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           {/* 24-Hour Diurnal Load & Water Chart */}
           <ScrollReveal
             delay={0.08}
-            className="lg:col-span-8 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between"
+            className="relative overflow-hidden lg:col-span-8 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-xs"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -561,12 +567,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <div className="font-bold text-fire-600 dark:text-fire-400 mt-0.5">{onPeakKwh.toFixed(1)} kWh</div>
               </div>
             </div>
+            <BorderBeam duration={10} size={120} colorFrom="#A97CF8" colorTo="#FDCC92" />
           </ScrollReveal>
 
           {/* Right Column: Usage Summary & Consumer Controls */}
           <ScrollReveal delay={0.14} className="lg:col-span-4 space-y-5">
             {/* Consumer Load & Mode Controls */}
-            <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xs">
+            <div className="relative overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xs">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Household Mode &amp; Load Controls
@@ -635,10 +642,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </motion.div>
                 )}
               </AnimatePresence>
+              <BorderBeam duration={9} size={95} colorFrom="#D05B37" colorTo="#A97CF8" />
             </div>
 
             {/* Billing & Contract Summary Card */}
-            <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs">
+            <div className="relative overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs shadow-xs">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Billing &amp; Contract Breakdown
               </h3>
@@ -667,12 +675,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </span>
                 </div>
               </div>
+              <BorderBeam duration={10} size={95} delay={2} colorFrom="#10B981" colorTo="#FDCC92" />
             </div>
           </ScrollReveal>
         </div>
 
         {/* 24-Hour Hourly Usage Log Table */}
-        <ScrollReveal className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+        <ScrollReveal className="relative bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
           <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -737,6 +746,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </tbody>
             </table>
           </div>
+          <BorderBeam duration={12} size={130} colorFrom="#A97CF8" colorTo="#FDCC92" />
         </ScrollReveal>
       </main>
 

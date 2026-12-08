@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Meter, Transformer } from '../types';
 import { Zap, Droplets } from 'lucide-react';
 import { ScrollReveal, EASE_OUT_EXPO } from './MotionPrimitives';
+import { BorderBeam } from './BorderBeam';
 
 interface TopologyViewProps {
   meters: Meter[];
@@ -18,7 +19,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
   onSelectMeter,
 }) => {
   return (
-    <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5 mb-6 transition-colors duration-150 shadow-xs">
+    <div className="relative overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5 mb-6 transition-colors duration-150 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-5 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -56,7 +57,7 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
               key={tx.id}
               delay={Math.min(txIndex * 0.06, 0.24)}
               yOffset={16}
-              className={`rounded-xl border p-4 transition-colors ${
+              className={`relative overflow-hidden rounded-xl border p-4 transition-colors ${
                 hasTheft
                   ? 'border-rose-200 dark:border-rose-900/70 bg-rose-50/15 dark:bg-rose-950/15'
                   : hasOveruse
@@ -188,10 +189,18 @@ export const TopologyView: React.FC<TopologyViewProps> = ({
                 </div>
                 <div>{childMeters.length} connected meters</div>
               </div>
+              <BorderBeam
+                duration={9}
+                size={95}
+                delay={txIndex * 1.6}
+                colorFrom={hasTheft ? '#F43F5E' : hasOveruse ? '#F59E0B' : '#A97CF8'}
+                colorTo={hasTheft ? '#F38CB8' : hasOveruse ? '#FDCC92' : '#FDCC92'}
+              />
             </ScrollReveal>
           );
         })}
       </div>
+      <BorderBeam duration={13} size={135} colorFrom="#D05B37" colorTo="#A97CF8" />
     </div>
   );
 };

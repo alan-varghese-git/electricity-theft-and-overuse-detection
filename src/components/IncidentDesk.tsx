@@ -4,6 +4,7 @@ import { Incident, IncidentStatus } from '../types';
 import { ExternalLink } from 'lucide-react';
 import { updateIncident } from '../services/firestoreService';
 import { ScrollReveal } from './MotionPrimitives';
+import { BorderBeam } from './BorderBeam';
 
 interface IncidentDeskProps {
   incidents: Incident[];
@@ -30,7 +31,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
   };
 
   return (
-    <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
+    <div className="relative bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
       <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -172,6 +173,7 @@ export const IncidentDesk: React.FC<IncidentDeskProps> = ({
           })
         )}
       </div>
+      <BorderBeam duration={11} size={125} colorFrom="#F43F5E" colorTo="#FDCC92" />
     </div>
   );
 };

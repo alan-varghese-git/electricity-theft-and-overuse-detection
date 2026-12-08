@@ -16,6 +16,7 @@ import {
 import { Meter } from '../types';
 import { updateMeterSimulationReading } from '../services/firestoreService';
 import { ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
+import { BorderBeam } from './BorderBeam';
 
 interface SimulationBarProps {
   meters: Meter[];
@@ -146,7 +147,7 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
     <ScrollReveal
       delay={0.05}
       yOffset={12}
-      className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 mb-5 transition-colors duration-150 shadow-xs overflow-hidden"
+      className="relative bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 mb-5 transition-colors duration-150 shadow-xs overflow-hidden"
     >
       <div className="flex flex-col gap-3 min-w-0">
         {/* Top Row: Target Meter Selection & Scenario Injection Controls */}
@@ -386,6 +387,7 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+      <BorderBeam duration={10} size={110} colorFrom="#D05B37" colorTo="#A97CF8" />
     </ScrollReveal>
   );
 };

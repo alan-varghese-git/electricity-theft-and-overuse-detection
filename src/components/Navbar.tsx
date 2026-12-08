@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthSession } from '../types';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
+import { DiaTextReveal } from './DiaTextReveal';
 
 interface NavbarProps {
   onOpenAddMeter: () => void;
@@ -102,9 +103,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
             </svg>
             <div>
-              <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white block leading-none">
-                VoltWatch
-              </span>
+              <DiaTextReveal
+                className="text-sm sm:text-base font-bold tracking-tight block leading-none"
+                text="VoltWatch"
+                colors={['#A97CF8', '#F38CB8', '#FDCC92']}
+                duration={1.5}
+              />
               {adminSession && (
                 <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate max-w-[130px] sm:max-w-none">
                   <Shield className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
