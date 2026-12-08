@@ -109,13 +109,15 @@ export function subscribeToMeters(
       const meters: Meter[] = [];
       snapshot.forEach((docSnap) => {
         const data = docSnap.data() as Meter;
-        // Generate deterministic 24-hour profile reflecting current tamperState & readings
+        // Generate 24-hour profile anchored at current local hour reflecting tamperState & readings
         data.history = generate24HourProfile(
           data.id,
           data.sanctionedLoadKw,
           data.tamperState || 'none',
           data.currentPowerKw,
-          data.currentWaterLph
+          data.currentWaterLph,
+          new Date().getHours(),
+          data.consumerType
         );
         meters.push(data);
       });
@@ -204,12 +206,17 @@ export async function updateMeterSimulationReading(
   updates: {
     powerKw?: number;
     waterLph?: number;
+    voltageV?: number;
+    powerFactor?: number;
     tamperState?: TamperState;
     hourOfDay?: number;
   }
 ): Promise<Meter> {
   const newPower = updates.powerKw !== undefined ? Number(updates.powerKw.toFixed(2)) : meter.currentPowerKw;
   const newWater = updates.waterLph !== undefined ? Number(updates.waterLph.toFixed(1)) : meter.currentWaterLph;
+  const newVoltage = updates.voltageV !== undefined ? Math.round(updates.voltageV) : meter.voltageV;
+  const newPowerFactor =
+    updates.powerFactor !== undefined ? Number(updates.powerFactor.toFixed(2)) : meter.powerFactor;
   const newTamperState = updates.tamperState !== undefined ? updates.tamperState : meter.tamperState;
   const hour = updates.hourOfDay ?? new Date().getHours();
 
@@ -228,8 +235,8 @@ export async function updateMeterSimulationReading(
     consecutiveOveruseHours: inputConsecutiveHours,
     hourOfDay: hour,
     consumerType: meter.consumerType,
-    voltageV: meter.voltageV,
-    powerFactor: meter.powerFactor,
+    voltageV: newVoltage,
+    powerFactor: newPowerFactor,
   });
 
   const consecutiveHours =
@@ -248,8 +255,8 @@ export async function updateMeterSimulationReading(
     sanctionedLoadKw: meter.sanctionedLoadKw,
     currentPowerKw: newPower,
     currentWaterLph: newWater,
-    voltageV: meter.voltageV,
-    powerFactor: meter.powerFactor,
+    voltageV: newVoltage,
+    powerFactor: newPowerFactor,
     classification: classificationResult.classification,
     theftProbability: Number(classificationResult.theftProbability.toFixed(4)),
     overuseProbability: Number(classificationResult.overuseProbability.toFixed(4)),
@@ -309,7 +316,9 @@ export async function updateMeterSimulationReading(
         updatedMeter.sanctionedLoadKw,
         updatedMeter.tamperState,
         updatedMeter.currentPowerKw,
-        updatedMeter.currentWaterLph
+        updatedMeter.currentWaterLph,
+        hour,
+        updatedMeter.consumerType
       ),
     };
   } catch (error) {

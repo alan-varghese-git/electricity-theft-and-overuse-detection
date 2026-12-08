@@ -12,7 +12,8 @@ import {
 } from 'lucide-react';
 import { updateMeterSimulationReading } from '../services/firestoreService';
 import { runXGBoostInference } from '../services/xgboostEngine';
-import { EASE_OUT_EXPO } from './MotionPrimitives';
+import { AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
+import { UsageVariationChart } from './UsageVariationChart';
 
 interface MeterDetailDrawerProps {
   meter: Meter | null;
@@ -20,6 +21,9 @@ interface MeterDetailDrawerProps {
   onDispatchWorkOrder: (meter: Meter) => void;
   onMeterUpdated?: (meter: Meter) => void;
   simulationHour: number;
+  simulationMinute?: number;
+  isLiveStreaming?: boolean;
+  powerDeltaKw?: number;
 }
 
 export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
@@ -28,6 +32,9 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
   onDispatchWorkOrder,
   onMeterUpdated,
   simulationHour,
+  simulationMinute = 0,
+  isLiveStreaming = false,
+  powerDeltaKw = 0,
 }) => {
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -79,31 +86,7 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
     }
   };
 
-  // Compute SVG chart coordinates for 24-hour diurnal profile
-  const chartHeight = 150;
-  const chartWidth = 540;
-  const maxPower = Math.max(12, meter.sanctionedLoadKw * 2.6);
-  const maxWater = 85;
-
-  const powerCoords = history.map((pt, idx) => {
-    const x = (idx / 23) * (chartWidth - 40) + 20;
-    const y = chartHeight - (pt.powerKw / maxPower) * (chartHeight - 30) - 15;
-    return { x, y };
-  });
-  const powerPoints = powerCoords.map((c) => `${c.x},${c.y}`).join(' ');
-  const powerPathD = powerCoords
-    .map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c.y}`)
-    .join(' ');
-
-  const waterPoints = history
-    .map((pt, idx) => {
-      const x = (idx / 23) * (chartWidth - 40) + 20;
-      const y = chartHeight - (pt.waterLph / maxWater) * (chartHeight - 30) - 15;
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  const sanctionedY = chartHeight - (meter.sanctionedLoadKw / maxPower) * (chartHeight - 30) - 15;
+  // XGBoost telemetry analysis for active hour
 
   const xgb = runXGBoostInference({
     powerKw: meter.currentPowerKw,
@@ -205,7 +188,8 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
             <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">Power Draw</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                {meter.currentPowerKw.toFixed(2)} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">kW</span>
+                <AnimatedCounter value={meter.currentPowerKw} decimals={2} />{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">kW</span>
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 {loadPct}% of {meter.sanctionedLoadKw.toFixed(1)} kW
@@ -215,7 +199,8 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
             <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">Water Flow</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                {meter.currentWaterLph.toFixed(1)} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">L/h</span>
+                <AnimatedCounter value={meter.currentWaterLph} decimals={1} />{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">L/h</span>
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 capitalize font-sans">
                 Status: {meter.occupancyStatus}
@@ -225,7 +210,8 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
             <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">Voltage</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                {meter.voltageV} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">V</span>
+                <AnimatedCounter value={meter.voltageV} decimals={0} />{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">V</span>
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 PF {(meter.powerFactor || 0.95).toFixed(2)}
@@ -260,63 +246,20 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               </div>
             </div>
 
-            <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-40 overflow-visible">
-              <line x1="20" y1="20" x2={chartWidth - 20} y2="20" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="1" />
-              <line x1="20" y1="75" x2={chartWidth - 20} y2="75" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="1" />
-              <line x1="20" y1="130" x2={chartWidth - 20} y2="130" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="1" />
-
-              <line
-                x1="20"
-                y1={sanctionedY}
-                x2={chartWidth - 20}
-                y2={sanctionedY}
-                stroke="#10b981"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
-
-              {waterPoints && (
-                <motion.polyline
-                  key={`drawer-water-${meter.id}`}
-                  fill="none"
-                  stroke="#0ea5e9"
-                  strokeWidth="2"
-                  points={waterPoints}
-                  initial={{ pathLength: 0, opacity: 0.4 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
-                />
-              )}
-
-              {powerPoints && (
-                <>
-                  <motion.polyline
-                    key={`drawer-power-${meter.id}`}
-                    fill="none"
-                    stroke="#d05b37"
-                    strokeWidth="2.2"
-                    points={powerPoints}
-                    style={{ filter: 'drop-shadow(0 0 4px rgba(208, 91, 55, 0.45))' }}
-                    initial={{ pathLength: 0, opacity: 0.4 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 0.85, delay: 0.08, ease: EASE_OUT_EXPO }}
-                  />
-                  {powerPathD && (
-                    <circle r="3" fill="#fdf4f1" stroke="#d05b37" strokeWidth="1.6">
-                      <animateMotion dur="4.6s" repeatCount="indefinite" path={powerPathD} />
-                    </circle>
-                  )}
-                </>
-              )}
-            </svg>
-
-            <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono px-4 mt-1 tabular-nums">
-              <span>00:00</span>
-              <span>06:00</span>
-              <span>12:00</span>
-              <span>18:00</span>
-              <span>23:00</span>
-            </div>
+            <UsageVariationChart
+              history={history}
+              sanctionedLoadKw={meter.sanctionedLoadKw}
+              currentPowerKw={meter.currentPowerKw}
+              currentWaterLph={meter.currentWaterLph}
+              activeHour={simulationHour}
+              activeMinute={simulationMinute}
+              heightClassName="h-44"
+              chartWidth={540}
+              chartHeight={165}
+              isLiveStreaming={isLiveStreaming}
+              powerDeltaKw={powerDeltaKw}
+              seriesKey={`drawer-${meter.id}`}
+            />
           </div>
 
           {/* XGBoost Class Probabilities */}

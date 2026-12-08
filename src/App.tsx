@@ -19,8 +19,10 @@ import { XGBoostModelModal } from './components/XGBoostModelModal';
 import { LoginPortal } from './components/LoginPortal';
 import { UserDashboard } from './components/UserDashboard';
 import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
-import { ScrollProgressBar, EASE_OUT_EXPO } from './components/MotionPrimitives';
-import { Meter, Incident, Transformer, AuthSession } from './types';
+import { UsageVariationChart } from './components/UsageVariationChart';
+import { ScrollProgressBar, ScrollReveal, EASE_OUT_EXPO } from './components/MotionPrimitives';
+import { Meter, Incident, Transformer, AuthSession, HourlyReadingPoint } from './types';
+import { computeRealisticMeterTick, generate24HourProfile } from './services/gridSimulation';
 import {
   subscribeToMeters,
   subscribeToIncidents,
@@ -89,10 +91,27 @@ export default function App() {
   const [isXGBoostOpen, setIsXGBoostOpen] = useState(false);
   const [workOrderMeter, setWorkOrderMeter] = useState<Meter | null>(null);
 
-  // Simulation controls
+  // Simulation & Real-Time Clock Controls
   const [isSimulating, setIsSimulating] = useState(false);
   const [simSpeed, setSimSpeed] = useState(1);
-  const [simulationHour, setSimulationHour] = useState(18);
+  const [clockNow, setClockNow] = useState<Date>(() => new Date());
+  const [clockOffsetMinutes, setClockOffsetMinutes] = useState(0);
+  const [targetMeterId, setTargetMeterId] = useState<string>('');
+  const [liveDeltaByMeter, setLiveDeltaByMeter] = useState<Record<string, number>>({});
+  const [chartScope, setChartScope] = useState<'target' | 'grid'>('target');
+  const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
+
+  // Tick real-time clock every second
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setClockNow(new Date());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const effectiveTime = new Date(clockNow.getTime() + clockOffsetMinutes * 60_000);
+  const simulationHour = effectiveTime.getHours();
+  const simulationMinute = effectiveTime.getMinutes();
 
   useEffect(() => {
     let unsubscribeMeters: (() => void) | undefined;
@@ -106,18 +125,31 @@ export default function App() {
 
         unsubscribeMeters = subscribeToMeters(
           (liveMeters) => {
-            setMeters(liveMeters);
+            const activeHr = effectiveTimeRef.current.getHours();
+            const syncedMeters = liveMeters.map((m) => ({
+              ...m,
+              history: generate24HourProfile(
+                m.id,
+                m.sanctionedLoadKw,
+                m.tamperState || 'none',
+                m.currentPowerKw,
+                m.currentWaterLph,
+                activeHr,
+                m.consumerType
+              ),
+            }));
+            setMeters(syncedMeters);
             setIsLoading(false);
 
-            if (liveMeters.length > 0) {
-              const isSgccDataset = liveMeters.some((m) => m.id.startsWith('SGCC-'));
-              const isUsDataset = liveMeters.some((m) => m.id.startsWith('US-'));
+            if (syncedMeters.length > 0) {
+              const isSgccDataset = syncedMeters.some((m) => m.id.startsWith('SGCC-'));
+              const isUsDataset = syncedMeters.some((m) => m.id.startsWith('US-'));
               setCurrentDataset(isSgccDataset ? 'sgcc' : isUsDataset ? 'us_cities' : 'default');
             }
 
             setSelectedMeter((prev) => {
               if (!prev) return null;
-              return liveMeters.find((m) => m.id === prev.id) || null;
+              return syncedMeters.find((m) => m.id === prev.id) || null;
             });
           },
           (err) => {
@@ -155,40 +187,169 @@ export default function App() {
     };
   }, []);
 
-  // Periodic simulation stream effect
-  const simulationHourRef = useRef(simulationHour);
-  simulationHourRef.current = simulationHour;
+  // Realistic multi-meter diurnal Auto Stream effect
+  const effectiveTimeRef = useRef(effectiveTime);
+  effectiveTimeRef.current = effectiveTime;
   const metersRef = useRef(meters);
   metersRef.current = meters;
+  const targetMeterIdRef = useRef(targetMeterId);
+  targetMeterIdRef.current = targetMeterId;
+  const streamCursorRef = useRef(0);
 
+  const persistCounterRef = useRef(0);
+
+  const applyStreamBatch = (
+    nextHour: number,
+    nextMinute: number,
+    updateAllTargetBoost = false,
+    forcePersist = false
+  ) => {
+    const currentMeters = metersRef.current;
+    if (currentMeters.length === 0) return;
+
+    const activeTargetId = targetMeterIdRef.current || currentMeters[0].id;
+    const pickedIds = new Set<string>([activeTargetId]);
+
+    // Rotate through 2–3 additional meters across the grid (all tamper types included)
+    const batchExtras = updateAllTargetBoost ? 4 : 2;
+    for (let i = 0; i < batchExtras && i < currentMeters.length; i++) {
+      const idx = (streamCursorRef.current + i) % currentMeters.length;
+      pickedIds.add(currentMeters[idx].id);
+    }
+    streamCursorRef.current = (streamCursorRef.current + batchExtras) % Math.max(1, currentMeters.length);
+
+    const targetsToUpdate = currentMeters.filter((m) => pickedIds.has(m.id));
+    if (targetsToUpdate.length === 0) return;
+
+    const deltas: Record<string, number> = {};
+    const optimisticUpdates = new Map<
+      string,
+      { powerKw: number; waterLph: number; voltageV: number; powerFactor: number }
+    >();
+
+    targetsToUpdate.forEach((m) => {
+      const tick = computeRealisticMeterTick(m, nextHour, nextMinute);
+      deltas[m.id] = Number((tick.powerKw - m.currentPowerKw).toFixed(2));
+      optimisticUpdates.set(m.id, tick);
+    });
+
+    setLiveDeltaByMeter((prev) => ({ ...prev, ...deltas }));
+
+    // Optimistically update local meters + anchored 24-hour history every second for smooth live UI
+    setMeters((prev) =>
+      prev.map((m) => {
+        const tick = optimisticUpdates.get(m.id);
+        if (!tick) return m;
+        return {
+          ...m,
+          currentPowerKw: tick.powerKw,
+          currentWaterLph: tick.waterLph,
+          voltageV: tick.voltageV,
+          powerFactor: tick.powerFactor,
+          updatedAt: new Date().toISOString(),
+          history: generate24HourProfile(
+            m.id,
+            m.sanctionedLoadKw,
+            m.tamperState || 'none',
+            tick.powerKw,
+            tick.waterLph,
+            nextHour,
+            m.consumerType
+          ),
+        };
+      })
+    );
+
+    setSelectedMeter((prev) => {
+      if (!prev) return null;
+      const tick = optimisticUpdates.get(prev.id);
+      if (!tick) return prev;
+      return {
+        ...prev,
+        currentPowerKw: tick.powerKw,
+        currentWaterLph: tick.waterLph,
+        voltageV: tick.voltageV,
+        powerFactor: tick.powerFactor,
+        updatedAt: new Date().toISOString(),
+        history: generate24HourProfile(
+          prev.id,
+          prev.sanctionedLoadKw,
+          prev.tamperState || 'none',
+          tick.powerKw,
+          tick.waterLph,
+          nextHour,
+          prev.consumerType
+        ),
+      };
+    });
+
+    // Persist asynchronously to Firestore every 3rd tick (or immediately on manual step/sync)
+    persistCounterRef.current += 1;
+    if (forcePersist || persistCounterRef.current % 3 === 0) {
+      Promise.allSettled(
+        targetsToUpdate.map((m) => {
+          const tick = optimisticUpdates.get(m.id)!;
+          return updateMeterSimulationReading(m, {
+            powerKw: tick.powerKw,
+            waterLph: tick.waterLph,
+            voltageV: tick.voltageV,
+            powerFactor: tick.powerFactor,
+            hourOfDay: nextHour,
+          });
+        })
+      ).catch(console.error);
+    }
+  };
+
+  // Automatically refresh meter telemetry once per real hour when Auto Stream is paused
+  const lastLiveHourRef = useRef<number>(new Date().getHours());
+  useEffect(() => {
+    const currentHr = clockNow.getHours();
+    if (!isSimulating && clockOffsetMinutes === 0 && currentHr !== lastLiveHourRef.current) {
+      lastLiveHourRef.current = currentHr;
+      if (metersRef.current.length > 0) {
+        applyStreamBatch(currentHr, clockNow.getMinutes(), true, true);
+      }
+    } else if (clockOffsetMinutes === 0) {
+      lastLiveHourRef.current = currentHr;
+    }
+  }, [clockNow, isSimulating, clockOffsetMinutes]);
+
+  // Auto Stream advances the grid hour-by-hour (+1h per step) so the graph moves cleanly each hour
   useEffect(() => {
     if (!isSimulating) return;
 
-    const intervalMs = Math.max(800, 3000 / simSpeed);
+    const intervalMs = simSpeed >= 4 ? 1200 : simSpeed >= 2 ? 2000 : 3200;
+
+    const stepOneHour = (forcePersist = false) => {
+      const nextDate = new Date(effectiveTimeRef.current.getTime() + 60 * 60_000);
+      setClockOffsetMinutes((prev) => prev + 60);
+      applyStreamBatch(nextDate.getHours(), nextDate.getMinutes(), true, forcePersist);
+    };
+
+    // Advance 1 hour immediately on start so the hourly moving graph responds right away
+    stepOneHour(true);
+
     const timer = setInterval(() => {
-      setSimulationHour((prev) => (prev + 1) % 24);
-
-      const currentMeters = metersRef.current;
-      if (currentMeters.length > 0) {
-        const normalMeters = currentMeters.filter((m) => m.tamperState === 'none');
-        if (normalMeters.length > 0) {
-          const target = normalMeters[Math.floor(Math.random() * normalMeters.length)];
-          const deltaP = Math.random() * 0.2 - 0.1;
-          const deltaW = Math.random() * 2.0 - 1.0;
-          const newP = Math.max(0.2, target.currentPowerKw + deltaP);
-          const newW = Math.max(2.0, target.currentWaterLph + deltaW);
-
-          updateMeterSimulationReading(target, {
-            powerKw: newP,
-            waterLph: newW,
-            hourOfDay: (simulationHourRef.current + 1) % 24,
-          }).catch(console.error);
-        }
-      }
+      stepOneHour(false);
     }, intervalMs);
 
     return () => clearInterval(timer);
   }, [isSimulating, simSpeed]);
+
+  const handleAdvanceHour = () => {
+    const nextOffset = clockOffsetMinutes + 60;
+    setClockOffsetMinutes(nextOffset);
+    const nextDate = new Date(Date.now() + nextOffset * 60_000);
+    applyStreamBatch(nextDate.getHours(), nextDate.getMinutes(), true, true);
+  };
+
+  const handleSyncLiveClock = () => {
+    setClockOffsetMinutes(0);
+    const now = new Date();
+    setClockNow(now);
+    applyStreamBatch(now.getHours(), now.getMinutes(), true, true);
+  };
 
   const theftCount = meters.filter((m) => m.classification === 'theft').length;
   const overuseCount = meters.filter((m) => m.classification === 'overuse').length;
@@ -335,12 +496,17 @@ export default function App() {
             meters={meters}
             selectedMeter={selectedMeter}
             onSelectMeter={setSelectedMeter}
+            targetMeterId={targetMeterId}
+            onTargetMeterIdChange={setTargetMeterId}
             isSimulating={isSimulating}
             setIsSimulating={setIsSimulating}
             simSpeed={simSpeed}
             setSimSpeed={setSimSpeed}
-            simulationHour={simulationHour}
-            setSimulationHour={setSimulationHour}
+            effectiveTime={effectiveTime}
+            isLiveClock={clockOffsetMinutes === 0}
+            onAdvanceHour={handleAdvanceHour}
+            onSyncLiveClock={handleSyncLiveClock}
+            targetPowerDeltaKw={liveDeltaByMeter[selectedMeter?.id || targetMeterId] || 0}
           />
 
           {isLoading ? (
@@ -354,24 +520,154 @@ export default function App() {
             </motion.div>
           ) : (
             <AnimatePresence mode="wait">
-              {activeTab === 'grid' && (
-                <motion.div
-                  key="tab-grid"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                >
-                  <MetersTable
-                    meters={meters}
-                    transformers={transformers}
-                    selectedMeter={selectedMeter}
-                    onSelectMeter={setSelectedMeter}
-                    statusFilter={statusFilter}
-                    setStatusFilter={setStatusFilter}
-                  />
-                </motion.div>
-              )}
+              {activeTab === 'grid' && (() => {
+                const activeTarget =
+                  selectedMeter || meters.find((m) => m.id === targetMeterId) || meters[0] || null;
+
+                // Aggregate 24-hour curve across all meters for Grid Aggregate view
+                const aggregateHistory: HourlyReadingPoint[] = Array.from({ length: 24 }, (_, h) => {
+                  let sumP = 0;
+                  let sumW = 0;
+                  meters.forEach((m) => {
+                    const pt = m.history?.[h];
+                    if (pt) {
+                      sumP += pt.powerKw;
+                      sumW += pt.waterLph;
+                    }
+                  });
+                  return {
+                    hour: h,
+                    timeLabel: `${h.toString().padStart(2, '0')}:00`,
+                    powerKw: Number(sumP.toFixed(2)),
+                    waterLph: Number(sumW.toFixed(1)),
+                    occupancyScore: 1,
+                    classification: theftCount > 0 ? 'theft' : overuseCount > 0 ? 'overuse' : 'normal',
+                  };
+                });
+
+                const totalCurrentP = meters.reduce((acc, m) => acc + (m.currentPowerKw || 0), 0);
+                const totalCurrentW = meters.reduce((acc, m) => acc + (m.currentWaterLph || 0), 0);
+                const totalSanctionedP = meters.reduce((acc, m) => acc + (m.sanctionedLoadKw || 0), 0);
+                const gridDeltaP = Object.values(liveDeltaByMeter).reduce((a, b) => a + b, 0);
+
+                return (
+                  <motion.div
+                    key="tab-grid"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                  >
+                    {/* Live Animated Usage Variations Graph Panel */}
+                    {activeTarget && (
+                      <ScrollReveal
+                        delay={0.04}
+                        yOffset={10}
+                        className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 mb-5 shadow-xs"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                                Hourly Usage Variations
+                              </h2>
+                              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                                {chartScope === 'target'
+                                  ? `${activeTarget.id} · ${activeTarget.consumerName.split('(')[0].trim()}`
+                                  : `Aggregate Grid (${meters.length} Smart Meters)`}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            {/* Scope Toggle: Target Meter vs Grid Aggregate */}
+                            <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
+                              {([
+                                { id: 'target', label: 'Target Meter' },
+                                { id: 'grid', label: 'Full Grid' },
+                              ] as const).map((tab) => (
+                                <button
+                                  key={tab.id}
+                                  type="button"
+                                  onClick={() => setChartScope(tab.id)}
+                                  className={`relative px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                    chartScope === tab.id
+                                      ? 'text-fire-600 dark:text-fire-400 font-semibold'
+                                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  {chartScope === tab.id && (
+                                    <motion.span
+                                      layoutId="adminChartScope"
+                                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                                      className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
+                                    />
+                                  )}
+                                  <span className="relative z-10">{tab.label}</span>
+                                </button>
+                              ))}
+                            </div>
+
+                            {/* Metric Toggle */}
+                            <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
+                              {(['both', 'power', 'water'] as const).map((mode) => (
+                                <button
+                                  key={mode}
+                                  type="button"
+                                  onClick={() => setChartMetric(mode)}
+                                  className={`relative px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                    chartMetric === mode
+                                      ? 'text-fire-600 dark:text-fire-400 font-semibold'
+                                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  {chartMetric === mode && (
+                                    <motion.span
+                                      layoutId="adminChartMetric"
+                                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                                      className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
+                                    />
+                                  )}
+                                  <span className="relative z-10">
+                                    {mode === 'both' ? 'Combined' : mode === 'power' ? 'Power' : 'Water'}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <UsageVariationChart
+                          history={chartScope === 'target' ? activeTarget.history || [] : aggregateHistory}
+                          sanctionedLoadKw={chartScope === 'target' ? activeTarget.sanctionedLoadKw : totalSanctionedP}
+                          currentPowerKw={chartScope === 'target' ? activeTarget.currentPowerKw : Number(totalCurrentP.toFixed(2))}
+                          currentWaterLph={chartScope === 'target' ? activeTarget.currentWaterLph : Number(totalCurrentW.toFixed(1))}
+                          activeHour={simulationHour}
+                          activeMinute={simulationMinute}
+                          metricMode={chartMetric}
+                          heightClassName="h-44 sm:h-48"
+                          isLiveStreaming={isSimulating}
+                          powerDeltaKw={
+                            chartScope === 'target'
+                              ? liveDeltaByMeter[activeTarget.id] || 0
+                              : Number(gridDeltaP.toFixed(2))
+                          }
+                          seriesKey={chartScope === 'target' ? activeTarget.id : `grid-${currentDataset}`}
+                        />
+                      </ScrollReveal>
+                    )}
+
+                    <MetersTable
+                      meters={meters}
+                      transformers={transformers}
+                      selectedMeter={selectedMeter}
+                      onSelectMeter={setSelectedMeter}
+                      statusFilter={statusFilter}
+                      setStatusFilter={setStatusFilter}
+                    />
+                  </motion.div>
+                );
+              })()}
 
               {activeTab === 'topology' && (
                 <motion.div
@@ -417,6 +713,9 @@ export default function App() {
               onDispatchWorkOrder={(m) => setWorkOrderMeter(m)}
               onMeterUpdated={(updated) => setSelectedMeter(updated)}
               simulationHour={simulationHour}
+              simulationMinute={simulationMinute}
+              isLiveStreaming={isSimulating}
+              powerDeltaKw={liveDeltaByMeter[selectedMeter.id] || 0}
             />
           )}
         </AnimatePresence>

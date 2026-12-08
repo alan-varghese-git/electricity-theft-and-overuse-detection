@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertTriangle,
@@ -9,11 +9,16 @@ import {
   LogOut,
   Sun,
   Moon,
-  RotateCcw
+  RotateCcw,
+  Clock,
+  Play,
+  Pause
 } from 'lucide-react';
 import { AuthSession, Incident, Meter, Transformer } from '../types';
 import { updateMeterSimulationReading } from '../services/firestoreService';
+import { computeRealisticMeterTick } from '../services/gridSimulation';
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
+import { UsageVariationChart } from './UsageVariationChart';
 import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface UserDashboardProps {
@@ -42,6 +47,48 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
   const [isUpdatingMode, setIsUpdatingMode] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [nowTime, setNowTime] = useState<Date>(() => new Date());
+  const [isLiveStreamOn, setIsLiveStreamOn] = useState(false);
+  const [lastPowerDeltaKw, setLastPowerDeltaKw] = useState(0);
+
+  const meterRef = useRef(meter);
+  meterRef.current = meter;
+
+  // Real-time local clock ticking every second
+  useEffect(() => {
+    const timer = setInterval(() => setNowTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Optional consumer live telemetry auto-stream
+  useEffect(() => {
+    if (!isLiveStreamOn || !meterRef.current) return;
+
+    const runTick = () => {
+      const m = meterRef.current;
+      if (!m) return;
+      const now = new Date();
+      const tick = computeRealisticMeterTick(m, now.getHours(), now.getMinutes());
+      setLastPowerDeltaKw(Number((tick.powerKw - m.currentPowerKw).toFixed(2)));
+      updateMeterSimulationReading(m, {
+        powerKw: tick.powerKw,
+        waterLph: tick.waterLph,
+        voltageV: tick.voltageV,
+        powerFactor: tick.powerFactor,
+        hourOfDay: now.getHours(),
+      }).catch(console.error);
+    };
+
+    runTick();
+    const timer = setInterval(runTick, 2200);
+    return () => clearInterval(timer);
+  }, [isLiveStreamOn]);
+
+  const currentHour = nowTime.getHours();
+  const currentMinute = nowTime.getMinutes();
+  const formattedClock = `${currentHour.toString().padStart(2, '0')}:${currentMinute
+    .toString()
+    .padStart(2, '0')}:${nowTime.getSeconds().toString().padStart(2, '0')}`;
 
   if (!meter) {
     return (
@@ -107,7 +154,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           powerKw: 0.11,
           waterLph: 0.1,
           tamperState: 'vacation',
-          hourOfDay: 18,
+          hourOfDay: currentHour,
         });
         setFeedbackMessage('Vacation / Away Mode enabled. Standby power (0.11 kW) and zero water flow synced.');
       } else if (mode === 'heavy_appliance') {
@@ -116,7 +163,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           powerKw: highLoad,
           waterLph: 26.0,
           tamperState: 'crypto_mining',
-          hourOfDay: 18,
+          hourOfDay: currentHour,
         });
         setFeedbackMessage(`Heavy Load simulated (${highLoad} kW). Overuse warning triggered in real time.`);
       } else {
@@ -125,7 +172,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           powerKw: nominalLoad,
           waterLph: 21.0,
           tamperState: 'none',
-          hourOfDay: 18,
+          hourOfDay: currentHour,
         });
         setFeedbackMessage(`Normal Household Load restored (${nominalLoad} kW, 21.0 L/h).`);
       }
@@ -156,31 +203,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     document.body.removeChild(link);
   };
 
-  // Chart geometry
-  const chartWidth = 760;
-  const chartHeight = 190;
-  const maxPower = Math.max(10, meter.sanctionedLoadKw * 2.5, peakPowerKw * 1.15);
-  const maxWater = Math.max(70, ...history.map((h) => h.waterLph));
-
-  const powerCoords = history.map((pt, idx) => {
-    const x = (idx / 23) * (chartWidth - 50) + 30;
-    const y = chartHeight - (pt.powerKw / maxPower) * (chartHeight - 36) - 18;
-    return { x, y };
-  });
-  const powerPoints = powerCoords.map((c) => `${c.x},${c.y}`).join(' ');
-  const powerPathD = powerCoords
-    .map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c.y}`)
-    .join(' ');
-
-  const waterPoints = history
-    .map((pt, idx) => {
-      const x = (idx / 23) * (chartWidth - 50) + 30;
-      const y = chartHeight - (pt.waterLph / maxWater) * (chartHeight - 36) - 18;
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  const sanctionedY = chartHeight - (meter.sanctionedLoadKw / maxPower) * (chartHeight - 36) - 18;
+  // Active hour live telemetry anchored inside UsageVariationChart
 
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
@@ -435,100 +458,92 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                     24-Hour Electricity &amp; Water Consumption Curve
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Hourly smart meter telemetry with contracted load threshold ({meter.sanctionedLoadKw.toFixed(1)} kW)
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-semibold">
+                      <Clock className="w-3 h-3 text-fire-500" />
+                      {formattedClock}
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-700">·</span>
+                    <span className="text-fire-600 dark:text-fire-400 font-semibold">
+                      {meter.currentPowerKw.toFixed(2)} kW
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-700">·</span>
+                    <span className="text-sky-600 dark:text-sky-400 font-semibold">
+                      {meter.currentWaterLph.toFixed(1)} L/h
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
+                    <span className="font-sans hidden sm:inline">
+                      Limit {meter.sanctionedLoadKw.toFixed(1)} kW
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
-                  {(['both', 'power', 'water'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setChartMetric(mode)}
-                      className={`relative px-2.5 py-1 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
-                        chartMetric === mode
-                          ? 'text-fire-600 dark:text-fire-400 font-semibold'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      {chartMetric === mode && (
-                        <motion.span
-                          layoutId="consumerChartToggle"
-                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                          className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
-                        />
-                      )}
-                      <span className="relative z-10">
-                        {mode === 'both' ? 'Combined' : mode === 'power' ? 'Power (kW)' : 'Water (L/h)'}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-48 overflow-visible">
-                <line x1="30" y1="25" x2={chartWidth - 20} y2="25" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="1" />
-                <line x1="30" y1="95" x2={chartWidth - 20} y2="95" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="1" />
-                <line x1="30" y1="165" x2={chartWidth - 20} y2="165" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="1" />
-
-                {/* Sanctioned Load Limit Line */}
-                {(chartMetric === 'both' || chartMetric === 'power') && (
-                  <line
-                    x1="30"
-                    y1={sanctionedY}
-                    x2={chartWidth - 20}
-                    y2={sanctionedY}
-                    stroke="#10b981"
-                    strokeWidth="1.3"
-                    strokeDasharray="5 4"
-                  />
-                )}
-
-                {/* Water Polyline */}
-                {(chartMetric === 'both' || chartMetric === 'water') && waterPoints && (
-                  <motion.polyline
-                    key={`water-${meter.id}-${chartMetric}`}
-                    fill="none"
-                    stroke="#0ea5e9"
-                    strokeWidth="2.2"
-                    points={waterPoints}
-                    initial={{ pathLength: 0, opacity: 0.4 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-                  />
-                )}
-
-                {/* Power Polyline + Traveling Current Pulse */}
-                {(chartMetric === 'both' || chartMetric === 'power') && powerPoints && (
-                  <>
-                    <motion.polyline
-                      key={`power-${meter.id}-${chartMetric}`}
-                      fill="none"
-                      stroke="#d05b37"
-                      strokeWidth="2.5"
-                      points={powerPoints}
-                      style={{ filter: 'drop-shadow(0 0 4px rgba(208, 91, 55, 0.45))' }}
-                      initial={{ pathLength: 0, opacity: 0.4 }}
-                      animate={{ pathLength: 1, opacity: 1 }}
-                      transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
-                    />
-                    {powerPathD && (
-                      <circle r="3.4" fill="#fdf4f1" stroke="#d05b37" strokeWidth="1.8">
-                        <animateMotion dur="5.2s" repeatCount="indefinite" path={powerPathD} />
-                      </circle>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsLiveStreamOn((prev) => !prev)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      isLiveStreamOn
+                        ? 'bg-fire-500 hover:bg-fire-600 text-white shadow-xs'
+                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {isLiveStreamOn ? (
+                      <>
+                        <Pause className="w-3 h-3 fill-current" />
+                        <span>Live</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>Auto Stream</span>
+                      </>
                     )}
-                  </>
-                )}
-              </svg>
+                  </button>
 
-              <div className="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 font-mono px-4 mt-1 tabular-nums">
-                <span>00:00 (Night)</span>
-                <span>06:00 (Morning Peak)</span>
-                <span>12:00 (Midday)</span>
-                <span>18:00 (Evening Peak)</span>
-                <span>23:00</span>
+                  <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
+                    {(['both', 'power', 'water'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setChartMetric(mode)}
+                        className={`relative px-2.5 py-1 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
+                          chartMetric === mode
+                            ? 'text-fire-600 dark:text-fire-400 font-semibold'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {chartMetric === mode && (
+                          <motion.span
+                            layoutId="consumerChartToggle"
+                            transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                            className="absolute inset-0 bg-white dark:bg-slate-900 rounded-md shadow-xs"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {mode === 'both' ? 'Combined' : mode === 'power' ? 'Power (kW)' : 'Water (L/h)'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              <UsageVariationChart
+                history={history}
+                sanctionedLoadKw={meter.sanctionedLoadKw}
+                currentPowerKw={meter.currentPowerKw}
+                currentWaterLph={meter.currentWaterLph}
+                activeHour={currentHour}
+                activeMinute={currentMinute}
+                metricMode={chartMetric}
+                heightClassName="h-48 sm:h-52"
+                chartWidth={760}
+                chartHeight={195}
+                isLiveStreaming={isLiveStreamOn}
+                powerDeltaKw={lastPowerDeltaKw}
+                seriesKey={`consumer-${meter.id}`}
+              />
             </div>
 
             {/* Time-of-Use (ToU) Summary Strip */}

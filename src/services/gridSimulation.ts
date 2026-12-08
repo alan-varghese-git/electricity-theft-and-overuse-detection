@@ -123,66 +123,175 @@ export const US_CITIES_TRANSFORMERS: Transformer[] = [
   },
 ];
 
-// Helper to generate 24-hour diurnal profile deterministically
+// Helper to compute smooth diurnal demand multiplier by consumer type and fractional hour
+export function getDiurnalFactors(
+  fractionalHour: number,
+  consumerType: Meter['consumerType'] = 'residential'
+): { powerFactor: number; waterFactor: number } {
+  const h = ((fractionalHour % 24) + 24) % 24;
+
+  if (consumerType === 'commercial') {
+    // Commercial: low overnight baseload, strong 08:00–19:00 business plateau
+    const businessBell = Math.exp(-Math.pow((h - 13.5) / 4.2, 2));
+    const powerFactor = 0.28 + 0.88 * businessBell;
+    const waterFactor = 0.12 + 0.78 * businessBell;
+    return { powerFactor, waterFactor };
+  }
+
+  if (consumerType === 'industrial') {
+    // Industrial: sustained high shift load with modest midday peak
+    const dayShift = Math.exp(-Math.pow((h - 12.5) / 5.8, 2));
+    const powerFactor = 0.62 + 0.45 * dayShift;
+    const waterFactor = 0.35 + 0.50 * dayShift;
+    return { powerFactor, waterFactor };
+  }
+
+  // Residential: twin morning (07:30) and evening (19:30) peaks
+  const morningPeak = Math.exp(-Math.pow((h - 7.5) / 2.1, 2));
+  const eveningPeak = Math.exp(-Math.pow((h - 19.5) / 2.6, 2));
+  const middayBase = Math.exp(-Math.pow((h - 13.5) / 3.5, 2));
+
+  const powerFactor = 0.26 + 0.62 * morningPeak + 0.26 * middayBase + 0.92 * eveningPeak;
+  const waterFactor = 0.08 + 0.82 * morningPeak + 0.22 * middayBase + 0.78 * eveningPeak;
+  return { powerFactor, waterFactor };
+}
+
+// Compute a realistic next telemetry reading for Auto Stream based on time-of-day physics
+export function computeRealisticMeterTick(
+  meter: Meter,
+  hour: number,
+  minute: number
+): { powerKw: number; waterLph: number; voltageV: number; powerFactor: number } {
+  const fracHour = hour + minute / 60;
+  const { powerFactor: dPower, waterFactor: dWater } = getDiurnalFactors(fracHour, meter.consumerType);
+
+  const nominalVoltage = meter.voltageV >= 180 ? 230 : 120;
+  const sanctioned = Math.max(1, meter.sanctionedLoadKw);
+
+  let targetPower: number;
+  let targetWater: number;
+
+  if (meter.tamperState === 'meter_bypass') {
+    // Suspected bypass: electric reading remains suspiciously suppressed while water tracks occupancy
+    targetPower = 0.03 + Math.random() * 0.04;
+    targetWater = Math.max(24, 34 * Math.max(0.75, dWater) + (Math.random() * 10 - 4));
+  } else if (meter.tamperState === 'crypto_mining') {
+    // Continuous high overload with cooling/load ripple
+    targetPower = sanctioned * (2.05 + 0.28 * Math.sin(fracHour * 0.65)) + (Math.random() * 0.9 - 0.45);
+    targetWater = Math.max(8, 22 * Math.max(0.45, dWater) + (Math.random() * 6 - 3));
+  } else if (meter.tamperState === 'vacation') {
+    // Standby appliances only, negligible water
+    targetPower = 0.09 + Math.random() * 0.06;
+    targetWater = Math.random() < 0.75 ? 0 : Number((Math.random() * 0.2).toFixed(1));
+  } else {
+    // Normal consumer: smooth diurnal curve + realistic appliance switching jitter
+    const applianceCycle = Math.random() < 0.18 ? (Math.random() * 0.22 - 0.06) * sanctioned : 0;
+    const baseNoise = (Math.random() * 0.16 - 0.08) * sanctioned;
+    targetPower = Math.max(0.18, sanctioned * 0.56 * dPower + baseNoise + applianceCycle);
+    // Keep normal meters below sustained overload threshold so normal nodes stay realistic
+    targetPower = Math.min(targetPower, sanctioned * 1.12);
+
+    const waterNoise = Math.random() * 7.5 - 3.5;
+    targetWater = Math.max(1.2, 34 * dWater + waterNoise);
+  }
+
+  // Smooth mean-reverting blend from current value toward realistic diurnal target
+  const blend = meter.tamperState === 'none' ? 0.42 : 0.35;
+  const nextPower = Number(
+    Math.max(0.02, meter.currentPowerKw * (1 - blend) + targetPower * blend).toFixed(2)
+  );
+  const nextWater = Number(
+    Math.max(0, meter.currentWaterLph * (1 - blend) + targetWater * blend).toFixed(1)
+  );
+
+  // Realistic load-dependent voltage sag + grid ripple
+  const loadRatio = nextPower / sanctioned;
+  const sag = loadRatio > 0.85 ? (loadRatio - 0.85) * (nominalVoltage >= 180 ? 3.8 : 2.1) : 0;
+  const ripple = (Math.random() - 0.5) * (nominalVoltage >= 180 ? 2.6 : 1.4);
+  const nextVoltage = Math.round(
+    Math.max(nominalVoltage * 0.92, Math.min(nominalVoltage * 1.04, nominalVoltage - sag + ripple))
+  );
+
+  // Realistic power factor drift (drops slightly under heavy inductive/overuse loads)
+  const targetPf = loadRatio > 1.25 ? 0.87 : meter.consumerType === 'industrial' ? 0.91 : 0.96;
+  const nextPf = Number(
+    Math.max(
+      0.82,
+      Math.min(0.99, (meter.powerFactor || 0.95) * 0.65 + (targetPf + (Math.random() - 0.5) * 0.03) * 0.35)
+    ).toFixed(2)
+  );
+
+  return {
+    powerKw: nextPower,
+    waterLph: nextWater,
+    voltageV: nextVoltage,
+    powerFactor: nextPf,
+  };
+}
+
+// Helper to generate 24-hour diurnal profile deterministically, anchored at activeHour
 export function generate24HourProfile(
   meterId: string,
   sanctionedKw: number,
   tamperState: TamperState,
   currentPowerKw?: number,
-  currentWaterLph?: number
+  currentWaterLph?: number,
+  activeHour: number = new Date().getHours(),
+  consumerType: Meter['consumerType'] = 'residential'
 ): HourlyReadingPoint[] {
   const points: HourlyReadingPoint[] = [];
+  const normalizedActiveHour = ((Math.floor(activeHour) % 24) + 24) % 24;
 
   for (let h = 0; h < 24; h++) {
     const n1 = seededNoise(`${meterId}-p-${h}`);
     const n2 = seededNoise(`${meterId}-w-${h}`);
 
-    let diurnalPowerFactor = 0.32;
-    let diurnalWaterFactor = 0.08;
+    const { powerFactor: diurnalPowerFactor, waterFactor: diurnalWaterFactor } = getDiurnalFactors(
+      h,
+      consumerType
+    );
 
-    if (h >= 6 && h <= 9) {
-      diurnalPowerFactor = 0.85 + Math.sin(((h - 6) / 3) * Math.PI) * 0.35;
-      diurnalWaterFactor = 0.80 + Math.sin(((h - 6) / 3) * Math.PI) * 0.40;
-    } else if (h >= 10 && h <= 16) {
-      diurnalPowerFactor = 0.48;
-      diurnalWaterFactor = 0.25;
-    } else if (h >= 17 && h <= 22) {
-      diurnalPowerFactor = 0.95 + Math.sin(((h - 17) / 5) * Math.PI) * 0.40;
-      diurnalWaterFactor = 0.78 + Math.sin(((h - 17) / 5) * Math.PI) * 0.35;
-    }
+    let power = Number((sanctionedKw * 0.56 * diurnalPowerFactor + (n1 * 0.28 - 0.14)).toFixed(2));
+    let water = Number((34 * diurnalWaterFactor + (n2 * 4.2 - 2.1)).toFixed(1));
 
-    let power = Number((sanctionedKw * 0.55 * diurnalPowerFactor + (n1 * 0.26 - 0.13)).toFixed(2));
-    let water = Number((32 * diurnalWaterFactor + (n2 * 3.6 - 1.8)).toFixed(1));
-
-    if (power < 0.15) power = 0.20;
+    if (power < 0.15) power = 0.2;
     if (water < 0) water = 0;
 
     // Apply scenario tamper adjustments
     if (tamperState === 'meter_bypass') {
-      if (h >= 12) {
+      const bypassStart = Math.max(0, normalizedActiveHour - 6);
+      if (h >= bypassStart && h <= Math.min(23, normalizedActiveHour + 3)) {
         power = Number((0.03 + n1 * 0.03).toFixed(2));
         water = Math.max(water, Number((28.0 + n2 * 12.0).toFixed(1)));
       }
     } else if (tamperState === 'crypto_mining') {
-      if (h >= 10) {
-        power = Number((sanctionedKw * 2.25 + n1 * 0.45).toFixed(2));
+      const overloadStart = Math.max(0, normalizedActiveHour - 8);
+      if (h >= overloadStart) {
+        power = Number((sanctionedKw * 2.2 + n1 * 0.45).toFixed(2));
       }
     } else if (tamperState === 'vacation') {
-      power = Number((0.10 + n1 * 0.04).toFixed(2));
+      power = Number((0.1 + n1 * 0.04).toFixed(2));
       water = Number((n2 * 0.2).toFixed(1));
     }
 
-    if (h === 18 && currentPowerKw !== undefined && currentWaterLph !== undefined) {
-      power = currentPowerKw;
-      water = currentWaterLph;
+    // Anchor live current reading at the active hour and softly transition adjacent hour
+    if (currentPowerKw !== undefined && currentWaterLph !== undefined) {
+      if (h === normalizedActiveHour) {
+        power = currentPowerKw;
+        water = currentWaterLph;
+      } else if (h === (normalizedActiveHour + 23) % 24) {
+        power = Number((power * 0.65 + currentPowerKw * 0.35).toFixed(2));
+        water = Number((water * 0.65 + currentWaterLph * 0.35).toFixed(1));
+      }
     }
 
     const classificationResult = classifyMultiSourceReading({
       powerKw: power,
       waterLph: water,
       sanctionedLoadKw: sanctionedKw,
-      consecutiveOveruseHours: h >= 10 && tamperState === 'crypto_mining' ? h - 10 : 0,
+      consecutiveOveruseHours: tamperState === 'crypto_mining' ? 4 : 0,
       hourOfDay: h,
+      consumerType,
     });
 
     points.push({
