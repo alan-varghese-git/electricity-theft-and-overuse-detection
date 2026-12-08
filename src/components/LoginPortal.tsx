@@ -4,7 +4,6 @@ import {
   Shield,
   UserCheck,
   Lock,
-  ArrowRight,
   Sun,
   Moon,
   AlertCircle,
@@ -20,6 +19,7 @@ import {
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { DiaTextReveal } from './DiaTextReveal';
+import { InteractiveHoverButton } from './InteractiveHoverButton';
 
 interface LoginPortalProps {
   meters: Meter[];
@@ -418,21 +418,15 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   </div>
                 </div>
 
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ duration: 0.14 }}
-                  className="group relative overflow-hidden w-full min-h-[46px] py-3 px-4 rounded-xl text-sm sm:text-xs font-semibold bg-gradient-to-r from-fire-500 via-fire-500 to-fire-600 hover:from-fire-500 hover:to-fire-700 text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer shadow-[0_10px_24px_-8px_rgba(208,91,55,0.65)] mt-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-                  />
-                  <span className="relative z-10">{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
-                  <ArrowRight className="w-4 h-4 relative z-10 transition-transform group-hover:translate-x-0.5" />
-                </motion.button>
+                <div className="flex justify-center pt-2">
+                  <InteractiveHoverButton
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="min-w-[172px] min-h-[46px]"
+                  >
+                    {isSubmitting ? 'Signing In...' : 'Sign In'}
+                  </InteractiveHoverButton>
+                </div>
               </motion.form>
             ) : (
               <motion.form
@@ -478,21 +472,15 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   </div>
                 </div>
 
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ duration: 0.14 }}
-                  className="group relative overflow-hidden w-full min-h-[46px] py-3 px-4 rounded-xl text-sm sm:text-xs font-semibold bg-gradient-to-r from-fire-500 via-fire-500 to-fire-600 hover:from-fire-500 hover:to-fire-700 text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer shadow-[0_10px_24px_-8px_rgba(208,91,55,0.65)] mt-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-                  />
-                  <span className="relative z-10">{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
-                  <ArrowRight className="w-4 h-4 relative z-10 transition-transform group-hover:translate-x-0.5" />
-                </motion.button>
+                <div className="flex justify-center pt-2">
+                  <InteractiveHoverButton
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="min-w-[172px] min-h-[46px]"
+                  >
+                    {isSubmitting ? 'Signing In...' : 'Sign In'}
+                  </InteractiveHoverButton>
+                </div>
               </motion.form>
             )}
           </AnimatePresence>
