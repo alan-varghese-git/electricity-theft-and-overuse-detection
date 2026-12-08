@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthSession } from '../types';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
-import { DiaTextReveal } from './DiaTextReveal';
+import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 
 interface NavbarProps {
   onOpenAddMeter: () => void;
@@ -70,45 +70,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 group focus:outline-none"
           >
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 36 36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="shrink-0 transition-transform duration-150 group-hover:scale-[1.02]"
-              aria-hidden="true"
-            >
-              {/* Outer Precision Hexagonal Shield */}
-              <rect width="36" height="36" rx="8" fill="#060517" />
-              <path
-                d="M18 4.5L29.5 10.8V25.2L18 31.5L6.5 25.2V10.8L18 4.5Z"
-                stroke="#292849"
-                strokeWidth="1.2"
-                fill="#171633"
-              />
-              {/* Multi-Source Water Sine Wave */}
-              <path
-                d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                stroke="#E37956"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                opacity="0.75"
-              />
-              {/* High-Voltage Precision Vector Bolt */}
-              <path
-                d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
-                fill="#D05B37"
-                className="animate-bolt-surge"
-              />
-            </svg>
+            <EnerStryxMark size="sm" />
             <div>
-              <DiaTextReveal
-                className="text-sm sm:text-base font-bold tracking-tight block leading-none"
-                text="VoltWatch"
-                colors={['#A97CF8', '#F38CB8', '#FDCC92']}
-                duration={1.5}
-              />
+              <EnerStryxWordmark size="md" className="block" />
               {adminSession && (
                 <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate max-w-[130px] sm:max-w-none">
                   <Shield className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />

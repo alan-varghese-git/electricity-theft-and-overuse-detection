@@ -766,7 +766,7 @@ export default function App() {
         <footer className="relative z-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-slate-500 dark:text-slate-400 text-xs py-4 px-6 transition-colors duration-150">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div>
-              VoltWatch Admin Console · Signed in as <strong>{authSession.subjectId}</strong>
+              ENER STRYX Admin Console · Signed in as <strong>{authSession.subjectId}</strong>
             </div>
             <div className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
               Session: {authSession.id}

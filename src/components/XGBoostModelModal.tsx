@@ -425,7 +425,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
                   <th className="py-2.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Evaluation Metric</th>
                   <th className="py-2.5 px-4 font-semibold text-slate-500 dark:text-slate-400">Single-Utility Baseline (SGCC)</th>
-                  <th className="py-2.5 px-4 font-semibold text-fire-600 dark:text-fire-400">VoltWatch Multi-Source XGBoost</th>
+                  <th className="py-2.5 px-4 font-semibold text-fire-600 dark:text-fire-400">ENER STRYX Multi-Source XGBoost</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

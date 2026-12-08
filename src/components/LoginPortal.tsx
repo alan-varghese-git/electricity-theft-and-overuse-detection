@@ -18,7 +18,7 @@ import {
 } from '../services/firestoreService';
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
-import { DiaTextReveal } from './DiaTextReveal';
+import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { InteractiveHoverButton } from './InteractiveHoverButton';
 
 interface LoginPortalProps {
@@ -146,43 +146,8 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           className="max-w-5xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <motion.svg
-              whileHover={{ scale: 1.06 }}
-              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-              width="32"
-              height="32"
-              viewBox="0 0 36 36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="shrink-0 drop-shadow-xs"
-              aria-hidden="true"
-            >
-              <rect width="36" height="36" rx="8" fill="#060517" />
-              <path
-                d="M18 4.5L29.5 10.8V25.2L18 31.5L6.5 25.2V10.8L18 4.5Z"
-                stroke="#292849"
-                strokeWidth="1.2"
-                fill="#171633"
-              />
-              <path
-                d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                stroke="#E37956"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                opacity="0.75"
-              />
-              <path
-                d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
-                fill="#D05B37"
-                className="animate-bolt-surge"
-              />
-            </motion.svg>
-            <DiaTextReveal
-              className="text-base font-bold tracking-tight"
-              text="VoltWatch"
-              colors={['#A97CF8', '#F38CB8', '#FDCC92']}
-              duration={1.5}
-            />
+            <EnerStryxMark size="sm" />
+            <EnerStryxWordmark size="md" />
           </div>
 
           <motion.button
@@ -231,44 +196,11 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
             className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/70 dark:via-white/25 to-transparent"
           />
 
-          {/* Centered Brand Mark & DiaTextReveal Title */}
-          <div className="flex flex-col items-center text-center space-y-2.5 pt-1">
-            <div className="relative p-2.5 rounded-2xl bg-slate-950 dark:bg-slate-950/95 border border-slate-800/80 shadow-[0_8px_24px_-6px_rgba(208,91,55,0.45)]">
-              <svg
-                width="30"
-                height="30"
-                viewBox="0 0 36 36"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M18 3.5L30.5 10.4V25.6L18 32.5L5.5 25.6V10.4L18 3.5Z"
-                  stroke="#3b3968"
-                  strokeWidth="1.2"
-                  fill="#171633"
-                />
-                <path
-                  d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                  stroke="#E37956"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  opacity="0.8"
-                />
-                <path
-                  d="M19.8 8.2L12.5 18.2H17.6L16.2 26.8L23.5 16.8H18.4L19.8 8.2Z"
-                  fill="#D05B37"
-                  className="animate-bolt-surge"
-                />
-              </svg>
-            </div>
-            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight">
-              <DiaTextReveal
-                text="VoltWatch"
-                colors={['#A97CF8', '#F38CB8', '#FDCC92']}
-                duration={1.5}
-                delay={0.08}
-              />
+          {/* Centered ENER STRYX Emblem & Wordmark Lockup */}
+          <div className="flex flex-col items-center text-center space-y-3 pt-1">
+            <EnerStryxMark size="hero" />
+            <h1>
+              <EnerStryxWordmark size="lg" delay={0.08} />
             </h1>
           </div>
 

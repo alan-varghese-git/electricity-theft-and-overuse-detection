@@ -19,7 +19,7 @@ import { updateMeterSimulationReading } from '../services/firestoreService';
 import { computeRealisticMeterTick } from '../services/gridSimulation';
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { UsageVariationChart } from './UsageVariationChart';
-import { DiaTextReveal } from './DiaTextReveal';
+import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface UserDashboardProps {
@@ -216,43 +216,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand + Consumer Badge */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <svg
-              width="30"
-              height="30"
-              viewBox="0 0 36 36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="shrink-0"
-              aria-hidden="true"
-            >
-              <rect width="36" height="36" rx="8" fill="#060517" />
-              <path
-                d="M18 4.5L29.5 10.8V25.2L18 31.5L6.5 25.2V10.8L18 4.5Z"
-                stroke="#292849"
-                strokeWidth="1.2"
-                fill="#171633"
-              />
-              <path
-                d="M9.5 22.5C12 20.2 14.5 24.8 17 22.5C19.5 20.2 22 24.8 26.5 22.5"
-                stroke="#E37956"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                opacity="0.75"
-              />
-              <path
-                d="M19.8 8.5L12.5 18.2H17.6L16.2 26.5L23.5 16.8H18.4L19.8 8.5Z"
-                fill="#D05B37"
-                className="animate-bolt-surge"
-              />
-            </svg>
+            <EnerStryxMark size="sm" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <DiaTextReveal
-                  className="text-xs sm:text-sm font-bold tracking-tight truncate"
-                  text="VoltWatch"
-                  colors={['#A97CF8', '#F38CB8', '#FDCC92']}
-                  duration={1.5}
-                />
+                <EnerStryxWordmark size="sm" />
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
                   {meter.id}
@@ -747,7 +714,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       <footer className="relative z-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-slate-500 dark:text-slate-400 text-xs py-4 px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
-            VoltWatch Consumer Portal · Logged in as <strong>{meter.consumerName}</strong> ({meter.id})
+            ENER STRYX Consumer Portal · Logged in as <strong>{meter.consumerName}</strong> ({meter.id})
           </div>
           <div className="font-mono text-[11px]">Session: {session.id}</div>
         </div>
