@@ -11,10 +11,10 @@ interface EnerStryxMarkProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<EnerStryxMarkProps['size']>, string> = {
-  sm: 'w-8 h-8 rounded-lg',
-  md: 'w-9 h-9 rounded-lg',
-  lg: 'w-12 h-12 rounded-xl',
-  hero: 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl',
+  sm: 'w-7 h-7 rounded-lg',
+  md: 'w-8 h-8 rounded-lg',
+  lg: 'w-11 h-11 rounded-xl',
+  hero: 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl',
 };
 
 /**
@@ -48,9 +48,9 @@ interface EnerStryxWordmarkProps {
 }
 
 const WORDMARK_SIZES: Record<NonNullable<EnerStryxWordmarkProps['size']>, string> = {
-  sm: 'text-xs sm:text-sm tracking-[0.12em]',
-  md: 'text-sm sm:text-base tracking-[0.13em]',
-  lg: 'text-xl sm:text-2xl tracking-[0.15em]',
+  sm: 'text-[11px] sm:text-xs tracking-[0.11em]',
+  md: 'text-xs sm:text-sm tracking-[0.12em]',
+  lg: 'text-lg sm:text-xl tracking-[0.13em]',
 };
 
 /**
