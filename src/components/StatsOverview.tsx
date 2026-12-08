@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Meter, Transformer } from '../types';
 import { ScrollReveal, AnimatedCounter } from './MotionPrimitives';
-import { BorderBeam } from './BorderBeam';
 
 interface StatsOverviewProps {
   meters: Meter[];
@@ -27,18 +26,18 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
   const totalWaterFlowLph = meters.reduce((acc, m) => acc + (m.currentWaterLph || 0), 0);
 
   return (
-    <ScrollReveal yOffset={12} className="mb-5">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+    <ScrollReveal
+      yOffset={12}
+      className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-5 transition-colors duration-150 shadow-xs"
+    >
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 divide-y sm:divide-y-0 divide-slate-200 dark:divide-slate-800 sm:divide-x">
         {/* 1. Total Monitored Meters */}
         <motion.button
           type="button"
-          whileHover={{ y: -2 }}
           whileTap={{ scale: 0.99 }}
           onClick={() => onFilterByStatus?.('all')}
-          className={`relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border text-left transition-colors cursor-pointer min-h-[86px] shadow-xs ${
-            activeFilter === 'all'
-              ? 'border-fire-500/60 ring-1 ring-fire-500/30 bg-fire-500/[0.04] dark:bg-fire-500/10'
-              : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70'
+          className={`p-3 sm:p-4 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer min-h-[80px] ${
+            activeFilter === 'all' ? 'bg-fire-500/[0.06] dark:bg-fire-500/10 ring-1 ring-inset ring-fire-500/40' : ''
           }`}
         >
           <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">Total Smart Meters</div>
@@ -48,19 +47,15 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums truncate">
             {normalMeters.length} normal · {vacantMeters.length} vacant
           </div>
-          <BorderBeam duration={9} size={75} delay={0} colorFrom="#A97CF8" colorTo="#FDCC92" />
         </motion.button>
 
         {/* 2. Theft Bypass Alerts */}
         <motion.button
           type="button"
-          whileHover={{ y: -2 }}
           whileTap={{ scale: 0.99 }}
           onClick={() => onFilterByStatus?.('theft')}
-          className={`relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border text-left transition-colors cursor-pointer min-h-[86px] shadow-xs ${
-            activeFilter === 'theft'
-              ? 'border-rose-500/70 ring-1 ring-rose-500/30 bg-rose-50/50 dark:bg-rose-950/40'
-              : 'border-slate-200 dark:border-slate-800 hover:bg-rose-50/40 dark:hover:bg-rose-950/30'
+          className={`p-3 sm:p-4 text-left transition-colors hover:bg-rose-50/40 dark:hover:bg-rose-950/30 cursor-pointer min-h-[80px] ${
+            activeFilter === 'theft' ? 'bg-rose-50/50 dark:bg-rose-950/40 ring-1 ring-rose-500/30' : ''
           }`}
         >
           <div className="text-[11px] sm:text-xs font-medium text-rose-700 dark:text-rose-400 truncate">Meter Bypass Theft</div>
@@ -70,19 +65,15 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
             Active water · Zero power
           </div>
-          <BorderBeam duration={8} size={75} delay={1.5} colorFrom="#F43F5E" colorTo="#F38CB8" />
         </motion.button>
 
         {/* 3. Sanctioned Overuse */}
         <motion.button
           type="button"
-          whileHover={{ y: -2 }}
           whileTap={{ scale: 0.99 }}
           onClick={() => onFilterByStatus?.('overuse')}
-          className={`relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border text-left transition-colors cursor-pointer min-h-[86px] shadow-xs ${
-            activeFilter === 'overuse'
-              ? 'border-amber-500/70 ring-1 ring-amber-500/30 bg-amber-50/50 dark:bg-amber-950/40'
-              : 'border-slate-200 dark:border-slate-800 hover:bg-amber-50/40 dark:hover:bg-amber-950/30'
+          className={`p-3 sm:p-4 text-left transition-colors hover:bg-amber-50/40 dark:hover:bg-amber-950/30 cursor-pointer min-h-[80px] ${
+            activeFilter === 'overuse' ? 'bg-amber-50/50 dark:bg-amber-950/40 ring-1 ring-amber-500/30' : ''
           }`}
         >
           <div className="text-[11px] sm:text-xs font-medium text-amber-700 dark:text-amber-400 truncate">Sanctioned Overuse</div>
@@ -92,11 +83,10 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
             Exceeding kW limit
           </div>
-          <BorderBeam duration={8.5} size={75} delay={3} colorFrom="#F59E0B" colorTo="#FDCC92" />
         </motion.button>
 
         {/* 4. Active Grid Power Load */}
-        <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 text-left min-h-[86px] shadow-xs">
+        <div className="p-3 sm:p-4 text-left min-h-[80px]">
           <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">Total Power Draw</div>
           <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums truncate">
             <AnimatedCounter value={totalDemandKw} decimals={1} />{' '}
@@ -105,11 +95,10 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums truncate">
             of {totalSanctionedKw.toFixed(0)} kW limit
           </div>
-          <BorderBeam duration={9} size={75} delay={4.5} colorFrom="#D05B37" colorTo="#FDCC92" />
         </div>
 
         {/* 5. Municipal Water Correlation */}
-        <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 text-left col-span-2 sm:col-span-1 min-h-[86px] shadow-xs">
+        <div className="p-3 sm:p-4 text-left col-span-2 sm:col-span-1 min-h-[80px]">
           <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">Total Water Flow</div>
           <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums truncate">
             <AnimatedCounter value={totalWaterFlowLph} decimals={0} />{' '}
@@ -118,7 +107,6 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
             Occupancy stream
           </div>
-          <BorderBeam duration={9.5} size={75} delay={6} colorFrom="#0EA5E9" colorTo="#A97CF8" />
         </div>
       </div>
     </ScrollReveal>

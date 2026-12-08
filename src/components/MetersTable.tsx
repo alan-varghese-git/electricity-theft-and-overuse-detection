@@ -10,7 +10,6 @@ import {
   ChevronRight,
   ChevronDown
 } from 'lucide-react';
-import { BorderBeam } from './BorderBeam';
 
 interface MetersTableProps {
   meters: Meter[];
@@ -59,7 +58,7 @@ export const MetersTable: React.FC<MetersTableProps> = ({
   });
 
   return (
-    <div className="relative bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
+    <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-6 transition-colors duration-150 shadow-xs">
       {/* Table Filter Bar */}
       <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
@@ -369,7 +368,6 @@ export const MetersTable: React.FC<MetersTableProps> = ({
           </tbody>
         </table>
       </div>
-      <BorderBeam duration={12} size={130} colorFrom="#A97CF8" colorTo="#FDCC92" />
     </div>
   );
 };

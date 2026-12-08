@@ -20,7 +20,6 @@ import {
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { DiaTextReveal } from './DiaTextReveal';
-import { BorderBeam } from './BorderBeam';
 
 interface LoginPortalProps {
   meters: Meter[];
@@ -497,23 +496,6 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               </motion.form>
             )}
           </AnimatePresence>
-
-          {/* Dual Opposite Magic UI BorderBeams */}
-          <BorderBeam
-            duration={8}
-            size={120}
-            borderWidth={1.6}
-            colorFrom="#A97CF8"
-            colorTo="#F38CB8"
-          />
-          <BorderBeam
-            duration={8}
-            delay={4}
-            size={120}
-            borderWidth={1.6}
-            colorFrom="#FDCC92"
-            colorTo="#D05B37"
-          />
         </motion.div>
       </main>
     </div>

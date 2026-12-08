@@ -14,7 +14,6 @@ import { updateMeterSimulationReading } from '../services/firestoreService';
 import { runXGBoostInference } from '../services/xgboostEngine';
 import { AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 import { UsageVariationChart } from './UsageVariationChart';
-import { BorderBeam } from './BorderBeam';
 
 interface MeterDetailDrawerProps {
   meter: Meter | null;
@@ -186,7 +185,7 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
 
           {/* Core Telemetry Readings */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono">
-            <div className="relative overflow-hidden p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
+            <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">Power Draw</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 <AnimatedCounter value={meter.currentPowerKw} decimals={2} />{' '}
@@ -195,10 +194,9 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 {loadPct}% of {meter.sanctionedLoadKw.toFixed(1)} kW
               </div>
-              <BorderBeam duration={8} size={60} delay={0} colorFrom="#D05B37" colorTo="#FDCC92" />
             </div>
 
-            <div className="relative overflow-hidden p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
+            <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">Water Flow</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 <AnimatedCounter value={meter.currentWaterLph} decimals={1} />{' '}
@@ -207,10 +205,9 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 capitalize font-sans">
                 Status: {meter.occupancyStatus}
               </div>
-              <BorderBeam duration={8.5} size={60} delay={2} colorFrom="#0EA5E9" colorTo="#A97CF8" />
             </div>
 
-            <div className="relative overflow-hidden p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
+            <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">Voltage</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 <AnimatedCounter value={meter.voltageV} decimals={0} />{' '}
@@ -219,10 +216,9 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 PF {(meter.powerFactor || 0.95).toFixed(2)}
               </div>
-              <BorderBeam duration={9} size={60} delay={4} colorFrom="#A97CF8" colorTo="#F38CB8" />
             </div>
 
-            <div className="relative overflow-hidden p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
+            <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40">
               <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">W/P Ratio</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 {(meter.currentWaterLph / Math.max(meter.currentPowerKw, 0.05)).toFixed(1)}
@@ -230,12 +226,11 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-sans">
                 L/h per kW
               </div>
-              <BorderBeam duration={9.5} size={60} delay={6} colorFrom="#F38CB8" colorTo="#FDCC92" />
             </div>
           </div>
 
           {/* 24-Hour Telemetry Chart */}
-          <div className="relative overflow-hidden border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-white dark:bg-slate-900">
+          <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-white dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
               <span className="font-semibold text-slate-900 dark:text-white">24-Hour Electricity &amp; Water Profile</span>
               <div className="flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
@@ -265,7 +260,6 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
               powerDeltaKw={powerDeltaKw}
               seriesKey={`drawer-${meter.id}`}
             />
-            <BorderBeam duration={10} size={105} colorFrom="#A97CF8" colorTo="#FDCC92" />
           </div>
 
           {/* XGBoost Class Probabilities */}

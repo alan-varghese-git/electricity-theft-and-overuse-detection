@@ -20,7 +20,6 @@ import { LoginPortal } from './components/LoginPortal';
 import { UserDashboard } from './components/UserDashboard';
 import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
 import { UsageVariationChart } from './components/UsageVariationChart';
-import { BorderBeam } from './components/BorderBeam';
 import { ScrollProgressBar, ScrollReveal, EASE_OUT_EXPO } from './components/MotionPrimitives';
 import { Meter, Incident, Transformer, AuthSession, HourlyReadingPoint } from './types';
 import { computeRealisticMeterTick, generate24HourProfile } from './services/gridSimulation';
@@ -564,7 +563,7 @@ export default function App() {
                       <ScrollReveal
                         delay={0.04}
                         yOffset={10}
-                        className="relative overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 mb-5 shadow-xs"
+                        className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 mb-5 shadow-xs"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                           <div className="min-w-0">
@@ -655,7 +654,6 @@ export default function App() {
                           }
                           seriesKey={chartScope === 'target' ? activeTarget.id : `grid-${currentDataset}`}
                         />
-                        <BorderBeam duration={10} size={120} colorFrom="#A97CF8" colorTo="#FDCC92" />
                       </ScrollReveal>
                     )}
 
