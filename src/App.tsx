@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { StatsOverview } from './components/StatsOverview';
@@ -17,6 +17,7 @@ import { WorkOrderModal } from './components/WorkOrderModal';
 import { AuditReportModal } from './components/AuditReportModal';
 import { XGBoostModelModal } from './components/XGBoostModelModal';
 import { LoginPortal } from './components/LoginPortal';
+import { EnerStryxSplash } from './components/EnerStryxSplash';
 import { UserDashboard } from './components/UserDashboard';
 import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
 import { UsageVariationChart } from './components/UsageVariationChart';
@@ -44,6 +45,13 @@ export default function App() {
 
   // Active Authentication Session
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+
+  // Fullscreen Brand Intro Splash (runs once on initial site load)
+  const [showIntroSplash, setShowIntroSplash] = useState(true);
+  const [introSettled, setIntroSettled] = useState(false);
+  const handleIntroComplete = useCallback(() => {
+    setShowIntroSplash(false);
+  }, []);
 
   // Theme State ('dark' | 'light') persisted in localStorage — defaults to Mystic Black dark theme
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -405,19 +413,48 @@ export default function App() {
     setAuthSession(newSession);
   };
 
-  // 1. Initial Login Gate: Ask user to sign in as Consumer User or Administrator
+  // 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal
   if (!authSession) {
     return (
       <MotionConfig reducedMotion="user">
-        <LoginPortal
-          meters={meters}
-          currentDataset={currentDataset}
-          onSwitchDataset={handleSwitchDataset}
-          onAuthenticated={(session) => setAuthSession(session)}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          isLoadingData={isLoading}
-        />
+        <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden bg-mystic-atmosphere'}>
+          <AnimatePresence>
+            {showIntroSplash && (
+              <EnerStryxSplash
+                key="ener-stryx-splash"
+                durationMs={2500}
+                onComplete={handleIntroComplete}
+              />
+            )}
+          </AnimatePresence>
+
+          <motion.div
+            initial={introSettled ? false : { opacity: 0, scale: 0.9, filter: 'blur(8px)' }}
+            animate={
+              showIntroSplash
+                ? { opacity: 0, scale: 0.9, filter: 'blur(8px)' }
+                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+            }
+            transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
+            style={introSettled ? { transform: 'none', filter: 'none' } : undefined}
+            onAnimationComplete={() => {
+              if (!showIntroSplash && !introSettled) {
+                setIntroSettled(true);
+              }
+            }}
+            className={showIntroSplash ? 'pointer-events-none' : undefined}
+          >
+            <LoginPortal
+              meters={meters}
+              currentDataset={currentDataset}
+              onSwitchDataset={handleSwitchDataset}
+              onAuthenticated={(session) => setAuthSession(session)}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              isLoadingData={isLoading}
+            />
+          </motion.div>
+        </div>
       </MotionConfig>
     );
   }
