@@ -27,7 +27,7 @@ interface SimulationBarProps {
   setIsSimulating: React.Dispatch<React.SetStateAction<boolean>>;
   simSpeed: number;
   setSimSpeed: (speed: number) => void;
-  clockOffsetMinutes: number;
+  effectiveTime: Date;
   isLiveClock: boolean;
   onAdvanceHour: () => void;
   onSyncLiveClock: () => void;
@@ -41,24 +41,6 @@ function formatClock(date: Date): string {
   return `${hh}:${mm}:${ss}`;
 }
 
-/** Isolated 1-second ticking clock so parent dashboards never re-render every second */
-const LiveClockReadout: React.FC<{ offsetMinutes: number }> = React.memo(({ offsetMinutes }) => {
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const displayDate = new Date(nowMs + offsetMinutes * 60_000);
-  return (
-    <strong className="text-slate-900 dark:text-white text-xs sm:text-[13px] tracking-tight">
-      {formatClock(displayDate)}
-    </strong>
-  );
-});
-LiveClockReadout.displayName = 'LiveClockReadout';
-
 export const SimulationBar: React.FC<SimulationBarProps> = ({
   meters,
   selectedMeter,
@@ -69,7 +51,7 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
   setIsSimulating,
   simSpeed,
   setSimSpeed,
-  clockOffsetMinutes,
+  effectiveTime,
   isLiveClock,
   onAdvanceHour,
   onSyncLiveClock,
@@ -98,14 +80,13 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
   };
 
   const targetMeter = getTargetMeter();
-  const getActiveHour = () => new Date(Date.now() + clockOffsetMinutes * 60_000).getHours();
+  const activeHour = effectiveTime.getHours();
 
   const handleInjectScenario = async (scenario: 'theft' | 'overuse' | 'vacation' | 'normal') => {
     const target = getTargetMeter();
     if (!target || isProcessing) return;
 
     setIsProcessing(true);
-    const activeHour = getActiveHour();
     try {
       let updated: Meter;
       if (scenario === 'theft') {
@@ -271,7 +252,9 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
               <span className="font-sans text-[11px] text-slate-500 dark:text-slate-400">
                 {isLiveClock ? 'Current Time' : 'Sim Clock'}
               </span>
-              <LiveClockReadout offsetMinutes={clockOffsetMinutes} />
+              <strong className="text-slate-900 dark:text-white text-xs sm:text-[13px] tracking-tight">
+                {formatClock(effectiveTime)}
+              </strong>
               {!isLiveClock && (
                 <button
                   type="button"
