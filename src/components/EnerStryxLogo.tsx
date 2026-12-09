@@ -3,7 +3,8 @@ import { motion } from 'motion/react';
 import { DiaTextReveal } from './DiaTextReveal';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 
-const LOGO_SRC = `${import.meta.env.BASE_URL}assets/aistudio/screen_49ac4e64.jpeg`;
+const LOGO_AVIF_SRC = `${import.meta.env.BASE_URL}assets/ener-stryx-logo.avif`;
+const LOGO_WEBP_SRC = `${import.meta.env.BASE_URL}assets/ener-stryx-logo.webp`;
 
 interface EnerStryxMarkProps {
   size?: 'sm' | 'md' | 'lg' | 'hero';
@@ -18,7 +19,7 @@ const SIZE_CLASSES: Record<NonNullable<EnerStryxMarkProps['size']>, string> = {
 };
 
 /**
- * Displays the official ENER STRYX owl-lightning emblem cropped cleanly from the attached brand artwork.
+ * Displays the official ENER STRYX owl-lightning emblem served as ultra-fast AVIF with WebP fallback.
  */
 export const EnerStryxMark: React.FC<EnerStryxMarkProps> = ({
   size = 'md',
@@ -30,12 +31,21 @@ export const EnerStryxMark: React.FC<EnerStryxMarkProps> = ({
       transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
       className={`relative shrink-0 overflow-hidden bg-[#0c0c0d] border border-orange-500/25 shadow-[0_4px_16px_-4px_rgba(255,90,31,0.35)] ${SIZE_CLASSES[size]} ${className}`}
     >
-      <img
-        src={LOGO_SRC}
-        alt="ENER STRYX emblem"
-        draggable={false}
-        className="w-full h-full object-cover object-center -translate-x-[2%] translate-y-[14%] scale-[1.96] select-none pointer-events-none"
-      />
+      <picture className="block w-full h-full">
+        <source srcSet={LOGO_AVIF_SRC} type="image/avif" />
+        <source srcSet={LOGO_WEBP_SRC} type="image/webp" />
+        <img
+          src={LOGO_WEBP_SRC}
+          alt="ENER STRYX emblem"
+          width={256}
+          height={256}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          draggable={false}
+          className="w-full h-full object-cover object-center select-none pointer-events-none"
+        />
+      </picture>
     </motion.div>
   );
 };
