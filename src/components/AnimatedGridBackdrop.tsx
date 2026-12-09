@@ -28,14 +28,11 @@ interface ElectricArc {
 }
 
 /**
- * Full-viewport GPU-friendly Canvas renderer for live electrical grid phenomena:
- * - Orthogonal high-voltage power busbars & substation transformer nodes
- * - Animated current packets racing along transmission conduits
- * - Periodic high-voltage micro-arc lightning discharges between energized nodes
- * - Live dual-phase 60Hz AC sine waveforms reacting smoothly to vertical scroll
- * - Subtle pointer-proximity electrostatic node energization
+ * High-FPS GPU-friendly Canvas renderer for live electrical grid phenomena.
+ * Optimized with zero per-frame gradient allocations, cached offscreen glow sprites,
+ * capped DPR, MutationObserver theme caching, and squared-distance pointer proximity.
  */
-export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
+export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = React.memo(({
   variant = 'console',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -43,7 +40,7 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
     if (!ctx) return;
 
     const isHero = variant === 'hero';
@@ -53,13 +50,54 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = 1;
+    let isDark = document.documentElement.classList.contains('dark');
 
     let nodes: GridNode[] = [];
     let edges: [number, number][] = [];
     let adjacency: number[][] = [];
     let packets: CurrentPacket[] = [];
     let arcs: ElectricArc[] = [];
+
+    // Cached offscreen radial halo sprite (eliminates 1000+ createRadialGradient calls/sec)
+    const haloSize = 48;
+    const haloSprite = document.createElement('canvas');
+    haloSprite.width = haloSize;
+    haloSprite.height = haloSize;
+    const haloCtx = haloSprite.getContext('2d');
+    if (haloCtx) {
+      const half = haloSize / 2;
+      const g = haloCtx.createRadialGradient(half, half, 1, half, half, half);
+      g.addColorStop(0, 'rgba(208, 91, 55, 1)');
+      g.addColorStop(0.45, 'rgba(208, 91, 55, 0.35)');
+      g.addColorStop(1, 'rgba(208, 91, 55, 0)');
+      haloCtx.fillStyle = g;
+      haloCtx.fillRect(0, 0, haloSize, haloSize);
+    }
+
+    // Cached static top corona gradient (rebuilt only on resize or theme toggle)
+    let cachedTopGlow: CanvasGradient | null = null;
+    const rebuildTopGlow = () => {
+      const intensity = isHero ? 1 : 0.62;
+      const g = ctx.createRadialGradient(
+        width * 0.5,
+        -40,
+        10,
+        width * 0.5,
+        -40,
+        Math.max(width * 0.55, 420)
+      );
+      if (isDark) {
+        g.addColorStop(0, `rgba(208, 91, 55, ${0.15 * intensity})`);
+        g.addColorStop(0.5, `rgba(208, 91, 55, ${0.04 * intensity})`);
+        g.addColorStop(1, 'rgba(6, 5, 23, 0)');
+      } else {
+        g.addColorStop(0, `rgba(208, 91, 55, ${0.09 * intensity})`);
+        g.addColorStop(0.55, `rgba(208, 91, 55, ${0.025 * intensity})`);
+        g.addColorStop(1, 'rgba(247, 247, 250, 0)');
+      }
+      cachedTopGlow = g;
+    };
 
     const pointer = { x: -9999, y: -9999, active: false };
     let scrollOffset = window.scrollY || 0;
@@ -68,11 +106,11 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
     let rafId = 0;
 
     const buildGridTopology = () => {
-      const cell = width < 640 ? 86 : 104;
+      const cell = width < 640 ? 96 : 112;
       const cols = Math.ceil(width / cell) + 2;
       const rows = Math.ceil(height / cell) + 2;
-      const offsetX = ((width - (cols - 1) * cell) * 0.5);
-      const offsetY = ((height - (rows - 1) * cell) * 0.5);
+      const offsetX = (width - (cols - 1) * cell) * 0.5;
+      const offsetY = (height - (rows - 1) * cell) * 0.5;
 
       nodes = [];
       edges = [];
@@ -100,7 +138,6 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
-          // Create clean architectural power-busbar routes (structured sparse mesh)
           if (c < cols - 1 && ((r + c) % 2 === 0 || r % 3 === 0)) {
             addEdge(idx, idx + 1);
           }
@@ -111,8 +148,8 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
       }
 
       const targetPackets = isHero
-        ? Math.min(24, Math.max(12, Math.floor((width * height) / 52000)))
-        : Math.min(14, Math.max(8, Math.floor((width * height) / 88000)));
+        ? Math.min(18, Math.max(10, Math.floor((width * height) / 68000)))
+        : Math.min(12, Math.max(7, Math.floor((width * height) / 105000)));
 
       packets = [];
       for (let i = 0; i < targetPackets; i++) {
@@ -128,7 +165,7 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
         fromIdx: forward ? a : b,
         toIdx: forward ? b : a,
         progress: Math.random(),
-        speed: (isHero ? 0.48 : 0.34) + Math.random() * 0.45,
+        speed: (isHero ? 0.48 : 0.34) + Math.random() * 0.42,
         isHot: Math.random() > 0.22,
       });
     };
@@ -144,7 +181,7 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
       const pts: { x: number; y: number }[] = [{ x: x1, y: y1 }];
       const dx = x2 - x1;
       const dy = y2 - y1;
-      const len = Math.hypot(dx, dy) || 1;
+      const len = Math.sqrt(dx * dx + dy * dy) || 1;
       const nx = -dy / len;
       const ny = dx / len;
 
@@ -163,7 +200,6 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
 
     const spawnElectricArc = () => {
       if (edges.length === 0) return;
-      // Prefer edges visible in the central or upper frame
       const [aIdx, bIdx] = edges[Math.floor(Math.random() * edges.length)];
       const a = nodes[aIdx];
       const b = nodes[bIdx];
@@ -200,13 +236,16 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap DPR to 1 on mobile and 1.25 on desktop to reduce pixel fill-rate by 3x-4x
+      const maxDpr = width < 768 ? 1 : 1.25;
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildGridTopology();
+      rebuildTopGlow();
     };
 
     const onScroll = () => {
@@ -223,50 +262,49 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
       pointer.active = false;
     };
 
+    // Watch dark/light class toggles without querying DOM every frame
+    const themeObserver = new MutationObserver(() => {
+      const nextDark = document.documentElement.classList.contains('dark');
+      if (nextDark !== isDark) {
+        isDark = nextDark;
+        rebuildTopGlow();
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
     resize();
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
+    const PROXIMITY_RADIUS = 155;
+    const PROXIMITY_RADIUS_SQ = PROXIMITY_RADIUS * PROXIMITY_RADIUS;
+    const TWO_PI = Math.PI * 2;
+
     const drawFrame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       const t = now * 0.001;
-
-      const isDark = document.documentElement.classList.contains('dark');
       const intensity = isHero ? 1 : 0.62;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle vertical parallax drift coupled to page scroll
-      const parallaxY = -(scrollOffset * 0.08) % 104;
+      const parallaxY = -(scrollOffset * 0.08) % 112;
 
-      // 1. Subtle Ambient Transformer Corona Glows
-      const topGlow = ctx.createRadialGradient(
-        width * 0.5,
-        -40,
-        10,
-        width * 0.5,
-        -40,
-        Math.max(width * 0.55, 420)
-      );
-      if (isDark) {
-        topGlow.addColorStop(0, `rgba(208, 91, 55, ${0.15 * intensity})`);
-        topGlow.addColorStop(0.5, `rgba(208, 91, 55, ${0.04 * intensity})`);
-        topGlow.addColorStop(1, 'rgba(6, 5, 23, 0)');
-      } else {
-        topGlow.addColorStop(0, `rgba(208, 91, 55, ${0.09 * intensity})`);
-        topGlow.addColorStop(0.55, `rgba(208, 91, 55, ${0.025 * intensity})`);
-        topGlow.addColorStop(1, 'rgba(247, 247, 250, 0)');
+      // 1. Cached Ambient Transformer Corona Glow
+      if (cachedTopGlow) {
+        ctx.fillStyle = cachedTopGlow;
+        ctx.fillRect(0, 0, width, height);
       }
-      ctx.fillStyle = topGlow;
-      ctx.fillRect(0, 0, width, height);
 
       ctx.save();
       ctx.translate(0, parallaxY);
 
-      // 2. Orthogonal Smart-Grid Power Busbars
+      // 2. Orthogonal Smart-Grid Power Busbars (single batched path)
       ctx.lineWidth = 1;
       ctx.strokeStyle = isDark
         ? `rgba(147, 145, 176, ${0.095 * intensity})`
@@ -280,22 +318,43 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
       }
       ctx.stroke();
 
-      // 3. Pointer Electrostatic Proximity Field & Node Energy Decay
+      // 3. Pointer Electrostatic Proximity Field & Node Energy Decay (fast squared distance)
+      const decay = dt * 1.45;
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        n.energy = Math.max(n.isSubstation ? 0.16 : 0, n.energy - dt * 1.45);
+        const minE = n.isSubstation ? 0.16 : 0;
+        if (n.energy > minE) {
+          n.energy = Math.max(minE, n.energy - decay);
+        }
 
         if (pointer.active) {
-          const dist = Math.hypot(n.x - pointer.x, n.y + parallaxY - pointer.y);
-          if (dist < 155) {
-            const boost = (1 - dist / 155) * 0.85;
+          const dx = n.x - pointer.x;
+          const dy = n.y + parallaxY - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < PROXIMITY_RADIUS_SQ) {
+            const boost = (1 - Math.sqrt(distSq) / PROXIMITY_RADIUS) * 0.85;
             if (boost > n.energy) n.energy = boost;
           }
         }
       }
 
-      // 4. Update & Draw Traveling Electrical Current Packets
+      // 4. Traveling Electrical Current Packets (zero gradient allocations — batched strokes!)
       if (!prefersReduced) {
+        const hotTailColor = `rgba(208, 91, 55, ${0.32 * intensity})`;
+        const hotMidColor = `rgba(208, 91, 55, ${0.72 * intensity})`;
+        const hotHeadColor = isDark
+          ? `rgba(253, 244, 241, ${0.92 * intensity})`
+          : `rgba(208, 91, 55, ${0.9 * intensity})`;
+
+        const coolTailColor = `rgba(14, 165, 233, ${0.24 * intensity})`;
+        const coolMidColor = `rgba(14, 165, 233, ${0.52 * intensity})`;
+        const coolHeadColor = isDark
+          ? `rgba(186, 230, 253, ${0.8 * intensity})`
+          : `rgba(14, 165, 233, ${0.75 * intensity})`;
+
+        ctx.lineCap = 'round';
+        ctx.lineWidth = isHero ? 1.9 : 1.5;
+
         for (let i = 0; i < packets.length; i++) {
           const p = packets[i];
           p.progress += p.speed * dt;
@@ -306,9 +365,11 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
             }
             const neighbors = adjacency[p.toIdx];
             if (neighbors && neighbors.length > 0) {
-              const filtered = neighbors.filter((nIdx) => nIdx !== p.fromIdx);
-              const pool = filtered.length > 0 ? filtered : neighbors;
-              const nextIdx = pool[Math.floor(Math.random() * pool.length)];
+              const len = neighbors.length;
+              let nextIdx = neighbors[Math.floor(Math.random() * len)];
+              if (len > 1 && nextIdx === p.fromIdx) {
+                nextIdx = neighbors[(neighbors.indexOf(nextIdx) + 1) % len];
+              }
               p.fromIdx = p.toIdx;
               p.toIdx = nextIdx;
               p.progress = 0;
@@ -321,66 +382,54 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
           const b = nodes[p.toIdx];
           if (!a || !b) continue;
 
-          const headX = a.x + (b.x - a.x) * p.progress;
-          const headY = a.y + (b.y - a.y) * p.progress;
-          const tailProgress = Math.max(0, p.progress - 0.38);
-          const tailX = a.x + (b.x - a.x) * tailProgress;
-          const tailY = a.y + (b.y - a.y) * tailProgress;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const headX = a.x + dx * p.progress;
+          const headY = a.y + dy * p.progress;
+          const midP = Math.max(0, p.progress - 0.14);
+          const tailP = Math.max(0, p.progress - 0.36);
 
-          const grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
-          if (p.isHot) {
-            grad.addColorStop(0, 'rgba(208, 91, 55, 0)');
-            grad.addColorStop(0.65, `rgba(208, 91, 55, ${0.65 * intensity})`);
-            grad.addColorStop(1, isDark ? `rgba(246, 203, 189, ${0.95 * intensity})` : `rgba(184, 72, 38, ${0.88 * intensity})`);
-          } else {
-            grad.addColorStop(0, 'rgba(14, 165, 233, 0)');
-            grad.addColorStop(0.7, `rgba(14, 165, 233, ${0.42 * intensity})`);
-            grad.addColorStop(1, isDark ? `rgba(186, 230, 253, ${0.75 * intensity})` : `rgba(2, 132, 199, ${0.65 * intensity})`);
-          }
-
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = isHero ? 2 : 1.6;
-          ctx.lineCap = 'round';
+          // Soft tail
+          ctx.strokeStyle = p.isHot ? hotTailColor : coolTailColor;
           ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
+          ctx.moveTo(a.x + dx * tailP, a.y + dy * tailP);
+          ctx.lineTo(a.x + dx * midP, a.y + dy * midP);
+          ctx.stroke();
+
+          // Bright leading streak
+          ctx.strokeStyle = p.isHot ? hotMidColor : coolMidColor;
+          ctx.beginPath();
+          ctx.moveTo(a.x + dx * midP, a.y + dy * midP);
           ctx.lineTo(headX, headY);
           ctx.stroke();
 
           // Luminous voltage spark head
-          ctx.fillStyle = p.isHot
-            ? isDark
-              ? `rgba(253, 244, 241, ${0.9 * intensity})`
-              : `rgba(208, 91, 55, ${0.9 * intensity})`
-            : isDark
-            ? `rgba(186, 230, 253, ${0.78 * intensity})`
-            : `rgba(14, 165, 233, ${0.75 * intensity})`;
+          ctx.fillStyle = p.isHot ? hotHeadColor : coolHeadColor;
           ctx.beginPath();
-          ctx.arc(headX, headY, isHero ? 2.1 : 1.6, 0, Math.PI * 2);
+          ctx.arc(headX, headY, isHero ? 2 : 1.5, 0, TWO_PI);
           ctx.fill();
         }
       }
 
-      // 5. Substation Transformer Junction Nodes
+      // 5. Substation Transformer Junction Nodes (fast offscreen sprite blit!)
+      const haloScale = (isDark ? 0.52 : 0.32) * intensity;
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (!n.isSubstation && n.energy < 0.12) continue;
 
-        const glowAlpha = n.energy * (isDark ? 0.55 : 0.35) * intensity;
+        const glowAlpha = n.energy * haloScale;
         if (glowAlpha > 0.03) {
-          const halo = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, 16 + n.energy * 10);
-          halo.addColorStop(0, `rgba(208, 91, 55, ${glowAlpha})`);
-          halo.addColorStop(1, 'rgba(208, 91, 55, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 16 + n.energy * 10, 0, Math.PI * 2);
-          ctx.fill();
+          const r = 15 + n.energy * 10;
+          ctx.globalAlpha = glowAlpha;
+          ctx.drawImage(haloSprite, n.x - r, n.y - r, r * 2, r * 2);
+          ctx.globalAlpha = 1;
         }
 
         ctx.fillStyle = isDark
           ? `rgba(227, 121, 86, ${(0.22 + n.energy * 0.72) * intensity})`
           : `rgba(184, 72, 38, ${(0.18 + n.energy * 0.62) * intensity})`;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.isSubstation ? 2.2 : 1.5, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, n.isSubstation ? 2.1 : 1.5, 0, TWO_PI);
         ctx.fill();
       }
 
@@ -389,9 +438,11 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
         arcCooldown -= dt;
         if (arcCooldown <= 0) {
           spawnElectricArc();
-          arcCooldown = (isHero ? 1.15 : 2.6) + Math.random() * (isHero ? 1.8 : 3.0);
+          arcCooldown = (isHero ? 1.25 : 2.8) + Math.random() * (isHero ? 1.8 : 3.2);
         }
 
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
         for (let i = arcs.length - 1; i >= 0; i--) {
           const arc = arcs[i];
           arc.life += dt;
@@ -401,15 +452,16 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
           }
 
           const ratio = 1 - arc.life / arc.maxLife;
-          // Crisp electric double-flicker envelope
           const flicker = ratio > 0.6 ? 1 : ratio > 0.35 ? 0.45 : ratio * 2.2;
           const alpha = Math.min(1, flicker) * (isHero ? 0.85 : 0.55);
 
-          const strokePolyline = (pts: { x: number; y: number }[], widthPx: number, color: string) => {
+          const strokePolyline = (
+            pts: { x: number; y: number }[],
+            widthPx: number,
+            color: string
+          ) => {
             ctx.strokeStyle = color;
             ctx.lineWidth = widthPx;
-            ctx.lineJoin = 'round';
-            ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(pts[0].x, pts[0].y);
             for (let k = 1; k < pts.length; k++) {
@@ -418,9 +470,7 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
             ctx.stroke();
           };
 
-          // Outer Chilean Fire plasma glow
-          strokePolyline(arc.points, 4.5, `rgba(208, 91, 55, ${alpha * 0.32})`);
-          // Inner incandescent core
+          strokePolyline(arc.points, 4.2, `rgba(208, 91, 55, ${alpha * 0.32})`);
           strokePolyline(
             arc.points,
             1.4,
@@ -428,7 +478,7 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
           );
 
           if (arc.branch) {
-            strokePolyline(arc.branch, 2.5, `rgba(208, 91, 55, ${alpha * 0.22})`);
+            strokePolyline(arc.branch, 2.4, `rgba(208, 91, 55, ${alpha * 0.22})`);
             strokePolyline(
               arc.branch,
               1,
@@ -440,9 +490,11 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
 
       ctx.restore();
 
-      // 7. Live 60Hz Dual-Phase AC Sine Waveforms (Scroll-Modulated Phase)
+      // 7. Live 60Hz Dual-Phase AC Sine Waveforms
       const waveBaseY = isHero ? height * 0.76 : height * 0.86;
       const phaseShift = t * 2.1 + scrollOffset * 0.008;
+      const waveStep = width < 640 ? 18 : 12;
+
       const drawACWave = (
         amp: number,
         freq: number,
@@ -453,9 +505,9 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
         ctx.strokeStyle = color;
         ctx.lineWidth = lineWidth;
         ctx.beginPath();
-        const step = width < 640 ? 12 : 8;
-        for (let x = 0; x <= width; x += step) {
-          const envelope = Math.sin((x / width) * Math.PI);
+        const invWidthPi = Math.PI / Math.max(1, width);
+        for (let x = 0; x <= width; x += waveStep) {
+          const envelope = Math.sin(x * invWidthPi);
           const y =
             waveBaseY +
             Math.sin(x * freq + phase) * amp * (0.45 + 0.55 * envelope) +
@@ -466,7 +518,6 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
         ctx.stroke();
       };
 
-      // Primary phase wave (Chilean Fire)
       drawACWave(
         isHero ? 26 : 16,
         0.0095,
@@ -477,7 +528,6 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
         isHero ? 1.6 : 1.2
       );
 
-      // Secondary phase-shifted harmonic wave
       drawACWave(
         isHero ? 17 : 11,
         0.0125,
@@ -508,6 +558,7 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
 
     return () => {
       cancelAnimationFrame(rafId);
+      themeObserver.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);
@@ -520,7 +571,10 @@ export const AnimatedGridBackdrop: React.FC<AnimatedGridBackdropProps> = ({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      style={{ transform: 'translateZ(0)', contain: 'strict' }}
       className="pointer-events-none fixed inset-0 z-0 select-none"
     />
   );
-};
+});
+
+AnimatedGridBackdrop.displayName = 'AnimatedGridBackdrop';

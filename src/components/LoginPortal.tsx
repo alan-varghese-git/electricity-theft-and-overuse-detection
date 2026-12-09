@@ -30,9 +30,10 @@ interface LoginPortalProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   isLoadingData: boolean;
+  hideBackdrop?: boolean;
 }
 
-export const LoginPortal: React.FC<LoginPortalProps> = ({
+export const LoginPortal: React.FC<LoginPortalProps> = React.memo(({
   meters,
   currentDataset,
   onSwitchDataset,
@@ -40,6 +41,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   theme,
   onToggleTheme,
   isLoadingData,
+  hideBackdrop = false,
 }) => {
   const [loginMode, setLoginMode] = useState<'user' | 'admin'>('user');
   const isAdminMode = loginMode === 'admin';
@@ -141,11 +143,15 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen bg-mystic-atmosphere text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-clip">
-      <AnimatedGridBackdrop variant="hero" />
+    <div
+      className={`relative min-h-screen ${
+        hideBackdrop ? 'bg-transparent' : 'bg-mystic-atmosphere'
+      } text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-clip`}
+    >
+      {!hideBackdrop && <AnimatedGridBackdrop variant="hero" />}
 
       {/* Minimal Safe-Area Top Bar */}
-      <header className="sticky top-0 z-30 pt-safe px-safe bg-white/90 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-white/[0.06]">
+      <header className="sticky top-0 z-30 pt-safe px-safe bg-white/95 dark:bg-slate-950/92 backdrop-blur-sm border-b border-slate-200/70 dark:border-white/[0.06]">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -164,7 +170,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               onClick={onToggleTheme}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/90 dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/95 dark:bg-slate-900/95 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-xs"
             >
               {theme === 'dark' ? (
                 <>
@@ -184,23 +190,23 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
 
       {/* Main Centered Curved Dual-Slider Login Stage */}
       <main className="relative z-10 flex-1 w-full px-4 sm:px-6 py-8 sm:py-10 flex items-center justify-center">
-        {/* Soft ENER STRYX Atmospheric Glow Behind Slider Card */}
+        {/* Soft ENER STRYX Atmospheric Glow Behind Slider Card (pure radial gradient, zero CSS blur filter) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[640px] h-[360px] sm:h-[440px] rounded-full opacity-35 dark:opacity-28 blur-3xl"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] sm:w-[760px] h-[420px] sm:h-[520px] rounded-full opacity-55 dark:opacity-45"
           style={{
             background:
-              'radial-gradient(circle at 40% 45%, rgba(208, 91, 55, 0.36), rgba(169, 124, 248, 0.22) 55%, transparent 78%)',
+              'radial-gradient(ellipse at 45% 48%, rgba(208, 91, 55, 0.22) 0%, rgba(169, 124, 248, 0.1) 42%, transparent 72%)',
           }}
         />
 
         <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          initial={{ opacity: 0, y: 14, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+          transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
           className={`ener-auth-shell ${
             isAdminMode ? 'is-admin' : ''
-          } w-full max-w-[430px] md:max-w-[790px] bg-white/95 dark:bg-slate-900/92 backdrop-blur-2xl border border-slate-200/85 dark:border-white/[0.08] shadow-[0_24px_64px_-20px_rgba(6,5,23,0.22)] dark:shadow-[0_30px_76px_-18px_rgba(0,0,0,0.82)]`}
+          } w-full max-w-[430px] md:max-w-[790px] bg-white/97 dark:bg-slate-900/95 border border-slate-200/85 dark:border-white/[0.08] shadow-[0_24px_64px_-20px_rgba(6,5,23,0.22)] dark:shadow-[0_30px_76px_-18px_rgba(0,0,0,0.82)]`}
         >
           {/* Mobile Curved Header Banner (shown only < 768px) */}
           <div
@@ -509,4 +515,6 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
       </main>
     </div>
   );
-};
+});
+
+LoginPortal.displayName = 'LoginPortal';

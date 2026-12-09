@@ -93,19 +93,19 @@
 
   @keyframes boltSurge {
     0%, 84%, 100% {
-      filter: drop-shadow(0 0 0px rgba(208, 91, 55, 0));
+      transform: scale3d(1, 1, 1);
       opacity: 1;
     }
     88% {
-      filter: drop-shadow(0 0 6px rgba(246, 203, 189, 0.95));
+      transform: scale3d(1.06, 1.06, 1);
       opacity: 1;
     }
     91% {
-      filter: drop-shadow(0 0 2px rgba(208, 91, 55, 0.5));
+      transform: scale3d(0.98, 0.98, 1);
       opacity: 0.85;
     }
     94% {
-      filter: drop-shadow(0 0 7px rgba(227, 121, 86, 0.95));
+      transform: scale3d(1.04, 1.04, 1);
       opacity: 1;
     }
   }
@@ -259,11 +259,13 @@ code, pre, .font-mono, [data-tabular] {
   background: #d05b37;
 }
 
-/* ENER STRYX Curved Sliding Dual-Role Login Panel */
+/* ENER STRYX Curved Sliding Dual-Role Login Panel (GPU-accelerated) */
 .ener-auth-shell {
   position: relative;
   overflow: hidden;
   border-radius: 30px;
+  contain: layout paint;
+  transform: translateZ(0);
 }
 
 @media (min-width: 768px) {
@@ -279,7 +281,10 @@ code, pre, .font-mono, [data-tabular] {
     left: 0;
     width: 50%;
     height: 100%;
-    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease-in-out;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease-out;
   }
 
   .ener-auth-consumer {
@@ -289,7 +294,7 @@ code, pre, .font-mono, [data-tabular] {
   }
 
   .ener-auth-shell.is-admin .ener-auth-consumer {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
     opacity: 0;
     pointer-events: none;
   }
@@ -301,19 +306,19 @@ code, pre, .font-mono, [data-tabular] {
   }
 
   .ener-auth-shell.is-admin .ener-auth-admin {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
     opacity: 1;
     z-index: 5;
     pointer-events: auto;
-    animation: enerPaneReveal 0.6s ease-in-out;
+    animation: enerPaneReveal 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @keyframes enerPaneReveal {
-    0%, 49.99% {
+    0%, 42% {
       opacity: 0;
       z-index: 1;
     }
-    50%, 100% {
+    43%, 100% {
       opacity: 1;
       z-index: 5;
     }
@@ -326,13 +331,16 @@ code, pre, .font-mono, [data-tabular] {
     width: 50%;
     height: 100%;
     overflow: hidden;
-    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), border-radius 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 150px 0 0 100px;
     z-index: 20;
   }
 
   .ener-auth-shell.is-admin .ener-toggle-container {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
     border-radius: 0 150px 100px 0;
   }
 
@@ -343,8 +351,10 @@ code, pre, .font-mono, [data-tabular] {
     height: 100%;
     background: linear-gradient(135deg, #171633 0%, #652a19 36%, #b84826 70%, #e37956 100%);
     color: #ffffff;
-    transform: translateX(0);
-    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dark .ener-toggle-track {
@@ -352,7 +362,7 @@ code, pre, .font-mono, [data-tabular] {
   }
 
   .ener-auth-shell.is-admin .ener-toggle-track {
-    transform: translateX(50%);
+    transform: translate3d(50%, 0, 0);
   }
 
   .ener-toggle-panel {
@@ -366,25 +376,27 @@ code, pre, .font-mono, [data-tabular] {
     justify-content: center;
     padding: 0 36px;
     text-align: center;
-    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+    backface-visibility: hidden;
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ener-toggle-left {
     left: 0;
-    transform: translateX(-200%);
+    transform: translate3d(-200%, 0, 0);
   }
 
   .ener-auth-shell.is-admin .ener-toggle-left {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .ener-toggle-right {
     right: 0;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .ener-auth-shell.is-admin .ener-toggle-right {
-    transform: translateX(200%);
+    transform: translate3d(200%, 0, 0);
   }
 }
 

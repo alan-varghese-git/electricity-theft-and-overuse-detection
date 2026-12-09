@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { StatsOverview } from './components/StatsOverview';
@@ -110,15 +110,20 @@ export default function App() {
   const [chartScope, setChartScope] = useState<'target' | 'grid'>('target');
   const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
 
-  // Tick real-time clock every second
+  // Check live clock minute/hour rollover every 30s only when in Admin view (seconds tick inside SimulationBar)
   useEffect(() => {
+    if (authSession?.role !== 'admin') return;
+    setClockNow(new Date());
     const interval = setInterval(() => {
       setClockNow(new Date());
-    }, 1000);
+    }, 30_000);
     return () => clearInterval(interval);
-  }, []);
+  }, [authSession?.role]);
 
-  const effectiveTime = new Date(clockNow.getTime() + clockOffsetMinutes * 60_000);
+  const effectiveTime = useMemo(
+    () => new Date(clockNow.getTime() + clockOffsetMinutes * 60_000),
+    [clockNow, clockOffsetMinutes]
+  );
   const simulationHour = effectiveTime.getHours();
   const simulationMinute = effectiveTime.getMinutes();
 
@@ -360,8 +365,37 @@ export default function App() {
     applyStreamBatch(now.getHours(), now.getMinutes(), true, true);
   };
 
-  const theftCount = meters.filter((m) => m.classification === 'theft').length;
-  const overuseCount = meters.filter((m) => m.classification === 'overuse').length;
+  const theftCount = useMemo(() => meters.filter((m) => m.classification === 'theft').length, [meters]);
+  const overuseCount = useMemo(() => meters.filter((m) => m.classification === 'overuse').length, [meters]);
+
+  const aggregateStats = useMemo(() => {
+    const aggregateHistory: HourlyReadingPoint[] = Array.from({ length: 24 }, (_, h) => {
+      let sumP = 0;
+      let sumW = 0;
+      for (let i = 0; i < meters.length; i++) {
+        const pt = meters[i].history?.[h];
+        if (pt) {
+          sumP += pt.powerKw;
+          sumW += pt.waterLph;
+        }
+      }
+      return {
+        hour: h,
+        timeLabel: `${h.toString().padStart(2, '0')}:00`,
+        powerKw: Number(sumP.toFixed(2)),
+        waterLph: Number(sumW.toFixed(1)),
+        occupancyScore: 1,
+        classification: theftCount > 0 ? 'theft' : overuseCount > 0 ? 'overuse' : 'normal',
+      };
+    });
+
+    const totalCurrentP = meters.reduce((acc, m) => acc + (m.currentPowerKw || 0), 0);
+    const totalCurrentW = meters.reduce((acc, m) => acc + (m.currentWaterLph || 0), 0);
+    const totalSanctionedP = meters.reduce((acc, m) => acc + (m.sanctionedLoadKw || 0), 0);
+    const gridDeltaP = Object.values(liveDeltaByMeter).reduce((a, b) => a + b, 0);
+
+    return { aggregateHistory, totalCurrentP, totalCurrentW, totalSanctionedP, gridDeltaP };
+  }, [meters, theftCount, overuseCount, liveDeltaByMeter]);
 
   const handleSelectMeterById = (meterId: string) => {
     const found = meters.find((m) => m.id === meterId);
@@ -414,11 +448,13 @@ export default function App() {
     setAuthSession(newSession);
   };
 
-  // 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal
+  // 1. Initial Login Gate: Fullscreen ENER STRYX intro -> GPU-composited zoom-in to LoginPortal
   if (!authSession) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden bg-mystic-atmosphere'}>
+        <div className={introSettled ? 'relative min-h-screen bg-mystic-atmosphere' : 'relative min-h-screen overflow-hidden bg-mystic-atmosphere'}>
+          <AnimatedGridBackdrop variant="hero" />
+
           <AnimatePresence>
             {showIntroSplash && (
               <EnerStryxSplash
@@ -430,14 +466,18 @@ export default function App() {
           </AnimatePresence>
 
           <motion.div
-            initial={introSettled ? false : { opacity: 0, scale: 0.9, filter: 'blur(8px)' }}
+            initial={introSettled ? false : { opacity: 0, scale: 0.94 }}
             animate={
               showIntroSplash
-                ? { opacity: 0, scale: 0.9, filter: 'blur(8px)' }
-                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+                ? { opacity: 0, scale: 0.94 }
+                : { opacity: 1, scale: 1 }
             }
-            transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
-            style={introSettled ? { transform: 'none', filter: 'none' } : undefined}
+            transition={{ duration: 0.56, ease: EASE_OUT_EXPO }}
+            style={
+              introSettled
+                ? { transform: 'none' }
+                : { willChange: 'transform, opacity' }
+            }
             onAnimationComplete={() => {
               if (!showIntroSplash && !introSettled) {
                 setIntroSettled(true);
@@ -453,6 +493,7 @@ export default function App() {
               theme={theme}
               onToggleTheme={toggleTheme}
               isLoadingData={isLoading}
+              hideBackdrop
             />
           </motion.div>
           <OfflineIndicator />
@@ -543,7 +584,7 @@ export default function App() {
             setIsSimulating={setIsSimulating}
             simSpeed={simSpeed}
             setSimSpeed={setSimSpeed}
-            effectiveTime={effectiveTime}
+            clockOffsetMinutes={clockOffsetMinutes}
             isLiveClock={clockOffsetMinutes === 0}
             onAdvanceHour={handleAdvanceHour}
             onSyncLiveClock={handleSyncLiveClock}
@@ -554,7 +595,7 @@ export default function App() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="py-24 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 gap-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl"
+              className="py-24 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 gap-3 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-xl"
             >
               <Loader2 className="w-6 h-6 text-fire-500 animate-spin" />
               <span className="text-xs">Loading smart grid telemetry...</span>
@@ -564,32 +605,7 @@ export default function App() {
               {activeTab === 'grid' && (() => {
                 const activeTarget =
                   selectedMeter || meters.find((m) => m.id === targetMeterId) || meters[0] || null;
-
-                // Aggregate 24-hour curve across all meters for Grid Aggregate view
-                const aggregateHistory: HourlyReadingPoint[] = Array.from({ length: 24 }, (_, h) => {
-                  let sumP = 0;
-                  let sumW = 0;
-                  meters.forEach((m) => {
-                    const pt = m.history?.[h];
-                    if (pt) {
-                      sumP += pt.powerKw;
-                      sumW += pt.waterLph;
-                    }
-                  });
-                  return {
-                    hour: h,
-                    timeLabel: `${h.toString().padStart(2, '0')}:00`,
-                    powerKw: Number(sumP.toFixed(2)),
-                    waterLph: Number(sumW.toFixed(1)),
-                    occupancyScore: 1,
-                    classification: theftCount > 0 ? 'theft' : overuseCount > 0 ? 'overuse' : 'normal',
-                  };
-                });
-
-                const totalCurrentP = meters.reduce((acc, m) => acc + (m.currentPowerKw || 0), 0);
-                const totalCurrentW = meters.reduce((acc, m) => acc + (m.currentWaterLph || 0), 0);
-                const totalSanctionedP = meters.reduce((acc, m) => acc + (m.sanctionedLoadKw || 0), 0);
-                const gridDeltaP = Object.values(liveDeltaByMeter).reduce((a, b) => a + b, 0);
+                const { aggregateHistory, totalCurrentP, totalCurrentW, totalSanctionedP, gridDeltaP } = aggregateStats;
 
                 return (
                   <motion.div
