@@ -41,6 +41,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   isLoadingData,
 }) => {
   const [loginMode, setLoginMode] = useState<'user' | 'admin'>('user');
+  const isAdminMode = loginMode === 'admin';
 
   // Admin Login State (Email & Password only)
   const [adminEmail, setAdminEmail] = useState<string>('');
@@ -52,6 +53,11 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const switchRole = (mode: 'user' | 'admin') => {
+    setLoginMode(mode);
+    setErrorMsg(null);
+  };
 
   const handleAdminSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,7 +143,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
     <div className="relative min-h-screen bg-mystic-atmosphere text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-clip">
       <AnimatedGridBackdrop variant="hero" />
 
-      {/* Minimal Top Bar */}
+      {/* Minimal Safe-Area Top Bar */}
       <header className="sticky top-0 z-30 pt-safe px-safe bg-white/90 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-white/[0.06]">
         <motion.div
           initial={{ opacity: 0 }}
@@ -172,15 +178,15 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
         </motion.div>
       </header>
 
-      {/* Premium Centered Login Stage */}
-      <main className="relative z-10 flex-1 w-full px-4 sm:px-6 py-10 flex items-center justify-center">
-        {/* Ambient Luxury Aura Behind Card */}
+      {/* Main Centered Curved Dual-Slider Login Stage */}
+      <main className="relative z-10 flex-1 w-full px-4 sm:px-6 py-8 sm:py-10 flex items-center justify-center">
+        {/* Soft ENER STRYX Atmospheric Glow Behind Slider Card */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[460px] h-[340px] sm:h-[460px] rounded-full opacity-40 dark:opacity-30 blur-3xl"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[640px] h-[360px] sm:h-[440px] rounded-full opacity-35 dark:opacity-28 blur-3xl"
           style={{
             background:
-              'radial-gradient(circle at 35% 30%, rgba(169, 124, 248, 0.35), rgba(208, 91, 55, 0.25) 55%, transparent 75%)',
+              'radial-gradient(circle at 40% 45%, rgba(208, 91, 55, 0.36), rgba(169, 124, 248, 0.22) 55%, transparent 78%)',
           }}
         />
 
@@ -188,234 +194,313 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           initial={{ opacity: 0, y: 18, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-          className="relative overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/85 dark:border-white/[0.08] rounded-2xl p-6 sm:p-8 max-w-[410px] w-full shadow-[0_24px_60px_-20px_rgba(6,5,23,0.18)] dark:shadow-[0_28px_70px_-18px_rgba(0,0,0,0.75)] space-y-6"
+          className={`ener-auth-shell ${
+            isAdminMode ? 'is-admin' : ''
+          } w-full max-w-[430px] md:max-w-[790px] bg-white/95 dark:bg-slate-900/92 backdrop-blur-2xl border border-slate-200/85 dark:border-white/[0.08] shadow-[0_24px_64px_-20px_rgba(6,5,23,0.22)] dark:shadow-[0_30px_76px_-18px_rgba(0,0,0,0.82)]`}
         >
-          {/* Subtle Top Specular Hairline */}
+          {/* Mobile Curved Header Banner (shown only < 768px) */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/70 dark:via-white/25 to-transparent"
-          />
+            className="md:hidden relative px-6 pt-6 pb-7 text-center text-white overflow-hidden"
+            style={{
+              background:
+                'linear-gradient(135deg, #171633 0%, #652a19 38%, #b84826 74%, #e37956 100%)',
+              borderRadius: '0 0 42px 42px',
+            }}
+          >
+            <div className="flex flex-col items-center gap-2 mb-4">
+              <EnerStryxMark size="lg" />
+              <EnerStryxWordmark size="md" animated={false} onDarkSurface />
+            </div>
 
-          {/* Centered ENER STRYX Emblem & Wordmark Lockup */}
-          <div className="flex flex-col items-center text-center space-y-3 pt-1">
-            <EnerStryxMark size="hero" />
-            <h1>
-              <EnerStryxWordmark size="lg" delay={0.08} />
-            </h1>
+            <div className="inline-grid grid-cols-2 gap-1 p-1 rounded-full bg-black/25 border border-white/15 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => switchRole('user')}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  !isAdminMode
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-white/80 hover:text-white'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>Consumer</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchRole('admin')}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  isAdminMode
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-white/80 hover:text-white'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span>Admin</span>
+              </button>
+            </div>
           </div>
 
-          {/* Premium Segmented Role Switcher */}
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-950/80 border border-slate-200/70 dark:border-white/[0.06]">
-            {([
-              { id: 'user', label: 'Consumer', icon: UserCheck },
-              { id: 'admin', label: 'Administrator', icon: Shield },
-            ] as const).map((tab) => {
-              const Icon = tab.icon;
-              const isActive = loginMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setLoginMode(tab.id);
-                    setErrorMsg(null);
-                  }}
-                  className={`relative min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'text-slate-900 dark:text-white'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="loginRoleTab"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-white/10 rounded-lg shadow-xs"
-                    />
-                  )}
-                  <Icon
-                    className={`w-3.5 h-3.5 relative z-10 transition-colors ${
-                      isActive ? 'text-fire-500 dark:text-fire-400' : ''
-                    }`}
-                  />
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          {/* LEFT PANE (Desktop) / Active Tab (Mobile): CONSUMER LOGIN */}
+          <div
+            className={`ener-auth-form-pane ener-auth-consumer ${
+              isAdminMode ? 'hidden md:flex' : 'flex'
+            } flex-col justify-center px-6 sm:px-9 py-7 md:py-9`}
+          >
+            <form onSubmit={handleConsumerSubmit} className="w-full space-y-4">
+              <div className="text-center md:text-left space-y-1 mb-2">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-fire-600 dark:text-fire-400">
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Consumer Access</span>
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Consumer Sign In
+                </h1>
+              </div>
 
-          <AnimatePresence>
-            {errorMsg && (
-              <motion.div
-                key="login-error"
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 flex items-center gap-2 text-xs"
-              >
-                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span>{errorMsg}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              <AnimatePresence>
+                {errorMsg && !isAdminMode && (
+                  <motion.div
+                    key="consumer-error"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 flex items-center gap-2 text-xs"
+                  >
+                    <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-          <AnimatePresence mode="wait">
-            {loginMode === 'user' ? (
-              <motion.form
-                key="consumer-form"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                onSubmit={handleConsumerSubmit}
-                className="space-y-4"
-              >
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                    Grid Network
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Grid Network
+                </label>
+                <div className="relative">
+                  <Layers className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    value={currentDataset}
+                    onChange={(e) => {
+                      onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc');
+                      setErrorMsg(null);
+                    }}
+                    disabled={isLoadingData}
+                    className="w-full min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-8 py-2 text-base sm:text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 cursor-pointer disabled:opacity-60 transition-all"
+                  >
+                    <option value="sgcc">SGCC State Grid (28 Meters)</option>
+                    <option value="us_cities">US Metro Grid (30 Meters)</option>
+                    <option value="default">Greenwood Municipal (12 Meters)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Smart Meter ID
                   </label>
-                  <div className="relative">
-                    <Layers className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <select
-                      value={currentDataset}
-                      onChange={(e) => {
-                        onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc');
-                        setErrorMsg(null);
-                      }}
-                      disabled={isLoadingData}
-                      className="w-full min-h-[44px] bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-8 py-2.5 text-base sm:text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 cursor-pointer disabled:opacity-60 transition-all"
+                  {meters.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setMeterIdInput(meters[0].id)}
+                      className="text-[11px] text-fire-600 dark:text-fire-400 hover:underline font-mono font-semibold cursor-pointer"
                     >
-                      <option value="sgcc">SGCC State Grid (28 Meters)</option>
-                      <option value="us_cities">US Metro Grid (30 Meters)</option>
-                      <option value="default">Greenwood Municipal (12 Meters)</option>
-                    </select>
-                  </div>
+                      Use {meters[0].id}
+                    </button>
+                  )}
                 </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Smart Meter ID
-                    </label>
-                    {meters.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setMeterIdInput(meters[0].id)}
-                        className="text-[11px] text-fire-600 dark:text-fire-400 hover:underline font-mono font-semibold cursor-pointer"
-                      >
-                        Use {meters[0].id}
-                      </button>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <Zap className="w-3.5 h-3.5 text-fire-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={meterIdInput}
-                      onChange={(e) => {
-                        setMeterIdInput(e.target.value);
-                        if (errorMsg) setErrorMsg(null);
-                      }}
-                      placeholder={
-                        currentDataset === 'sgcc'
-                          ? 'SGCC-SHA-101'
-                          : currentDataset === 'us_cities'
-                          ? 'US-ATX-101'
-                          : 'MTR-1001'
-                      }
-                      className="w-full min-h-[44px] bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-base sm:text-xs font-mono font-bold uppercase text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 placeholder:normal-case focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
-                    />
-                  </div>
+                <div className="relative">
+                  <Zap className="w-3.5 h-3.5 text-fire-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={meterIdInput}
+                    onChange={(e) => {
+                      setMeterIdInput(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    placeholder={
+                      currentDataset === 'sgcc'
+                        ? 'SGCC-SHA-101'
+                        : currentDataset === 'us_cities'
+                        ? 'US-ATX-101'
+                        : 'MTR-1001'
+                    }
+                    className="w-full min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-base sm:text-xs font-mono font-bold uppercase text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 placeholder:normal-case focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
+                  />
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                    Access PIN
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="password"
-                      required
-                      value={consumerPin}
-                      onChange={(e) => {
-                        setConsumerPin(e.target.value);
-                        if (errorMsg) setErrorMsg(null);
-                      }}
-                      placeholder="1234"
-                      className="w-full min-h-[44px] bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
-                    />
-                  </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Access PIN
+                </label>
+                <div className="relative">
+                  <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    required
+                    value={consumerPin}
+                    onChange={(e) => {
+                      setConsumerPin(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    placeholder="1234"
+                    className="w-full min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
+                  />
                 </div>
+              </div>
 
-                <div className="flex justify-center pt-2">
-                  <InteractiveHoverButton
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="min-w-[172px] min-h-[46px]"
+              <div className="flex justify-center pt-2">
+                <InteractiveHoverButton
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="min-w-[172px] min-h-[44px]"
+                >
+                  {isSubmitting && !isAdminMode ? 'Signing In...' : 'Sign In'}
+                </InteractiveHoverButton>
+              </div>
+            </form>
+          </div>
+
+          {/* RIGHT PANE (Desktop) / Active Tab (Mobile): ADMINISTRATOR LOGIN */}
+          <div
+            className={`ener-auth-form-pane ener-auth-admin ${
+              isAdminMode ? 'flex' : 'hidden md:flex'
+            } flex-col justify-center px-6 sm:px-9 py-7 md:py-9`}
+          >
+            <form onSubmit={handleAdminSignIn} className="w-full space-y-4">
+              <div className="text-center md:text-left space-y-1 mb-2">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-fire-600 dark:text-fire-400">
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Operator Access</span>
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Admin Sign In
+                </h1>
+              </div>
+
+              <AnimatePresence>
+                {errorMsg && isAdminMode && (
+                  <motion.div
+                    key="admin-error"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 flex items-center gap-2 text-xs"
                   >
-                    {isSubmitting ? 'Signing In...' : 'Sign In'}
-                  </InteractiveHoverButton>
-                </div>
-              </motion.form>
-            ) : (
-              <motion.form
-                key="admin-form"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                onSubmit={handleAdminSignIn}
-                className="space-y-4"
-              >
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                    Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      required
-                      value={adminEmail}
-                      onChange={(e) => setAdminEmail(e.target.value)}
-                      placeholder="admin@example.com"
-                      className="w-full min-h-[44px] bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
-                    />
-                  </div>
-                </div>
+                    <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="password"
-                      required
-                      value={adminPassword}
-                      onChange={(e) => setAdminPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full min-h-[44px] bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
-                    />
-                  </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Email
+                </label>
+                <div className="relative">
+                  <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    placeholder="admin@example.com"
+                    className="w-full min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
+                  />
                 </div>
+              </div>
 
-                <div className="flex justify-center pt-2">
-                  <InteractiveHoverButton
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="min-w-[172px] min-h-[46px]"
-                  >
-                    {isSubmitting ? 'Signing In...' : 'Sign In'}
-                  </InteractiveHoverButton>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    required
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-base sm:text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
+                  />
                 </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
+              </div>
+
+              <div className="flex justify-center pt-2">
+                <InteractiveHoverButton
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="min-w-[172px] min-h-[44px]"
+                >
+                  {isSubmitting && isAdminMode ? 'Signing In...' : 'Sign In'}
+                </InteractiveHoverButton>
+              </div>
+            </form>
+          </div>
+
+          {/* DESKTOP CURVED SLIDING TOGGLE OVERLAY (Consumer <-> Admin) */}
+          <div className="hidden md:block ener-toggle-container">
+            <div className="ener-toggle-track">
+              {/* Subtle Radial Specular Highlight Inside Curved Overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-30"
+                style={{
+                  background:
+                    'radial-gradient(circle at 70% 25%, rgba(253, 204, 146, 0.55), transparent 55%)',
+                }}
+              />
+
+              {/* Left Panel — Shown when Admin Login is active on the right */}
+              <div className="ener-toggle-panel ener-toggle-left">
+                <div className="flex flex-col items-center gap-2.5 mb-5">
+                  <EnerStryxMark size="hero" />
+                  <EnerStryxWordmark size="md" animated={false} onDarkSurface />
+                </div>
+                <h2 className="text-xl font-bold tracking-tight text-white">
+                  Consumer Portal
+                </h2>
+                <p className="text-xs text-white/80 mt-2 mb-6 max-w-[230px] leading-relaxed">
+                  Switch here to sign in with your Smart Meter ID and PIN.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => switchRole('user')}
+                  className="px-7 py-2.5 rounded-full border border-white/85 text-white text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-slate-950 transition-all duration-200 cursor-pointer inline-flex items-center gap-2"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Consumer Login</span>
+                </button>
+              </div>
+
+              {/* Right Panel — Shown when Consumer Login is active on the left */}
+              <div className="ener-toggle-panel ener-toggle-right">
+                <div className="flex flex-col items-center gap-2.5 mb-5">
+                  <EnerStryxMark size="hero" />
+                  <EnerStryxWordmark size="md" animated={false} onDarkSurface />
+                </div>
+                <h2 className="text-xl font-bold tracking-tight text-white">
+                  Admin Console
+                </h2>
+                <p className="text-xs text-white/80 mt-2 mb-6 max-w-[230px] leading-relaxed">
+                  Switch here to sign in with your administrator credentials.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => switchRole('admin')}
+                  className="px-7 py-2.5 rounded-full border border-white/85 text-white text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-slate-950 transition-all duration-200 cursor-pointer inline-flex items-center gap-2"
+                >
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Admin Login</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </main>
     </div>

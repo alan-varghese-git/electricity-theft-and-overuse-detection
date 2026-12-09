@@ -259,6 +259,135 @@ code, pre, .font-mono, [data-tabular] {
   background: #d05b37;
 }
 
+/* ENER STRYX Curved Sliding Dual-Role Login Panel */
+.ener-auth-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+}
+
+@media (min-width: 768px) {
+  .ener-auth-shell {
+    width: 790px;
+    max-width: 100%;
+    min-height: 496px;
+  }
+
+  .ener-auth-form-pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease-in-out;
+  }
+
+  .ener-auth-consumer {
+    z-index: 2;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ener-auth-shell.is-admin .ener-auth-consumer {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ener-auth-admin {
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ener-auth-shell.is-admin .ener-auth-admin {
+    transform: translateX(100%);
+    opacity: 1;
+    z-index: 5;
+    pointer-events: auto;
+    animation: enerPaneReveal 0.6s ease-in-out;
+  }
+
+  @keyframes enerPaneReveal {
+    0%, 49.99% {
+      opacity: 0;
+      z-index: 1;
+    }
+    50%, 100% {
+      opacity: 1;
+      z-index: 5;
+    }
+  }
+
+  .ener-toggle-container {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    overflow: hidden;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), border-radius 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    border-radius: 150px 0 0 100px;
+    z-index: 20;
+  }
+
+  .ener-auth-shell.is-admin .ener-toggle-container {
+    transform: translateX(-100%);
+    border-radius: 0 150px 100px 0;
+  }
+
+  .ener-toggle-track {
+    position: relative;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(135deg, #171633 0%, #652a19 36%, #b84826 70%, #e37956 100%);
+    color: #ffffff;
+    transform: translateX(0);
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .dark .ener-toggle-track {
+    background: linear-gradient(135deg, #0e0d24 0%, #522014 35%, #b84826 72%, #e37956 100%);
+  }
+
+  .ener-auth-shell.is-admin .ener-toggle-track {
+    transform: translateX(50%);
+  }
+
+  .ener-toggle-panel {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 36px;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .ener-toggle-left {
+    left: 0;
+    transform: translateX(-200%);
+  }
+
+  .ener-auth-shell.is-admin .ener-toggle-left {
+    transform: translateX(0);
+  }
+
+  .ener-toggle-right {
+    right: 0;
+    transform: translateX(0);
+  }
+
+  .ener-auth-shell.is-admin .ener-toggle-right {
+    transform: translateX(200%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

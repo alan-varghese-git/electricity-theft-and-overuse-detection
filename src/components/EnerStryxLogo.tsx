@@ -44,6 +44,7 @@ interface EnerStryxWordmarkProps {
   size?: 'sm' | 'md' | 'lg';
   animated?: boolean;
   delay?: number;
+  onDarkSurface?: boolean;
   className?: string;
 }
 
@@ -61,6 +62,7 @@ export const EnerStryxWordmark: React.FC<EnerStryxWordmarkProps> = ({
   size = 'md',
   animated = true,
   delay = 0,
+  onDarkSurface = false,
   className = '',
 }) => {
   const typography = `font-['Orbitron',sans-serif] font-extrabold uppercase leading-none select-none ${WORDMARK_SIZES[size]} ${className}`;
@@ -68,10 +70,18 @@ export const EnerStryxWordmark: React.FC<EnerStryxWordmarkProps> = ({
   if (!animated) {
     return (
       <span className={`inline-flex items-baseline gap-[0.36em] ${typography}`}>
-        <span className="bg-gradient-to-r from-[#FF4D00] via-[#FF6A1A] to-[#FF9B30] bg-clip-text text-transparent">
+        <span
+          className={
+            onDarkSurface
+              ? 'text-[#FFE2C6]'
+              : 'bg-gradient-to-r from-[#FF4D00] via-[#FF6A1A] to-[#FF9B30] bg-clip-text text-transparent'
+          }
+        >
           ENER
         </span>
-        <span className="text-slate-900 dark:text-white">STRYX</span>
+        <span className={onDarkSurface ? 'text-white' : 'text-slate-900 dark:text-white'}>
+          STRYX
+        </span>
       </span>
     );
   }
@@ -80,14 +90,14 @@ export const EnerStryxWordmark: React.FC<EnerStryxWordmarkProps> = ({
     <span className={`inline-flex items-baseline gap-[0.36em] ${typography}`}>
       <DiaTextReveal
         text="ENER"
-        textColor="var(--dia-ener-color)"
+        textColor={onDarkSurface ? '#FFE2C6' : 'var(--dia-ener-color)'}
         colors={['#FF4D00', '#FF8A2B', '#FDCC92']}
         duration={1.35}
         delay={delay}
       />
       <DiaTextReveal
         text="STRYX"
-        textColor="var(--dia-text-color)"
+        textColor={onDarkSurface ? '#FFFFFF' : 'var(--dia-text-color)'}
         colors={['#A97CF8', '#F38CB8', '#FDCC92']}
         duration={1.45}
         delay={delay + 0.14}
