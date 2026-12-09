@@ -19,6 +19,7 @@ import {
 import { AuthSession } from '../types';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   onOpenAddMeter: () => void;
@@ -168,6 +169,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <option value="us_cities">US Cities Dataset (30 Nodes)</option>
               <option value="default">Greenwood Grid (12 Nodes)</option>
             </select>
+
+            {/* In-App PWA Install Button */}
+            <PWAInstallButton />
 
             {/* Theme Toggle (Available on both desktop & mobile) */}
             <button

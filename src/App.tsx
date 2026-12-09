@@ -18,6 +18,7 @@ import { AuditReportModal } from './components/AuditReportModal';
 import { XGBoostModelModal } from './components/XGBoostModelModal';
 import { LoginPortal } from './components/LoginPortal';
 import { EnerStryxSplash } from './components/EnerStryxSplash';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { UserDashboard } from './components/UserDashboard';
 import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
 import { UsageVariationChart } from './components/UsageVariationChart';
@@ -454,6 +455,7 @@ export default function App() {
               isLoadingData={isLoading}
             />
           </motion.div>
+          <OfflineIndicator />
         </div>
       </MotionConfig>
     );
@@ -475,6 +477,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
         />
+        <OfflineIndicator />
       </MotionConfig>
     );
   }
@@ -483,6 +486,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+        <OfflineIndicator />
         <ScrollProgressBar />
         <AnimatedGridBackdrop variant="console" />
 

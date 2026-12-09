@@ -20,6 +20,7 @@ import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { InteractiveHoverButton } from './InteractiveHoverButton';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginPortalProps {
   meters: Meter[];
@@ -156,25 +157,28 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
             <EnerStryxWordmark size="md" />
           </div>
 
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={onToggleTheme}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/90 dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-xs"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="w-3.5 h-3.5 text-fire-400" />
-                <span>Light</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-3.5 h-3.5 text-slate-600" />
-                <span>Dark</span>
-              </>
-            )}
-          </motion.button>
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={onToggleTheme}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/90 dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-xs"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-fire-400" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-slate-600" />
+                  <span>Dark</span>
+                </>
+              )}
+            </motion.button>
+          </div>
         </motion.div>
       </header>
 
