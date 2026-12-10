@@ -296,13 +296,13 @@ code, pre, .font-mono, [data-tabular] {
     height: 100%;
     overflow: hidden;
     transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), border-radius 0.6s cubic-bezier(0.65, 0, 0.35, 1);
-    border-radius: 150px 0 0 100px;
+    border-radius: 48px 30px 30px 48px;
     z-index: 20;
   }
 
   .ener-auth-shell.is-admin .ener-toggle-container {
     transform: translateX(-100%);
-    border-radius: 0 150px 100px 0;
+    border-radius: 30px 48px 48px 30px;
   }
 
   .ener-toggle-track {
