@@ -68,11 +68,11 @@
   }
 
   .h-safe-header-login {
-    height: calc(3.75rem + env(safe-area-inset-top, 0px));
+    height: calc(4.25rem + env(safe-area-inset-top, 0px));
   }
 
   .h-safe-header-dash {
-    height: calc(4rem + env(safe-area-inset-top, 0px));
+    height: calc(4.25rem + env(safe-area-inset-top, 0px));
   }
 
   .pt-safe-drawer {
@@ -118,11 +118,11 @@
     }
 
     .h-safe-header-login {
-      height: calc(3.75rem + env(safe-area-inset-top, 0px) + 14px);
+      height: calc(4.25rem + env(safe-area-inset-top, 0px) + 14px);
     }
 
     .h-safe-header-dash {
-      height: calc(4rem + env(safe-area-inset-top, 0px) + 14px);
+      height: calc(4.25rem + env(safe-area-inset-top, 0px) + 14px);
     }
   }
 

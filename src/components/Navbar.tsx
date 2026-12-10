@@ -19,7 +19,6 @@ import {
 import { AuthSession } from '../types';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   onOpenAddMeter: () => void;
@@ -60,7 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#0e0d24] border-b border-slate-200/80 dark:border-slate-800/80 text-slate-900 dark:text-slate-100 transition-colors duration-150">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="w-full px-4 md:px-8 h-[68px] flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Professional Custom SVG Brand Logo & Wordmark */}
           <a
             href="#top"
@@ -157,12 +156,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Zone 3: Desktop Actions & Mobile Menu Toggle */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Desktop Dataset Selector */}
             <select
               value={currentDataset}
               onChange={(e) => onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc')}
-              className="hidden md:block bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-fire-500 cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden md:block h-9 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-fire-500 cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Select Grid Dataset"
             >
               <option value="sgcc">SGCC State Grid (28 Nodes)</option>
@@ -170,14 +169,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <option value="default">Greenwood Grid (12 Nodes)</option>
             </select>
 
-            {/* In-App PWA Install Button */}
-            <PWAInstallButton />
-
             {/* Theme Toggle (Available on both desktop & mobile) */}
             <button
               type="button"
               onClick={onToggleTheme}
-              className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 min-w-[36px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
@@ -192,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAuditReport}
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden lg:inline-flex h-9 items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>Export</span>
@@ -201,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onResetGrid}
-              className="hidden sm:inline-flex p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors shrink-0 cursor-pointer"
               title="Reset Dataset to Baseline"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -210,7 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAddMeter}
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+              className="hidden sm:inline-flex h-9 px-3 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Meter</span>
@@ -220,7 +216,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="hidden lg:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden lg:inline-flex h-9 px-2.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 title="Sign Out of Admin Session"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -232,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden min-h-[40px] min-w-[40px] p-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+              className="lg:hidden h-9 w-9 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
               aria-label="Toggle navigation menu"
             >
               {isMobileMenuOpen ? (

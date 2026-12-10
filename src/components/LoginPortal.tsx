@@ -19,7 +19,6 @@ import {
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { InteractiveHoverButton } from './InteractiveHoverButton';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginPortalProps {
   meters: Meter[];
@@ -154,30 +153,29 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
-          className="max-w-5xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4"
+          className="w-full px-4 md:px-8 h-[68px] flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
             <EnerStryxMark size="sm" />
             <EnerStryxWordmark size="sm" className="md:text-sm md:tracking-[0.12em]" />
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <PWAInstallButton />
+          <div className="flex items-center shrink-0">
             <motion.button
               type="button"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               onClick={onToggleTheme}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 md:px-3 md:py-1.5 rounded-lg text-[11px] md:text-xs font-medium tracking-[0.01em] bg-white/90 dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-xs"
+              className="h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-[11px] md:text-xs font-medium tracking-[0.01em] bg-white/90 dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="w-3 h-3 md:w-3.5 md:h-3.5 text-fire-400" />
+                  <Sun className="w-3.5 h-3.5 text-fire-400" />
                   <span>Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="w-3 h-3 md:w-3.5 md:h-3.5 text-slate-600" />
+                  <Moon className="w-3.5 h-3.5 text-slate-600" />
                   <span>Dark</span>
                 </>
               )}

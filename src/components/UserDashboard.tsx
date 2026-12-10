@@ -235,12 +235,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
       {/* Consumer Fixed Top Header */}
       <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#0e0d24] border-b border-slate-200/80 dark:border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="w-full px-4 md:px-8 h-[68px] flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand + Consumer Badge */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <EnerStryxMark size="sm" />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
                 <EnerStryxWordmark size="sm" />
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
@@ -254,14 +254,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
 
           {/* Right Controls: Switch Dataset User, Export Statement, Theme Toggle, Sign Out */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <select
               value={meter.id}
               onChange={(e) => {
                 const found = allMeters.find((m) => m.id === e.target.value);
                 if (found) onSwitchUserMeter(found);
               }}
-              className="hidden md:block bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+              className="hidden md:block h-9 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Switch Consumer Account"
             >
               {allMeters.map((m) => (
@@ -274,7 +274,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <button
               type="button"
               onClick={handleDownloadStatement}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex h-9 items-center gap-1.5 px-3 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>Download CSV</span>
@@ -283,8 +283,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              className="h-9 min-w-[36px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-fire-400" />
@@ -296,7 +297,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="h-9 px-3 rounded-lg text-xs font-semibold bg-fire-500 hover:bg-fire-600 text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Sign Out</span>

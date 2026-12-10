@@ -87,7 +87,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "d6b3ae19cb06cdf430adb9b7e3313179"
   }, {
     "url": "index.html",
-    "revision": "454ebd2b6ed7a1bbc963a405ebe970f9"
+    "revision": "2d9e0f460e8dfd10aa8e9ab1f8d4c31b"
   }, {
     "url": "apple-touch-icon.png",
     "revision": "7e7e32e2a23aefd7eb53749730467c0e"
@@ -95,10 +95,10 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
   }, {
-    "url": "assets/index-cXKR2K1k.css",
+    "url": "assets/index-DIgBdbV9.css",
     "revision": null
   }, {
-    "url": "assets/index-CXoPTlmW.js",
+    "url": "assets/index-D766wxIr.js",
     "revision": null
   }, {
     "url": "assets/ener-stryx-logo.webp",
