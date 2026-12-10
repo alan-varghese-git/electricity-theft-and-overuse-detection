@@ -35,8 +35,7 @@ import {
   endFirebaseAuthSession,
   createFirebaseAuthSession,
 } from './services/firestoreService';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth, testFirestoreConnection } from './firebase';
+import { testFirestoreConnection } from './firebase';
 import {
   ensureGoogleTimeSync,
   getGoogleNow,
@@ -46,99 +45,18 @@ import {
 } from './services/googleTimeService';
 import { Loader2, AlertCircle } from 'lucide-react';
 
-const AUTH_SESSION_STORAGE_KEY = 'enerstryx-auth-session-v1';
-
-function loadPersistedAuthSession(): AuthSession | null {
-  try {
-    const raw = localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<AuthSession>;
-    if (
-      parsed &&
-      typeof parsed.id === 'string' &&
-      (parsed.role === 'admin' || parsed.role === 'user') &&
-      typeof parsed.subjectId === 'string' &&
-      typeof parsed.displayName === 'string' &&
-      parsed.status === 'active'
-    ) {
-      return parsed as AuthSession;
-    }
-  } catch {
-    // ignore corrupted or unavailable storage
-  }
-  return null;
-}
-
-function savePersistedAuthSession(session: AuthSession | null): void {
-  try {
-    if (session) {
-      localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session));
-    } else {
-      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export default function App() {
   const [meters, setMeters] = useState<Meter[]>([]);
   const [transformers, setTransformers] = useState<Transformer[]>([]);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [selectedMeter, setSelectedMeter] = useState<Meter | null>(null);
 
-  // Active Authentication Session (restored automatically across page refreshes)
-  const [authSession, setAuthSession] = useState<AuthSession | null>(() => loadPersistedAuthSession());
+  // Active Authentication Session
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
 
-  const updateAuthSession = useCallback((session: AuthSession | null) => {
-    setAuthSession(session);
-    savePersistedAuthSession(session);
-  }, []);
-
-  // Verify persisted Firebase Auth state for administrators across refreshes
-  useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser) => {
-      setAuthSession((prev) => {
-        if (firebaseUser) {
-          if (prev && prev.role === 'admin' && (!prev.firebaseUid || prev.firebaseUid === firebaseUser.uid)) {
-            return prev;
-          }
-          // Keep active customer session if user deliberately switched into consumer view
-          if (prev && prev.role === 'user') {
-            return prev;
-          }
-          const email = firebaseUser.email || 'admin@enerstryx.local';
-          const restoredAdmin: AuthSession = {
-            id: `SES-ADMIN-${firebaseUser.uid.slice(0, 12).toUpperCase()}`,
-            role: 'admin',
-            subjectId: email,
-            displayName: firebaseUser.displayName || email,
-            subtitle: 'System Administrator',
-            authMethod: 'firebase_email',
-            firebaseUid: firebaseUser.uid,
-            status: 'active',
-            createdAt: getGoogleNow().toISOString(),
-            lastActiveAt: getGoogleNow().toISOString(),
-          };
-          savePersistedAuthSession(restoredAdmin);
-          return restoredAdmin;
-        }
-
-        // If Firebase Auth is signed out, clear any stale admin session (preserve customer meter sessions)
-        if (prev && prev.role === 'admin') {
-          savePersistedAuthSession(null);
-          return null;
-        }
-        return prev;
-      });
-    });
-
-    return () => unsubscribeAuth();
-  }, []);
-
-  // Fullscreen Brand Intro Splash (runs once on initial site load when unauthenticated)
-  const [showIntroSplash, setShowIntroSplash] = useState(() => !loadPersistedAuthSession());
-  const [introSettled, setIntroSettled] = useState(() => Boolean(loadPersistedAuthSession()));
+  // Fullscreen Brand Intro Splash (runs once on initial site load)
+  const [showIntroSplash, setShowIntroSplash] = useState(true);
+  const [introSettled, setIntroSettled] = useState(false);
   const handleIntroComplete = useCallback(() => {
     setShowIntroSplash(false);
   }, []);
@@ -514,10 +432,8 @@ export default function App() {
   const handleSignOut = async () => {
     setIsSimulating(false);
     await endFirebaseAuthSession(authSession);
-    updateAuthSession(null);
+    setAuthSession(null);
     setSelectedMeter(null);
-    setShowIntroSplash(false);
-    setIntroSettled(true);
   };
 
   const handleSwitchUserMeter = async (newMeter: Meter) => {
@@ -531,7 +447,7 @@ export default function App() {
       subtitle: `${newMeter.consumerAddress} · ${newMeter.transformerId}`,
       authMethod: 'consumer_meter',
     });
-    updateAuthSession(newSession);
+    setAuthSession(newSession);
   };
 
   // 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal
@@ -570,7 +486,7 @@ export default function App() {
               meters={meters}
               currentDataset={currentDataset}
               onSwitchDataset={handleSwitchDataset}
-              onAuthenticated={(session) => updateAuthSession(session)}
+              onAuthenticated={(session) => setAuthSession(session)}
               theme={theme}
               onToggleTheme={toggleTheme}
               isLoadingData={isLoading}
@@ -598,7 +514,6 @@ export default function App() {
           onSignOut={handleSignOut}
           theme={theme}
           onToggleTheme={toggleTheme}
-          isLoadingData={isLoading}
         />
         <OfflineIndicator />
       </MotionConfig>

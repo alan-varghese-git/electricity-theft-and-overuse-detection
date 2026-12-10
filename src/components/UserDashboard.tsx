@@ -12,8 +12,7 @@ import {
   RotateCcw,
   Clock,
   Play,
-  Pause,
-  Loader2,
+  Pause
 } from 'lucide-react';
 import { AuthSession, Incident, Meter, Transformer } from '../types';
 import { updateMeterSimulationReading } from '../services/firestoreService';
@@ -38,7 +37,6 @@ interface UserDashboardProps {
   onSignOut: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  isLoadingData?: boolean;
 }
 
 export const UserDashboard: React.FC<UserDashboardProps> = ({
@@ -51,7 +49,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   onSignOut,
   theme,
   onToggleTheme,
-  isLoadingData = false,
 }) => {
   const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
   const [isUpdatingMode, setIsUpdatingMode] = useState(false);
@@ -105,17 +102,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     .padStart(2, '0')}:${nowTime.getSeconds().toString().padStart(2, '0')}`;
 
   if (!meter) {
-    if (isLoadingData) {
-      return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6 gap-3">
-          <Loader2 className="w-6 h-6 text-fire-500 animate-spin" />
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Restoring consumer session ({session.subjectId})...
-          </span>
-        </div>
-      );
-    }
-
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 max-w-md w-full text-center space-y-4">
