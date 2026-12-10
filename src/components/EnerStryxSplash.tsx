@@ -50,7 +50,7 @@ export const EnerStryxSplash: React.FC<EnerStryxSplashProps> = ({
               },
             }
       }
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#f7f7fa] dark:bg-[#060517] select-none"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none"
     >
       {/* Compact Concentric Electric Pulse Ring */}
       {!prefersReducedMotion && (

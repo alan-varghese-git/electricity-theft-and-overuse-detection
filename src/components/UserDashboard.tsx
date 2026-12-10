@@ -106,7 +106,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   if (!meter) {
     if (isLoadingData) {
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6 gap-3">
+        <div className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6 gap-3">
           <Loader2 className="w-6 h-6 text-fire-500 animate-spin" />
           <span className="text-xs text-slate-500 dark:text-slate-400">
             Restoring consumer session ({session.subjectId})...
@@ -116,7 +116,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     }
 
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6">
+      <div className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 max-w-md w-full text-center space-y-4">
           <div className="text-sm font-bold">Consumer Meter Record Not Found</div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -230,7 +230,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   // Active hour live telemetry anchored inside UsageVariationChart
 
   return (
-    <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+    <div className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
       <ScrollProgressBar />
 
       {/* Consumer Fixed Top Header */}

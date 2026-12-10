@@ -19,6 +19,7 @@ import { XGBoostModelModal } from './components/XGBoostModelModal';
 import { LoginPortal } from './components/LoginPortal';
 import { EnerStryxSplash } from './components/EnerStryxSplash';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import PowerLineBackground from './components/PowerLineBackground';
 import { SessionTimeoutWarning } from './components/SessionTimeoutWarning';
 import { UserDashboard } from './components/UserDashboard';
 import { UsageVariationChart } from './components/UsageVariationChart';
@@ -814,100 +815,79 @@ export default function App() {
     handleAuthenticated(newSession);
   };
 
-  // 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal
-  if (!authSession) {
-    return (
-      <MotionConfig reducedMotion="user">
-        <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden'}>
-          <div aria-hidden="true" className="ios-pwa-top-anchor" />
-          <AnimatePresence>
-            {showIntroSplash && (
-              <EnerStryxSplash
-                key="ener-stryx-splash"
-                durationMs={2500}
-                onComplete={handleIntroComplete}
-              />
-            )}
-          </AnimatePresence>
+  const userMeter =
+    authSession?.role === 'user'
+      ? meters.find((m) => m.id === authSession.subjectId) || null
+      : null;
 
-          <motion.div
-            initial={introSettled ? false : { opacity: 0, scale: 0.92 }}
-            animate={
-              showIntroSplash
-                ? { opacity: 0, scale: 0.92 }
-                : { opacity: 1, scale: 1 }
-            }
-            transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-            style={introSettled ? { transform: 'none' } : undefined}
-            onAnimationComplete={() => {
-              if (!showIntroSplash && !introSettled) {
-                setIntroSettled(true);
-              }
-            }}
-            className={showIntroSplash ? 'pointer-events-none' : undefined}
-          >
-            <LoginPortal
-              meters={meters}
-              currentDataset={currentDataset}
-              onSwitchDataset={handleSwitchDataset}
-              onAuthenticated={handleAuthenticated}
-              theme={theme}
-              onToggleTheme={toggleTheme}
-              isLoadingData={isLoading}
-              sessionNotice={sessionNotice}
-              onClearSessionNotice={() => setSessionNotice(null)}
-            />
-          </motion.div>
-          <OfflineIndicator />
-        </div>
-      </MotionConfig>
-    );
-  }
-
-  // 2. Consumer User Interface (strictly role-protected)
-  if (authSession.role === 'user') {
-    const userMeter = meters.find((m) => m.id === authSession.subjectId) || null;
-    return (
-      <MotionConfig reducedMotion="user">
-        <div aria-hidden="true" className="ios-pwa-top-anchor" />
-        <UserDashboard
-          session={authSession}
-          meter={userMeter}
-          allMeters={meters}
-          transformers={transformers}
-          incidents={incidents}
-          onSwitchUserMeter={handleSwitchUserMeter}
-          onSignOut={handleSignOut}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          isLoadingData={isLoading}
-        />
-        <SessionTimeoutWarning
-          visible={timeoutWarningSeconds !== null}
-          secondsRemaining={timeoutWarningSeconds ?? 30}
-          onStaySignedIn={handleStaySignedIn}
-          onSignOutNow={handleSignOut}
-        />
-        <OfflineIndicator />
-      </MotionConfig>
-    );
-  }
-
-  // 3. Grid Administrator Interface (strictly role-protected)
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
-        <div aria-hidden="true" className="ios-pwa-top-anchor" />
-        <SessionTimeoutWarning
-          visible={timeoutWarningSeconds !== null}
-          secondsRemaining={timeoutWarningSeconds ?? 30}
-          onStaySignedIn={handleStaySignedIn}
-          onSignOutNow={handleSignOut}
-        />
-        <OfflineIndicator />
-        <ScrollProgressBar />
+      <PowerLineBackground isDark={theme === 'dark'} />
+      <div aria-hidden="true" className="ios-pwa-top-anchor" />
 
-        <Navbar
+      <div className="relative z-[1] min-h-screen">
+        {/* 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal */}
+        {!authSession ? (
+          <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden'}>
+            <AnimatePresence>
+              {showIntroSplash && (
+                <EnerStryxSplash
+                  key="ener-stryx-splash"
+                  durationMs={2500}
+                  onComplete={handleIntroComplete}
+                />
+              )}
+            </AnimatePresence>
+
+            <motion.div
+              initial={introSettled ? false : { opacity: 0, scale: 0.92 }}
+              animate={
+                showIntroSplash
+                  ? { opacity: 0, scale: 0.92 }
+                  : { opacity: 1, scale: 1 }
+              }
+              transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+              style={introSettled ? { transform: 'none' } : undefined}
+              onAnimationComplete={() => {
+                if (!showIntroSplash && !introSettled) {
+                  setIntroSettled(true);
+                }
+              }}
+              className={showIntroSplash ? 'pointer-events-none' : undefined}
+            >
+              <LoginPortal
+                meters={meters}
+                currentDataset={currentDataset}
+                onSwitchDataset={handleSwitchDataset}
+                onAuthenticated={handleAuthenticated}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+                isLoadingData={isLoading}
+                sessionNotice={sessionNotice}
+                onClearSessionNotice={() => setSessionNotice(null)}
+              />
+            </motion.div>
+          </div>
+        ) : authSession.role === 'user' ? (
+          /* 2. Consumer User Interface (strictly role-protected) */
+          <UserDashboard
+            session={authSession}
+            meter={userMeter}
+            allMeters={meters}
+            transformers={transformers}
+            incidents={incidents}
+            onSwitchUserMeter={handleSwitchUserMeter}
+            onSignOut={handleSignOut}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            isLoadingData={isLoading}
+          />
+        ) : (
+          /* 3. Grid Administrator Interface (strictly role-protected) */
+          <div id="top" className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+            <ScrollProgressBar />
+
+            <Navbar
           onOpenAddMeter={() => setIsAddMeterOpen(true)}
           onResetGrid={handleResetGrid}
           onOpenAuditReport={() => setIsAuditReportOpen(true)}
@@ -1232,6 +1212,18 @@ export default function App() {
           </div>
         </footer>
       </div>
+        )}
+      </div>
+
+      {authSession && (
+        <SessionTimeoutWarning
+          visible={timeoutWarningSeconds !== null}
+          secondsRemaining={timeoutWarningSeconds ?? 30}
+          onStaySignedIn={handleStaySignedIn}
+          onSignOutNow={handleSignOut}
+        />
+      )}
+      <OfflineIndicator />
     </MotionConfig>
   );
 }

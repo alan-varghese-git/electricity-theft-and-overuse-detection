@@ -16,7 +16,6 @@ import {
   createFirebaseAuthSession,
   signInAdminWithEmailPassword,
 } from '../services/firestoreService';
-import PowerLineBackground from './PowerLineBackground';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { InteractiveHoverButton } from './InteractiveHoverButton';
@@ -147,8 +146,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-['Plus_Jakarta_Sans','Manrope',sans-serif] antialiased transition-colors duration-150 overflow-x-clip">
-      <PowerLineBackground isDark={theme === 'dark'} />
+    <div className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-['Plus_Jakarta_Sans','Manrope',sans-serif] antialiased transition-colors duration-150 overflow-x-clip">
 
       {/* Minimal Safe-Area Fixed Top Bar (solid opaque fixed header prevents iOS 26 progressive top blur) */}
       <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#060517] border-b border-slate-200/80 dark:border-white/[0.08]">
