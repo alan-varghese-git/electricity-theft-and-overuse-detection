@@ -17,6 +17,11 @@ import {
 import { AuthSession, Incident, Meter, Transformer } from '../types';
 import { updateMeterSimulationReading } from '../services/firestoreService';
 import { computeRealisticMeterTick } from '../services/gridSimulation';
+import {
+  ensureGoogleTimeSync,
+  getGoogleNow,
+  subscribeGoogleTimeSync,
+} from '../services/googleTimeService';
 import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { UsageVariationChart } from './UsageVariationChart';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
@@ -48,17 +53,22 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
   const [isUpdatingMode, setIsUpdatingMode] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-  const [nowTime, setNowTime] = useState<Date>(() => new Date());
+  const [nowTime, setNowTime] = useState<Date>(() => getGoogleNow());
   const [isLiveStreamOn, setIsLiveStreamOn] = useState(false);
   const [lastPowerDeltaKw, setLastPowerDeltaKw] = useState(0);
 
   const meterRef = useRef(meter);
   meterRef.current = meter;
 
-  // Real-time local clock ticking every second
+  // Authoritative Google Time clock ticking every second
   useEffect(() => {
-    const timer = setInterval(() => setNowTime(new Date()), 1000);
-    return () => clearInterval(timer);
+    ensureGoogleTimeSync();
+    const unsubscribeSync = subscribeGoogleTimeSync(() => setNowTime(getGoogleNow()));
+    const timer = setInterval(() => setNowTime(getGoogleNow()), 1000);
+    return () => {
+      unsubscribeSync();
+      clearInterval(timer);
+    };
   }, []);
 
   // Optional consumer live telemetry auto-stream
@@ -68,7 +78,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     const runTick = () => {
       const m = meterRef.current;
       if (!m) return;
-      const now = new Date();
+      const now = getGoogleNow();
       const tick = computeRealisticMeterTick(m, now.getHours(), now.getMinutes());
       setLastPowerDeltaKw(Number((tick.powerKw - m.currentPowerKw).toFixed(2)));
       updateMeterSimulationReading(m, {
@@ -431,9 +441,15 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     24-Hour Electricity &amp; Water Consumption Curve
                   </h2>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
-                    <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-semibold">
+                    <span
+                      className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200 font-semibold"
+                      title="Synced with Google authoritative time"
+                    >
                       <Clock className="w-3 h-3 text-fire-500" />
-                      {formattedClock}
+                      <span className="font-sans text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        Google Time
+                      </span>
+                      <span>{formattedClock}</span>
                     </span>
                     <span className="text-slate-300 dark:text-slate-700">·</span>
                     <span className="text-fire-600 dark:text-fire-400 font-semibold">

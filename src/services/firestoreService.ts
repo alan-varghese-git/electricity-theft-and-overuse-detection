@@ -26,6 +26,7 @@ import {
   generate24HourProfile
 } from './gridSimulation';
 import { classifyMultiSourceReading } from './aiClassifier';
+import { getGoogleNow } from './googleTimeService';
 
 // Create an authentication session record
 export async function createFirebaseAuthSession(params: {
@@ -36,7 +37,7 @@ export async function createFirebaseAuthSession(params: {
   authMethod: 'firebase_email' | 'consumer_meter';
   firebaseUid?: string;
 }): Promise<AuthSession> {
-  const now = new Date().toISOString();
+  const now = getGoogleNow().toISOString();
   const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
   const cleanSub = params.subjectId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
   const sessionId = `SES-${params.role.toUpperCase()}-${cleanSub}-${randomSuffix}`;
@@ -87,7 +88,7 @@ export async function endFirebaseAuthSession(session: AuthSession | null): Promi
   try {
     await updateDoc(doc(db, 'auth_sessions', session.id), {
       status: 'signed_out',
-      lastActiveAt: new Date().toISOString(),
+      lastActiveAt: getGoogleNow().toISOString(),
     });
     if (auth.currentUser) {
       await firebaseSignOut(auth);
@@ -116,7 +117,7 @@ export function subscribeToMeters(
           data.tamperState || 'none',
           data.currentPowerKw,
           data.currentWaterLph,
-          new Date().getHours(),
+          getGoogleNow().getHours(),
           data.consumerType
         );
         meters.push(data);
@@ -218,7 +219,7 @@ export async function updateMeterSimulationReading(
   const newPowerFactor =
     updates.powerFactor !== undefined ? Number(updates.powerFactor.toFixed(2)) : meter.powerFactor;
   const newTamperState = updates.tamperState !== undefined ? updates.tamperState : meter.tamperState;
-  const hour = updates.hourOfDay ?? new Date().getHours();
+  const hour = updates.hourOfDay ?? getGoogleNow().getHours();
 
   let inputConsecutiveHours = classificationResultConsecutiveHours(meter, newPower);
   if (newTamperState === 'crypto_mining' && newPower > meter.sanctionedLoadKw * 1.25) {
@@ -264,7 +265,7 @@ export async function updateMeterSimulationReading(
     anomalyReason: safeReason,
     consecutiveOveruseHours: consecutiveHours,
     tamperState: newTamperState,
-    updatedAt: new Date().toISOString(),
+    updatedAt: getGoogleNow().toISOString(),
   };
 
   try {
@@ -283,7 +284,7 @@ export async function updateMeterSimulationReading(
         waterLph: updatedMeter.currentWaterLph,
         occupancyScore: classificationResult.occupancyConsistencyIndex,
         description: safeReason,
-        timestamp: new Date().toISOString(),
+        timestamp: getGoogleNow().toISOString(),
         status: 'investigating',
         inspectorAssigned: 'Field Unit A-101',
         actionNotes: 'Automated alert: Active water occupancy detected during suppressed electric meter flow.',
@@ -301,7 +302,7 @@ export async function updateMeterSimulationReading(
         waterLph: updatedMeter.currentWaterLph,
         occupancyScore: classificationResult.occupancyConsistencyIndex,
         description: safeReason,
-        timestamp: new Date().toISOString(),
+        timestamp: getGoogleNow().toISOString(),
         status: 'investigating',
         inspectorAssigned: 'Field Unit B-204',
         actionNotes: 'Automated alert: Sanctioned load capacity limit continuously breached.',
@@ -367,7 +368,7 @@ export async function addCustomMeter(
     waterLph: meter.currentWaterLph,
     sanctionedLoadKw: meter.sanctionedLoadKw,
     consecutiveOveruseHours: 0,
-    hourOfDay: new Date().getHours(),
+    hourOfDay: getGoogleNow().getHours(),
     consumerType: meter.consumerType,
   });
 
@@ -379,7 +380,7 @@ export async function addCustomMeter(
     occupancyStatus: classificationResult.occupancyStatus,
     anomalyReason: classificationResult.anomalyReason.slice(0, 490),
     consecutiveOveruseHours: 0,
-    updatedAt: new Date().toISOString(),
+    updatedAt: getGoogleNow().toISOString(),
   };
 
   try {

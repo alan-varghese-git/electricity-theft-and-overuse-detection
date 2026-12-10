@@ -4,6 +4,7 @@ import {
   XGBoostPredictionDetails,
   XGBoostShapAttribution,
 } from '../types';
+import { getGoogleNow } from './googleTimeService';
 
 /**
  * XGBoost (eXtreme Gradient Boosting) Multi-Source Inference Engine
@@ -126,7 +127,7 @@ export function extractXGBoostFeatures(inputs: RawFeatureInputs): ExtractedFeatu
   const waterLph = Math.max(0, inputs.waterLph);
   const sanctionedKw = Math.max(0.5, inputs.sanctionedLoadKw);
   const consecutiveHours = inputs.consecutiveOveruseHours ?? 0;
-  const hour = inputs.hourOfDay ?? new Date().getHours();
+  const hour = inputs.hourOfDay ?? getGoogleNow().getHours();
   const voltage = inputs.voltageV ?? 230;
   const pf = inputs.powerFactor ?? 0.95;
 

@@ -36,6 +36,13 @@ import {
   createFirebaseAuthSession,
 } from './services/firestoreService';
 import { testFirestoreConnection } from './firebase';
+import {
+  ensureGoogleTimeSync,
+  getGoogleNow,
+  getGoogleNowMs,
+  subscribeGoogleTimeSync,
+  syncGoogleTime,
+} from './services/googleTimeService';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 export default function App() {
@@ -100,22 +107,50 @@ export default function App() {
   const [isXGBoostOpen, setIsXGBoostOpen] = useState(false);
   const [workOrderMeter, setWorkOrderMeter] = useState<Meter | null>(null);
 
-  // Simulation & Real-Time Clock Controls
+  // Simulation & Authoritative Google Time Clock Controls
   const [isSimulating, setIsSimulating] = useState(false);
   const [simSpeed, setSimSpeed] = useState(1);
-  const [clockNow, setClockNow] = useState<Date>(() => new Date());
+  const [clockNow, setClockNow] = useState<Date>(() => getGoogleNow());
   const [clockOffsetMinutes, setClockOffsetMinutes] = useState(0);
   const [targetMeterId, setTargetMeterId] = useState<string>('');
   const [liveDeltaByMeter, setLiveDeltaByMeter] = useState<Record<string, number>>({});
   const [chartScope, setChartScope] = useState<'target' | 'grid'>('target');
   const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
 
-  // Tick real-time clock every second
+  const clockOffsetRef = useRef(clockOffsetMinutes);
+  clockOffsetRef.current = clockOffsetMinutes;
+
+  // Sync with Google Time immediately and tick every second from the monotonic Google anchor
   useEffect(() => {
+    ensureGoogleTimeSync();
+    const unsubscribeSync = subscribeGoogleTimeSync(() => {
+      const syncedNow = getGoogleNow();
+      setClockNow(syncedNow);
+      if (clockOffsetRef.current === 0 && metersRef.current.length > 0) {
+        const syncedHr = syncedNow.getHours();
+        setMeters((prev) =>
+          prev.map((m) => ({
+            ...m,
+            history: generate24HourProfile(
+              m.id,
+              m.sanctionedLoadKw,
+              m.tamperState || 'none',
+              m.currentPowerKw,
+              m.currentWaterLph,
+              syncedHr,
+              m.consumerType
+            ),
+          }))
+        );
+      }
+    });
     const interval = setInterval(() => {
-      setClockNow(new Date());
+      setClockNow(getGoogleNow());
     }, 1000);
-    return () => clearInterval(interval);
+    return () => {
+      unsubscribeSync();
+      clearInterval(interval);
+    };
   }, []);
 
   const effectiveTime = new Date(clockNow.getTime() + clockOffsetMinutes * 60_000);
@@ -255,7 +290,7 @@ export default function App() {
           currentWaterLph: tick.waterLph,
           voltageV: tick.voltageV,
           powerFactor: tick.powerFactor,
-          updatedAt: new Date().toISOString(),
+          updatedAt: getGoogleNow().toISOString(),
           history: generate24HourProfile(
             m.id,
             m.sanctionedLoadKw,
@@ -279,7 +314,7 @@ export default function App() {
         currentWaterLph: tick.waterLph,
         voltageV: tick.voltageV,
         powerFactor: tick.powerFactor,
-        updatedAt: new Date().toISOString(),
+        updatedAt: getGoogleNow().toISOString(),
         history: generate24HourProfile(
           prev.id,
           prev.sanctionedLoadKw,
@@ -310,8 +345,8 @@ export default function App() {
     }
   };
 
-  // Automatically refresh meter telemetry once per real hour when Auto Stream is paused
-  const lastLiveHourRef = useRef<number>(new Date().getHours());
+  // Automatically refresh meter telemetry once per Google hour when Auto Stream is paused
+  const lastLiveHourRef = useRef<number>(getGoogleNow().getHours());
   useEffect(() => {
     const currentHr = clockNow.getHours();
     if (!isSimulating && clockOffsetMinutes === 0 && currentHr !== lastLiveHourRef.current) {
@@ -349,13 +384,14 @@ export default function App() {
   const handleAdvanceHour = () => {
     const nextOffset = clockOffsetMinutes + 60;
     setClockOffsetMinutes(nextOffset);
-    const nextDate = new Date(Date.now() + nextOffset * 60_000);
+    const nextDate = new Date(getGoogleNowMs() + nextOffset * 60_000);
     applyStreamBatch(nextDate.getHours(), nextDate.getMinutes(), true, true);
   };
 
-  const handleSyncLiveClock = () => {
+  const handleSyncLiveClock = async () => {
     setClockOffsetMinutes(0);
-    const now = new Date();
+    await syncGoogleTime();
+    const now = getGoogleNow();
     setClockNow(now);
     applyStreamBatch(now.getHours(), now.getMinutes(), true, true);
   };

@@ -250,7 +250,7 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
             <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <Clock className="w-3.5 h-3.5 text-fire-500 shrink-0" />
               <span className="font-sans text-[11px] text-slate-500 dark:text-slate-400">
-                {isLiveClock ? 'Current Time' : 'Sim Clock'}
+                {isLiveClock ? 'Google Time' : 'Sim Clock'}
               </span>
               <strong className="text-slate-900 dark:text-white text-xs sm:text-[13px] tracking-tight">
                 {formatClock(effectiveTime)}
@@ -260,9 +260,9 @@ export const SimulationBar: React.FC<SimulationBarProps> = ({
                   type="button"
                   onClick={onSyncLiveClock}
                   className="ml-1 text-[10px] font-sans font-semibold text-fire-600 dark:text-fire-400 hover:underline cursor-pointer"
-                  title="Resync to local real-time clock"
+                  title="Resync to Google authoritative time"
                 >
-                  Sync Now
+                  Sync Google
                 </button>
               )}
             </div>

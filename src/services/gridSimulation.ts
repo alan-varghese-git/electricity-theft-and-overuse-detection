@@ -1,5 +1,6 @@
 import { Meter, Transformer, HourlyReadingPoint, Incident, TamperState } from '../types';
 import { classifyMultiSourceReading } from './aiClassifier';
+import { getGoogleNow } from './googleTimeService';
 
 // Deterministic pseudo-random helper based on string seed
 function seededNoise(seedStr: string): number {
@@ -236,7 +237,7 @@ export function generate24HourProfile(
   tamperState: TamperState,
   currentPowerKw?: number,
   currentWaterLph?: number,
-  activeHour: number = new Date().getHours(),
+  activeHour: number = getGoogleNow().getHours(),
   consumerType: Meter['consumerType'] = 'residential'
 ): HourlyReadingPoint[] {
   const points: HourlyReadingPoint[] = [];
