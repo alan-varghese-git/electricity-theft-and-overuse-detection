@@ -1,20 +1,71 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, HTMLMotionProps } from 'motion/react';
+import { motion, useMotionValue, useSpring, HTMLMotionProps } from 'motion/react';
 
 /** Shared smooth deceleration curve matching professional UI choreography */
 export const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /**
  * Top-edge energized power-bus scroll indicator anchored to the viewport.
- * Animates scaleX on the compositor thread using a smooth spring.
+ * Animates scaleX on the compositor thread using a smooth spring and guards
+ * against zero-height / pre-layout refresh states where useScroll() defaults to 1.
  */
 export const ScrollProgressBar: React.FC = () => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
+  const rawProgress = useMotionValue(0);
+  const scaleX = useSpring(rawProgress, {
     stiffness: 220,
     damping: 32,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    const computeProgress = () => {
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+      if (maxScroll <= 1 || window.scrollY <= 0) {
+        return 0;
+      }
+      return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    };
+
+    const initial = computeProgress();
+    rawProgress.jump(initial);
+    scaleX.jump(initial);
+
+    const handleScroll = () => {
+      rawProgress.set(computeProgress());
+    };
+
+    const handleResize = () => {
+      const next = computeProgress();
+      if (window.scrollY <= 0) {
+        rawProgress.jump(0);
+        scaleX.jump(0);
+      } else {
+        rawProgress.set(next);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleResize)
+        : null;
+
+    if (resizeObserver) {
+      resizeObserver.observe(document.documentElement);
+      if (document.body) {
+        resizeObserver.observe(document.body);
+      }
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
+    };
+  }, [rawProgress, scaleX]);
 
   return (
     <motion.div
