@@ -8,6 +8,8 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import {
+  browserLocalPersistence,
+  setPersistence,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
@@ -69,6 +71,11 @@ export async function signInAdminWithEmailPassword(
   password: string
 ): Promise<AuthSession> {
   const normalizedEmail = email.trim().toLowerCase();
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+  } catch {
+    // Fallback to default Firebase persistence if storage is restricted
+  }
   const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
   const verifiedEmail = cred.user.email || normalizedEmail;
 
