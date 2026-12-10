@@ -74,7 +74,7 @@ export default function App() {
     }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#0e0d24' : '#ffffff');
+      themeMeta.setAttribute('content', theme === 'dark' ? '#060517' : '#ffffff');
     }
     try {
       localStorage.setItem('voltwatch-theme-v2', theme);
@@ -430,14 +430,14 @@ export default function App() {
           </AnimatePresence>
 
           <motion.div
-            initial={introSettled ? false : { opacity: 0, scale: 0.9, filter: 'blur(8px)' }}
+            initial={introSettled ? false : { opacity: 0, scale: 0.92 }}
             animate={
               showIntroSplash
-                ? { opacity: 0, scale: 0.9, filter: 'blur(8px)' }
-                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+                ? { opacity: 0, scale: 0.92 }
+                : { opacity: 1, scale: 1 }
             }
-            transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
-            style={introSettled ? { transform: 'none', filter: 'none' } : undefined}
+            transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+            style={introSettled ? { transform: 'none' } : undefined}
             onAnimationComplete={() => {
               if (!showIntroSplash && !introSettled) {
                 setIntroSettled(true);

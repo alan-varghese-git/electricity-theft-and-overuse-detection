@@ -145,7 +145,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
       <AnimatedGridBackdrop variant="hero" />
 
       {/* Minimal Safe-Area Top Bar */}
-      <header className="sticky top-0 z-30 pt-safe px-safe bg-white/90 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-white/[0.06]">
+      <header className="sticky top-0 z-30 pt-safe px-safe bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-white/[0.08]">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
