@@ -25,50 +25,6 @@ export const ScrollProgressBar: React.FC = () => {
   );
 };
 
-/**
- * Seamless scrolling AC power oscilloscope waveform divider.
- */
-export const ElectricWaveformDivider: React.FC<{ className?: string }> = ({
-  className = '',
-}) => (
-  <div
-    aria-hidden="true"
-    className={`relative w-full h-8 overflow-hidden pointer-events-none select-none ${className}`}
-    style={{
-      maskImage:
-        'linear-gradient(90deg, transparent 0%, black 15%, black 85%, transparent 100%)',
-      WebkitMaskImage:
-        'linear-gradient(90deg, transparent 0%, black 15%, black 85%, transparent 100%)',
-    }}
-  >
-    <div className="flex w-[200%] h-full animate-wave-scroll">
-      {[0, 1].map((copy) => (
-        <svg
-          key={copy}
-          viewBox="0 0 600 32"
-          preserveAspectRatio="none"
-          className="w-1/2 h-full shrink-0"
-          fill="none"
-        >
-          <path
-            d="M0 16 Q 25 4, 50 16 T 100 16 T 150 16 T 200 16 T 250 16 T 300 16 T 350 16 T 400 16 T 450 16 T 500 16 T 550 16 T 600 16"
-            stroke="#D05B37"
-            strokeWidth="1.4"
-            strokeOpacity="0.65"
-          />
-          <path
-            d="M0 16 Q 37.5 26, 75 16 T 150 16 T 225 16 T 300 16 T 375 16 T 450 16 T 525 16 T 600 16"
-            stroke="#E37956"
-            strokeWidth="1"
-            strokeOpacity="0.32"
-            strokeDasharray="3 4"
-          />
-        </svg>
-      ))}
-    </div>
-  </div>
-);
-
 interface ScrollRevealProps extends HTMLMotionProps<'div'> {
   children: React.ReactNode;
   delay?: number;

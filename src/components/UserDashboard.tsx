@@ -23,7 +23,6 @@ import {
   getGoogleNow,
   subscribeGoogleTimeSync,
 } from '../services/googleTimeService';
-import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { UsageVariationChart } from './UsageVariationChart';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
@@ -233,7 +232,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
       <ScrollProgressBar />
-      <AnimatedGridBackdrop variant="console" />
 
       {/* Consumer Fixed Top Header */}
       <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#0e0d24] border-b border-slate-200/80 dark:border-slate-800/80">

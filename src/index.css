@@ -135,84 +135,9 @@
     }
   }
 
-  @keyframes boltSurge {
-    0%, 84%, 100% {
-      filter: drop-shadow(0 0 0px rgba(208, 91, 55, 0));
-      opacity: 1;
-    }
-    88% {
-      filter: drop-shadow(0 0 6px rgba(246, 203, 189, 0.95));
-      opacity: 1;
-    }
-    91% {
-      filter: drop-shadow(0 0 2px rgba(208, 91, 55, 0.5));
-      opacity: 0.85;
-    }
-    94% {
-      filter: drop-shadow(0 0 7px rgba(227, 121, 86, 0.95));
-      opacity: 1;
-    }
-  }
-
-  @keyframes waveScroll {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    100% {
-      transform: translate3d(-50%, 0, 0);
-    }
-  }
-
   .animate-current-flow {
     animation: currentFlow 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     will-change: transform;
-  }
-
-  .animate-bolt-surge {
-    animation: boltSurge 5.5s ease-in-out infinite;
-  }
-
-  .animate-wave-scroll {
-    animation: waveScroll 9s linear infinite;
-    will-change: transform;
-  }
-
-  .electric-card-sheen {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .electric-card-sheen::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(208, 91, 55, 0.65) 50%,
-      transparent 100%
-    );
-    opacity: 0.45;
-    pointer-events: none;
-  }
-
-  .bg-mystic-atmosphere {
-    background-color: #f7f7fa;
-    background-image: radial-gradient(
-      900px 420px at 50% -12%,
-      rgba(208, 91, 55, 0.08),
-      transparent 70%
-    );
-  }
-
-  .dark .bg-mystic-atmosphere {
-    background-color: #060517;
-    background-image:
-      radial-gradient(960px 460px at 50% -14%, rgba(208, 91, 55, 0.14), transparent 68%),
-      radial-gradient(640px 360px at 85% 95%, rgba(208, 91, 55, 0.06), transparent 70%);
   }
 }
 

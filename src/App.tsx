@@ -21,7 +21,6 @@ import { EnerStryxSplash } from './components/EnerStryxSplash';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SessionTimeoutWarning } from './components/SessionTimeoutWarning';
 import { UserDashboard } from './components/UserDashboard';
-import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
 import { UsageVariationChart } from './components/UsageVariationChart';
 import { ScrollProgressBar, ScrollReveal, EASE_OUT_EXPO } from './components/MotionPrimitives';
 import { Meter, Incident, Transformer, AuthSession, HourlyReadingPoint } from './types';
@@ -819,7 +818,7 @@ export default function App() {
   if (!authSession) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden bg-mystic-atmosphere'}>
+        <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden'}>
           <div aria-hidden="true" className="ios-pwa-top-anchor" />
           <AnimatePresence>
             {showIntroSplash && (
@@ -907,7 +906,6 @@ export default function App() {
         />
         <OfflineIndicator />
         <ScrollProgressBar />
-        <AnimatedGridBackdrop variant="console" />
 
         <Navbar
           onOpenAddMeter={() => setIsAddMeterOpen(true)}

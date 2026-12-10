@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { AnimatedGridBackdrop } from './AnimatedGridBackdrop';
 import { DiaTextReveal } from './DiaTextReveal';
 import { EnerStryxMark } from './EnerStryxLogo';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
@@ -51,29 +50,8 @@ export const EnerStryxSplash: React.FC<EnerStryxSplashProps> = ({
               },
             }
       }
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-mystic-atmosphere select-none"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#f7f7fa] dark:bg-[#060517] select-none"
     >
-      <AnimatedGridBackdrop variant="hero" />
-
-      {/* Subtle Ambient Radial Energy Aura */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0, scale: 0.75 }}
-        animate={{
-          opacity: [0, 0.75, 0.55],
-          scale: [0.75, 1.06, 1],
-        }}
-        transition={{
-          duration: 2.1,
-          ease: EASE_OUT_EXPO,
-        }}
-        className="pointer-events-none absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,90,31,0.2) 0%, rgba(208,91,55,0.1) 40%, rgba(169,124,248,0.07) 66%, transparent 78%)',
-        }}
-      />
-
       {/* Compact Concentric Electric Pulse Ring */}
       {!prefersReducedMotion && (
         <motion.div
