@@ -59,7 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 pt-safe px-safe bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800/80 text-slate-900 dark:text-slate-100 transition-colors duration-150">
+      <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#0e0d24] border-b border-slate-200/80 dark:border-slate-800/80 text-slate-900 dark:text-slate-100 transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Professional Custom SVG Brand Logo & Wordmark */}
           <a
@@ -333,6 +333,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </AnimatePresence>
       </header>
+      <div className="h-safe-header-dash shrink-0" aria-hidden="true" />
 
       {/* Fixed Mobile Bottom Tab Bar (Visible on mobile screens < 1024px) */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 pb-safe flex items-center justify-around shadow-lg transition-colors duration-150">

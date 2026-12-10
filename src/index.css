@@ -67,6 +67,14 @@
     padding-top: env(safe-area-inset-top, 0px);
   }
 
+  .h-safe-header-login {
+    height: calc(3.75rem + env(safe-area-inset-top, 0px));
+  }
+
+  .h-safe-header-dash {
+    height: calc(4rem + env(safe-area-inset-top, 0px));
+  }
+
   .pt-safe-drawer {
     padding-top: calc(0.875rem + constant(safe-area-inset-top));
     padding-top: calc(0.875rem + env(safe-area-inset-top, 0px));
@@ -80,6 +88,42 @@
   .top-safe {
     top: constant(safe-area-inset-top);
     top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Real edge-touching fixed DOM element for iOS 26+ standalone PWA WebKit background sampler */
+  .ios-pwa-top-anchor {
+    display: none;
+  }
+
+  @media (display-mode: standalone) {
+    .ios-pwa-top-anchor {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: max(env(safe-area-inset-top, 0px), 10px);
+      background-color: #ffffff;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .dark .ios-pwa-top-anchor {
+      background-color: #060517;
+    }
+
+    .pt-safe {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+    }
+
+    .h-safe-header-login {
+      height: calc(3.75rem + env(safe-area-inset-top, 0px) + 14px);
+    }
+
+    .h-safe-header-dash {
+      height: calc(4rem + env(safe-area-inset-top, 0px) + 14px);
+    }
   }
 
   @keyframes currentFlow {
@@ -182,6 +226,12 @@ html, body {
   overflow-x: clip;
   max-width: 100vw;
   -webkit-text-size-adjust: 100%;
+  background-color: #f7f7fa;
+}
+
+html.dark,
+html.dark body {
+  background-color: #060517;
 }
 
 button, a, input, select, textarea {

@@ -419,6 +419,7 @@ export default function App() {
     return (
       <MotionConfig reducedMotion="user">
         <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden bg-mystic-atmosphere'}>
+          <div aria-hidden="true" className="ios-pwa-top-anchor" />
           <AnimatePresence>
             {showIntroSplash && (
               <EnerStryxSplash
@@ -466,6 +467,7 @@ export default function App() {
     const userMeter = meters.find((m) => m.id === authSession.subjectId) || null;
     return (
       <MotionConfig reducedMotion="user">
+        <div aria-hidden="true" className="ios-pwa-top-anchor" />
         <UserDashboard
           session={authSession}
           meter={userMeter}
@@ -486,6 +488,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
+        <div aria-hidden="true" className="ios-pwa-top-anchor" />
         <OfflineIndicator />
         <ScrollProgressBar />
         <AnimatedGridBackdrop variant="console" />

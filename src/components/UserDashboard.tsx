@@ -211,8 +211,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       <ScrollProgressBar />
       <AnimatedGridBackdrop variant="console" />
 
-      {/* Consumer Top Header */}
-      <header className="sticky top-0 z-40 pt-safe px-safe bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800/80">
+      {/* Consumer Fixed Top Header */}
+      <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#0e0d24] border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand + Consumer Badge */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -282,6 +282,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
         </div>
       </header>
+      <div className="h-safe-header-dash shrink-0" aria-hidden="true" />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
         {/* Account Profile & Status Banner */}

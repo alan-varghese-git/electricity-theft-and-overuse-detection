@@ -144,8 +144,8 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
     <div className="relative min-h-screen bg-mystic-atmosphere text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150 overflow-x-clip">
       <AnimatedGridBackdrop variant="hero" />
 
-      {/* Minimal Safe-Area Top Bar */}
-      <header className="sticky top-0 z-30 pt-safe px-safe bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-white/[0.08]">
+      {/* Minimal Safe-Area Fixed Top Bar (solid opaque fixed header prevents iOS 26 progressive top blur) */}
+      <header className="fixed top-0 left-0 right-0 z-40 pt-safe px-safe bg-white dark:bg-[#060517] border-b border-slate-200/80 dark:border-white/[0.08]">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -181,6 +181,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           </div>
         </motion.div>
       </header>
+      <div className="h-safe-header-login shrink-0" aria-hidden="true" />
 
       {/* Main Centered Curved Dual-Slider Login Stage */}
       <main className="relative z-10 flex-1 w-full px-4 sm:px-6 py-8 sm:py-10 flex items-center justify-center">
