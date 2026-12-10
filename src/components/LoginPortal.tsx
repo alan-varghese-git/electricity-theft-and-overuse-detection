@@ -30,6 +30,8 @@ interface LoginPortalProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   isLoadingData: boolean;
+  sessionNotice?: string | null;
+  onClearSessionNotice?: () => void;
 }
 
 export const LoginPortal: React.FC<LoginPortalProps> = ({
@@ -40,6 +42,8 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   theme,
   onToggleTheme,
   isLoadingData,
+  sessionNotice = null,
+  onClearSessionNotice,
 }) => {
   const [loginMode, setLoginMode] = useState<'user' | 'admin'>('user');
   const isAdminMode = loginMode === 'admin';
@@ -63,6 +67,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   const handleAdminSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    onClearSessionNotice?.();
 
     if (!adminEmail.trim() || !adminPassword) {
       setErrorMsg('Enter your administrator email and password.');
@@ -105,6 +110,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
   const handleConsumerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    onClearSessionNotice?.();
 
     const trimmedMeterId = meterIdInput.trim().toUpperCase();
     if (!trimmedMeterId) {
@@ -263,6 +269,20 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               </div>
 
               <AnimatePresence>
+                {sessionNotice && !errorMsg && !isAdminMode && (
+                  <motion.div
+                    key="consumer-session-notice"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    role="status"
+                    className="p-2.5 md:p-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 flex items-center gap-2 text-[11px] md:text-xs"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span>{sessionNotice}</span>
+                  </motion.div>
+                )}
                 {errorMsg && !isAdminMode && (
                   <motion.div
                     key="consumer-error"
@@ -387,6 +407,20 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               </div>
 
               <AnimatePresence>
+                {sessionNotice && !errorMsg && isAdminMode && (
+                  <motion.div
+                    key="admin-session-notice"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    role="status"
+                    className="p-2.5 md:p-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 flex items-center gap-2 text-[11px] md:text-xs"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span>{sessionNotice}</span>
+                  </motion.div>
+                )}
                 {errorMsg && isAdminMode && (
                   <motion.div
                     key="admin-error"

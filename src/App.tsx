@@ -19,6 +19,7 @@ import { XGBoostModelModal } from './components/XGBoostModelModal';
 import { LoginPortal } from './components/LoginPortal';
 import { EnerStryxSplash } from './components/EnerStryxSplash';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { SessionTimeoutWarning } from './components/SessionTimeoutWarning';
 import { UserDashboard } from './components/UserDashboard';
 import { AnimatedGridBackdrop } from './components/AnimatedGridBackdrop';
 import { UsageVariationChart } from './components/UsageVariationChart';
@@ -35,7 +36,8 @@ import {
   endFirebaseAuthSession,
   createFirebaseAuthSession,
 } from './services/firestoreService';
-import { testFirestoreConnection } from './firebase';
+import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
+import { auth, testFirestoreConnection } from './firebase';
 import {
   ensureGoogleTimeSync,
   getGoogleNow,
@@ -43,7 +45,29 @@ import {
   subscribeGoogleTimeSync,
   syncGoogleTime,
 } from './services/googleTimeService';
+import {
+  AdminTab,
+  LogoutReason,
+  SESSION_WARNING_BEFORE_MS,
+  clearExpiredNoticeFlag,
+  clearPersistedSession,
+  consumeExpiredNoticeFlag,
+  getRemainingSessionMs,
+  isAdminSignInInProgress,
+  isSessionExpired,
+  pushBrowserRoute,
+  readRawPersistedSession,
+  recordSessionActivity,
+  replaceBrowserRoute,
+  resolveAuthorizedRoute,
+  restoreValidSession,
+  saveLastRouteForSession,
+  savePersistedSession,
+  subscribeCrossTabSessionEvents,
+} from './services/sessionManager';
 import { Loader2, AlertCircle } from 'lucide-react';
+
+const SESSION_EXPIRED_MESSAGE = 'Session expired, please log in again';
 
 export default function App() {
   const [meters, setMeters] = useState<Meter[]>([]);
@@ -51,12 +75,43 @@ export default function App() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [selectedMeter, setSelectedMeter] = useState<Meter | null>(null);
 
-  // Active Authentication Session
-  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  // Evaluate persisted session once synchronously on boot (never restarts an expired session)
+  const initialBootRef = useRef<{
+    session: AuthSession | null;
+    expiredOnLoad: boolean;
+    initialAdminTab: AdminTab;
+  } | null>(null);
 
-  // Fullscreen Brand Intro Splash (runs once on initial site load)
-  const [showIntroSplash, setShowIntroSplash] = useState(true);
-  const [introSettled, setIntroSettled] = useState(false);
+  if (!initialBootRef.current) {
+    const restored = restoreValidSession();
+    const hadExpiredFlag = restored.expiredOnLoad || consumeExpiredNoticeFlag();
+    const resolvedRoute = resolveAuthorizedRoute(
+      restored.session,
+      typeof window !== 'undefined' ? window.location.hash : ''
+    );
+    initialBootRef.current = {
+      session: restored.session,
+      expiredOnLoad: hadExpiredFlag,
+      initialAdminTab: resolvedRoute.view === 'admin' ? resolvedRoute.tab : 'grid',
+    };
+  }
+
+  // Active Authentication Session
+  const [authSession, setAuthSession] = useState<AuthSession | null>(
+    () => initialBootRef.current!.session
+  );
+  const [sessionNotice, setSessionNotice] = useState<string | null>(() =>
+    initialBootRef.current!.expiredOnLoad ? SESSION_EXPIRED_MESSAGE : null
+  );
+  const [timeoutWarningSeconds, setTimeoutWarningSeconds] = useState<number | null>(null);
+
+  // Fullscreen Brand Intro Splash (skip when restoring an active session or returning after expiry)
+  const [showIntroSplash, setShowIntroSplash] = useState(
+    () => !initialBootRef.current!.session && !initialBootRef.current!.expiredOnLoad
+  );
+  const [introSettled, setIntroSettled] = useState(
+    () => Boolean(initialBootRef.current!.session) || initialBootRef.current!.expiredOnLoad
+  );
   const handleIntroComplete = useCallback(() => {
     setShowIntroSplash(false);
   }, []);
@@ -95,7 +150,9 @@ export default function App() {
   };
 
   // App UI State
-  const [activeTab, setActiveTab] = useState<'grid' | 'topology' | 'incidents'>('grid');
+  const [activeTab, setActiveTab] = useState<AdminTab>(
+    () => initialBootRef.current!.initialAdminTab
+  );
   const [statusFilter, setStatusFilter] = useState<'all' | 'theft' | 'overuse' | 'normal'>('all');
   const [currentDataset, setCurrentDataset] = useState<'default' | 'us_cities' | 'sgcc'>('us_cities');
   const [isLoading, setIsLoading] = useState(true);
@@ -403,7 +460,7 @@ export default function App() {
     const found = meters.find((m) => m.id === meterId);
     if (found) {
       setSelectedMeter(found);
-      setActiveTab('grid');
+      handleAdminTabChange('grid');
     }
   };
 
@@ -429,11 +486,319 @@ export default function App() {
     }
   };
 
+  const authSessionRef = useRef<AuthSession | null>(authSession);
+  authSessionRef.current = authSession;
+  const activeTabRef = useRef<AdminTab>(activeTab);
+  activeTabRef.current = activeTab;
+  const timeoutWarningRef = useRef<number | null>(timeoutWarningSeconds);
+  timeoutWarningRef.current = timeoutWarningSeconds;
+  const lastActivityWriteRef = useRef<number>(0);
+
+  const lockBrowserOnLoginRoute = useCallback(() => {
+    replaceBrowserRoute({ view: 'login' });
+    try {
+      // Replace history entry with login so Back button stays pinned on login instead of reopening dashboards
+      window.history.replaceState({ view: 'login' }, '', '#/login');
+      window.history.pushState({ view: 'login', guard: true }, '', '#/login');
+    } catch {
+      // ignore history errors in restricted frames
+    }
+  }, []);
+
+  const performLogout = useCallback(
+    async (reason: LogoutReason, options?: { broadcast?: boolean; skipFirebaseSignOut?: boolean }) => {
+      const broadcast = options?.broadcast ?? true;
+      const current = authSessionRef.current;
+
+      setIsSimulating(false);
+      setTimeoutWarningSeconds(null);
+      setSelectedMeter(null);
+      setShowIntroSplash(false);
+      setIntroSettled(true);
+
+      clearPersistedSession(reason, broadcast);
+      setAuthSession(null);
+
+      if (reason === 'expired') {
+        setSessionNotice(SESSION_EXPIRED_MESSAGE);
+      } else {
+        setSessionNotice(null);
+      }
+
+      lockBrowserOnLoginRoute();
+
+      if (!options?.skipFirebaseSignOut) {
+        try {
+          if (current) {
+            await endFirebaseAuthSession(current);
+          } else if (auth.currentUser) {
+            await firebaseSignOut(auth);
+          }
+        } catch (err) {
+          console.warn('Sign-out cleanup warning:', err);
+        }
+      }
+    },
+    [lockBrowserOnLoginRoute]
+  );
+
+  const handleAuthenticated = useCallback((session: AuthSession) => {
+    clearExpiredNoticeFlag();
+    setSessionNotice(null);
+    setTimeoutWarningSeconds(null);
+    savePersistedSession(session, true);
+    lastActivityWriteRef.current = Date.now();
+    setAuthSession(session);
+
+    if (session.role === 'admin') {
+      const targetRoute = { view: 'admin' as const, tab: activeTabRef.current };
+      saveLastRouteForSession(targetRoute);
+      replaceBrowserRoute(targetRoute);
+    } else {
+      const targetRoute = { view: 'customer' as const };
+      saveLastRouteForSession(targetRoute);
+      replaceBrowserRoute(targetRoute);
+    }
+  }, []);
+
+  const handleAdminTabChange = useCallback((tab: AdminTab) => {
+    setActiveTab(tab);
+    if (authSessionRef.current?.role === 'admin') {
+      const nextRoute = { view: 'admin' as const, tab };
+      saveLastRouteForSession(nextRoute);
+      pushBrowserRoute(nextRoute);
+    }
+  }, []);
+
+  const handleStaySignedIn = useCallback(() => {
+    if (!authSessionRef.current) return;
+    if (isSessionExpired(Date.now())) {
+      void performLogout('expired');
+      return;
+    }
+    lastActivityWriteRef.current = recordSessionActivity(true);
+    setTimeoutWarningSeconds(null);
+  }, [performLogout]);
+
+  // If the persisted session expired before this page opened, ensure Firebase Auth is also signed out cleanly
+  useEffect(() => {
+    if (initialBootRef.current?.expiredOnLoad && auth.currentUser) {
+      firebaseSignOut(auth).catch(() => {});
+    }
+  }, []);
+
+  // Verify persisted Firebase Auth state for admin accounts without ever resurrecting expired sessions
+  useEffect(() => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser) => {
+      if (isAdminSignInInProgress()) {
+        return;
+      }
+
+      const persisted = readRawPersistedSession();
+      const expired = isSessionExpired(Date.now());
+
+      if (firebaseUser) {
+        // Keep active customer session untouched if user switched into consumer portal
+        if (persisted?.role === 'user' && !expired) {
+          return;
+        }
+        // Admin session is valid only when an unexpired persisted admin session exists
+        if (persisted?.role === 'admin' && !expired) {
+          setAuthSession((prev) => prev || persisted);
+          return;
+        }
+        // No valid unexpired session in storage (timed out or logged out): sign out Firebase Auth
+        firebaseSignOut(auth).catch(() => {});
+        if (authSessionRef.current?.role === 'admin') {
+          void performLogout(expired ? 'expired' : 'manual', {
+            broadcast: false,
+            skipFirebaseSignOut: true,
+          });
+        }
+        return;
+      }
+
+      // Firebase Auth is signed out: clear any stale admin session (preserve valid customer meter sessions)
+      if (authSessionRef.current?.role === 'admin') {
+        void performLogout('manual', { broadcast: false, skipFirebaseSignOut: true });
+      }
+    });
+
+    return () => unsubscribeAuth();
+  }, [performLogout]);
+
+  // Enforce role-based route protection & Back-button guard on load, hashchange, popstate, and bfcache restore
+  useEffect(() => {
+    const enforceRouteGuard = () => {
+      const current = authSessionRef.current;
+
+      if (current && isSessionExpired(Date.now())) {
+        void performLogout('expired');
+        return;
+      }
+
+      const authorized = resolveAuthorizedRoute(
+        current,
+        window.location.hash,
+        activeTabRef.current
+      );
+
+      if (authorized.view === 'login') {
+        replaceBrowserRoute({ view: 'login' });
+        return;
+      }
+
+      if (authorized.view === 'customer') {
+        saveLastRouteForSession(authorized);
+        replaceBrowserRoute(authorized);
+        return;
+      }
+
+      // Authorized admin route
+      if (authorized.tab !== activeTabRef.current) {
+        setActiveTab(authorized.tab);
+      }
+      saveLastRouteForSession(authorized);
+      replaceBrowserRoute(authorized);
+    };
+
+    enforceRouteGuard();
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        const { session, expiredOnLoad } = restoreValidSession();
+        if (!session) {
+          void performLogout(expiredOnLoad ? 'expired' : 'manual', { broadcast: false });
+          return;
+        }
+      }
+      enforceRouteGuard();
+    };
+
+    window.addEventListener('hashchange', enforceRouteGuard);
+    window.addEventListener('popstate', enforceRouteGuard);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      window.removeEventListener('hashchange', enforceRouteGuard);
+      window.removeEventListener('popstate', enforceRouteGuard);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, [authSession, performLogout]);
+
+  // Inactivity watchdog + user activity listeners (mouse, clicks, keyboard, scroll, touch)
+  useEffect(() => {
+    if (!authSession) {
+      setTimeoutWarningSeconds(null);
+      return;
+    }
+
+    const evaluateSessionTimer = () => {
+      if (!authSessionRef.current) return;
+      const remainingMs = getRemainingSessionMs(Date.now());
+      if (remainingMs <= 0) {
+        void performLogout('expired');
+        return;
+      }
+      if (remainingMs <= SESSION_WARNING_BEFORE_MS) {
+        setTimeoutWarningSeconds(Math.ceil(remainingMs / 1000));
+      } else if (timeoutWarningRef.current !== null) {
+        setTimeoutWarningSeconds(null);
+      }
+    };
+
+    const handleUserActivity = (event: Event) => {
+      if (!authSessionRef.current) return;
+      // Never restart a session that has already expired in the background
+      if (isSessionExpired(Date.now())) {
+        void performLogout('expired');
+        return;
+      }
+      // Once the 30-second countdown warning is visible, require explicit "Stay signed in" click
+      if (timeoutWarningRef.current !== null) {
+        return;
+      }
+
+      const now = Date.now();
+      const isDiscreteAction =
+        event.type === 'click' ||
+        event.type === 'keydown' ||
+        event.type === 'touchstart' ||
+        event.type === 'mousedown';
+      const throttleMs = isDiscreteAction ? 250 : 1000;
+
+      if (now - lastActivityWriteRef.current >= throttleMs) {
+        lastActivityWriteRef.current = recordSessionActivity(true);
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        evaluateSessionTimer();
+      }
+    };
+
+    const activityEvents: Array<{ name: string; options: AddEventListenerOptions }> = [
+      { name: 'mousemove', options: { passive: true } },
+      { name: 'mousedown', options: { passive: true } },
+      { name: 'click', options: { passive: true } },
+      { name: 'keydown', options: { passive: true } },
+      { name: 'scroll', options: { passive: true, capture: true } },
+      { name: 'wheel', options: { passive: true } },
+      { name: 'touchstart', options: { passive: true } },
+      { name: 'touchmove', options: { passive: true } },
+      { name: 'pointerdown', options: { passive: true } },
+    ];
+
+    activityEvents.forEach(({ name, options }) => {
+      window.addEventListener(name, handleUserActivity, options);
+    });
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+
+    evaluateSessionTimer();
+    const timer = window.setInterval(evaluateSessionTimer, 1000);
+
+    return () => {
+      window.clearInterval(timer);
+      activityEvents.forEach(({ name, options }) => {
+        window.removeEventListener(name, handleUserActivity, options);
+      });
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+    };
+  }, [authSession, performLogout]);
+
+  // Multi-tab synchronization for activity, login, and logout across open tabs
+  useEffect(() => {
+    return subscribeCrossTabSessionEvents({
+      onActivity: (timestamp) => {
+        lastActivityWriteRef.current = Math.max(lastActivityWriteRef.current, timestamp);
+        if (authSessionRef.current) {
+          const remaining = getRemainingSessionMs(Date.now());
+          if (remaining > SESSION_WARNING_BEFORE_MS) {
+            setTimeoutWarningSeconds(null);
+          }
+        }
+      },
+      onLogout: (reason) => {
+        if (authSessionRef.current || reason === 'expired') {
+          void performLogout(reason, { broadcast: false, skipFirebaseSignOut: true });
+        }
+      },
+      onLogin: (session) => {
+        if (!authSessionRef.current && !isSessionExpired(Date.now())) {
+          setSessionNotice(null);
+          setShowIntroSplash(false);
+          setIntroSettled(true);
+          setAuthSession(session);
+        }
+      },
+    });
+  }, [performLogout]);
+
   const handleSignOut = async () => {
-    setIsSimulating(false);
-    await endFirebaseAuthSession(authSession);
-    setAuthSession(null);
-    setSelectedMeter(null);
+    await performLogout('manual');
   };
 
   const handleSwitchUserMeter = async (newMeter: Meter) => {
@@ -447,7 +812,7 @@ export default function App() {
       subtitle: `${newMeter.consumerAddress} · ${newMeter.transformerId}`,
       authMethod: 'consumer_meter',
     });
-    setAuthSession(newSession);
+    handleAuthenticated(newSession);
   };
 
   // 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal
@@ -486,10 +851,12 @@ export default function App() {
               meters={meters}
               currentDataset={currentDataset}
               onSwitchDataset={handleSwitchDataset}
-              onAuthenticated={(session) => setAuthSession(session)}
+              onAuthenticated={handleAuthenticated}
               theme={theme}
               onToggleTheme={toggleTheme}
               isLoadingData={isLoading}
+              sessionNotice={sessionNotice}
+              onClearSessionNotice={() => setSessionNotice(null)}
             />
           </motion.div>
           <OfflineIndicator />
@@ -498,7 +865,7 @@ export default function App() {
     );
   }
 
-  // 2. Consumer User Interface
+  // 2. Consumer User Interface (strictly role-protected)
   if (authSession.role === 'user') {
     const userMeter = meters.find((m) => m.id === authSession.subjectId) || null;
     return (
@@ -514,17 +881,30 @@ export default function App() {
           onSignOut={handleSignOut}
           theme={theme}
           onToggleTheme={toggleTheme}
+          isLoadingData={isLoading}
+        />
+        <SessionTimeoutWarning
+          visible={timeoutWarningSeconds !== null}
+          secondsRemaining={timeoutWarningSeconds ?? 30}
+          onStaySignedIn={handleStaySignedIn}
+          onSignOutNow={handleSignOut}
         />
         <OfflineIndicator />
       </MotionConfig>
     );
   }
 
-  // 3. Grid Administrator Interface
+  // 3. Grid Administrator Interface (strictly role-protected)
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
         <div aria-hidden="true" className="ios-pwa-top-anchor" />
+        <SessionTimeoutWarning
+          visible={timeoutWarningSeconds !== null}
+          secondsRemaining={timeoutWarningSeconds ?? 30}
+          onStaySignedIn={handleStaySignedIn}
+          onSignOutNow={handleSignOut}
+        />
         <OfflineIndicator />
         <ScrollProgressBar />
         <AnimatedGridBackdrop variant="console" />
@@ -534,7 +914,7 @@ export default function App() {
           onResetGrid={handleResetGrid}
           onOpenAuditReport={() => setIsAuditReportOpen(true)}
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleAdminTabChange}
           theftCount={theftCount}
           overuseCount={overuseCount}
           currentDataset={currentDataset}
@@ -567,7 +947,7 @@ export default function App() {
             transformers={transformers}
             onFilterByStatus={(filter) => {
               setStatusFilter(filter);
-              setActiveTab('grid');
+              handleAdminTabChange('grid');
             }}
             activeFilter={statusFilter}
           />

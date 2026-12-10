@@ -8,6 +8,8 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import {
+  browserLocalPersistence,
+  setPersistence,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
@@ -27,6 +29,7 @@ import {
 } from './gridSimulation';
 import { classifyMultiSourceReading } from './aiClassifier';
 import { getGoogleNow } from './googleTimeService';
+import { savePersistedSession, setAdminSignInInProgress } from './sessionManager';
 
 // Create an authentication session record
 export async function createFirebaseAuthSession(params: {
@@ -69,17 +72,29 @@ export async function signInAdminWithEmailPassword(
   password: string
 ): Promise<AuthSession> {
   const normalizedEmail = email.trim().toLowerCase();
-  const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-  const verifiedEmail = cred.user.email || normalizedEmail;
+  setAdminSignInInProgress(true);
+  try {
+    try {
+      await setPersistence(auth, browserLocalPersistence);
+    } catch {
+      // Fallback to default Firebase persistence if storage is restricted
+    }
+    const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+    const verifiedEmail = cred.user.email || normalizedEmail;
 
-  return createFirebaseAuthSession({
-    role: 'admin',
-    subjectId: verifiedEmail,
-    displayName: verifiedEmail,
-    subtitle: 'System Administrator',
-    authMethod: 'firebase_email',
-    firebaseUid: cred.user.uid,
-  });
+    const session = await createFirebaseAuthSession({
+      role: 'admin',
+      subjectId: verifiedEmail,
+      displayName: verifiedEmail,
+      subtitle: 'System Administrator',
+      authMethod: 'firebase_email',
+      firebaseUid: cred.user.uid,
+    });
+    savePersistedSession(session, false);
+    return session;
+  } finally {
+    setAdminSignInInProgress(false);
+  }
 }
 
 // End an active authentication session
