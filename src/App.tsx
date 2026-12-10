@@ -105,16 +105,18 @@ export default function App() {
   );
   const [timeoutWarningSeconds, setTimeoutWarningSeconds] = useState<number | null>(null);
 
-  // Fullscreen Brand Intro Splash (skip when restoring an active session or returning after expiry)
-  const [showIntroSplash, setShowIntroSplash] = useState(
-    () => !initialBootRef.current!.session && !initialBootRef.current!.expiredOnLoad
-  );
-  const [introSettled, setIntroSettled] = useState(
-    () => Boolean(initialBootRef.current!.session) || initialBootRef.current!.expiredOnLoad
-  );
+  // Fullscreen Brand Intro Splash (plays on every initial load / page refresh, then reveals Login, Customer, or Admin view)
+  const [showIntroSplash, setShowIntroSplash] = useState(true);
+  const [introSettled, setIntroSettled] = useState(false);
   const handleIntroComplete = useCallback(() => {
     setShowIntroSplash(false);
   }, []);
+
+  useEffect(() => {
+    if (showIntroSplash || introSettled) return;
+    const fallback = window.setTimeout(() => setIntroSettled(true), 750);
+    return () => window.clearTimeout(fallback);
+  }, [showIntroSplash, introSettled]);
 
   // Theme State ('dark' | 'light') persisted in localStorage — defaults to Mystic Black dark theme
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -825,50 +827,54 @@ export default function App() {
       <PowerLineBackground isDark={theme === 'dark'} />
       <div aria-hidden="true" className="ios-pwa-top-anchor" />
 
-      <div className="relative z-[1] min-h-screen">
-        {/* 1. Initial Login Gate: Fullscreen ENER STRYX intro -> zoom-in transition to LoginPortal */}
-        {!authSession ? (
-          <div className={introSettled ? undefined : 'relative min-h-screen overflow-hidden'}>
-            <AnimatePresence>
-              {showIntroSplash && (
-                <EnerStryxSplash
-                  key="ener-stryx-splash"
-                  durationMs={2500}
-                  onComplete={handleIntroComplete}
-                />
-              )}
-            </AnimatePresence>
+      <div
+        className={
+          introSettled
+            ? 'relative z-[1] min-h-screen'
+            : 'relative z-[1] min-h-screen overflow-hidden'
+        }
+      >
+        {/* Fullscreen ENER STRYX intro -> zoom-in transition into Login, Customer, or Admin view */}
+        <AnimatePresence>
+          {showIntroSplash && (
+            <EnerStryxSplash
+              key="ener-stryx-splash"
+              durationMs={2500}
+              onComplete={handleIntroComplete}
+            />
+          )}
+        </AnimatePresence>
 
-            <motion.div
-              initial={introSettled ? false : { opacity: 0, scale: 0.92 }}
-              animate={
-                showIntroSplash
-                  ? { opacity: 0, scale: 0.92 }
-                  : { opacity: 1, scale: 1 }
-              }
-              transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-              style={introSettled ? { transform: 'none' } : undefined}
-              onAnimationComplete={() => {
-                if (!showIntroSplash && !introSettled) {
-                  setIntroSettled(true);
-                }
-              }}
-              className={showIntroSplash ? 'pointer-events-none' : undefined}
-            >
-              <LoginPortal
-                meters={meters}
-                currentDataset={currentDataset}
-                onSwitchDataset={handleSwitchDataset}
-                onAuthenticated={handleAuthenticated}
-                theme={theme}
-                onToggleTheme={toggleTheme}
-                isLoadingData={isLoading}
-                sessionNotice={sessionNotice}
-                onClearSessionNotice={() => setSessionNotice(null)}
-              />
-            </motion.div>
-          </div>
-        ) : authSession.role === 'user' ? (
+        <motion.div
+          initial={introSettled ? false : { opacity: 0, scale: 0.92 }}
+          animate={
+            showIntroSplash
+              ? { opacity: 0, scale: 0.92 }
+              : { opacity: 1, scale: 1 }
+          }
+          transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+          style={introSettled ? { transform: 'none' } : undefined}
+          onAnimationComplete={() => {
+            if (!showIntroSplash && !introSettled) {
+              setIntroSettled(true);
+            }
+          }}
+          className={showIntroSplash ? 'pointer-events-none' : undefined}
+        >
+          {/* 1. Initial Login Gate */}
+          {!authSession ? (
+            <LoginPortal
+              meters={meters}
+              currentDataset={currentDataset}
+              onSwitchDataset={handleSwitchDataset}
+              onAuthenticated={handleAuthenticated}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              isLoadingData={isLoading}
+              sessionNotice={sessionNotice}
+              onClearSessionNotice={() => setSessionNotice(null)}
+            />
+          ) : authSession.role === 'user' ? (
           /* 2. Consumer User Interface (strictly role-protected) */
           <UserDashboard
             session={authSession}
@@ -1211,11 +1217,12 @@ export default function App() {
             </div>
           </div>
         </footer>
-      </div>
-        )}
+        </div>
+          )}
+        </motion.div>
       </div>
 
-      {authSession && (
+      {authSession && !showIntroSplash && (
         <SessionTimeoutWarning
           visible={timeoutWarningSeconds !== null}
           secondsRemaining={timeoutWarningSeconds ?? 30}
