@@ -1,0 +1,3618 @@
+{
+  "xgboostVersion": "3.2.0",
+  "boostingRounds": 136,
+  "featureOrder": [
+    "f0_power_kw",
+    "f1_water_lph",
+    "f2_sanctioned_kw",
+    "f3_load_ratio",
+    "f4_oci_index",
+    "f5_cross_utility_divergence",
+    "f6_diurnal_deviation",
+    "f7_consecutive_overuse_hrs",
+    "f8_voltage_stability_idx",
+    "f9_power_factor"
+  ],
+  "rows": [
+    {
+      "input": {
+        "powerKw": 2.7823,
+        "waterLph": 34.811,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 226.16,
+        "powerFactor": 0.887
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.7822999954223633,
+        "f1_water_lph": 34.81100082397461,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 0.1850000023841858,
+        "f4_oci_index": 12.510000228881836,
+        "f5_cross_utility_divergence": 0.5879999995231628,
+        "f6_diurnal_deviation": 0.1599999964237213,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.017000000923871994,
+        "f9_power_factor": 0.8870000243186951
+      },
+      "expectedMargins": [
+        2.2880911827087402,
+        -2.336552381515503,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.9900133609771729,
+        0.009709211997687817,
+        0.000277400657068938
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 3.9681,
+        "waterLph": 67.349,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 6,
+        "voltageV": 228.46,
+        "powerFactor": 0.892
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.968100070953369,
+        "f1_water_lph": 67.3489990234375,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 0.26499998569488525,
+        "f4_oci_index": 16.969999313354492,
+        "f5_cross_utility_divergence": 0.7350000143051147,
+        "f6_diurnal_deviation": 1.340000033378601,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.007000000216066837,
+        "f9_power_factor": 0.8920000195503235
+      },
+      "expectedMargins": [
+        2.52228045463562,
+        -3.8091952800750732,
+        -5.7738800048828125
+      ],
+      "expectedProbabilities": [
+        0.9979752898216248,
+        0.0017758030444383621,
+        0.0002489676990080625
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 1.0285,
+        "waterLph": 21.217,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 232.23,
+        "powerFactor": 0.909
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 1.028499960899353,
+        "f1_water_lph": 21.216999053955078,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.17100000381469727,
+        "f4_oci_index": 20.6299991607666,
+        "f5_cross_utility_divergence": 0.30000001192092896,
+        "f6_diurnal_deviation": 1.5199999809265137,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.9089999794960022
+      },
+      "expectedMargins": [
+        1.902775526046753,
+        -0.4383481740951538,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.911877453327179,
+        0.08774036169052124,
+        0.00038216239772737026
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 0.6955,
+        "waterLph": 11.125,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 16,
+        "voltageV": 235.36,
+        "powerFactor": 0.949
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.6955000162124634,
+        "f1_water_lph": 11.125,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.17399999499320984,
+        "f4_oci_index": 16.0,
+        "f5_cross_utility_divergence": 0.0729999989271164,
+        "f6_diurnal_deviation": 0.0,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.023000000044703484,
+        "f9_power_factor": 0.9490000009536743
+      },
+      "expectedMargins": [
+        2.5418992042541504,
+        -0.7247250080108643,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.9630714058876038,
+        0.03672667220234871,
+        0.00020198749552946538
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 0.2212,
+        "waterLph": 7.592,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 235.59,
+        "powerFactor": 0.956
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.22120000422000885,
+        "f1_water_lph": 7.5920000076293945,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.054999999701976776,
+        "f4_oci_index": 34.31999969482422,
+        "f5_cross_utility_divergence": 0.11299999803304672,
+        "f6_diurnal_deviation": 0.47999998927116394,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.024000000208616257,
+        "f9_power_factor": 0.9559999704360962
+      },
+      "expectedMargins": [
+        2.1679933071136475,
+        -0.5277912020683289,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.9365100264549255,
+        0.06320451200008392,
+        0.00028547222609631717
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 2.0104,
+        "waterLph": 47.245,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 8,
+        "voltageV": 232.35,
+        "powerFactor": 0.857
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.0104000568389893,
+        "f1_water_lph": 47.244998931884766,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.33500000834465027,
+        "f4_oci_index": 23.5,
+        "f5_cross_utility_divergence": 0.6650000214576721,
+        "f6_diurnal_deviation": 0.5400000214576721,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.8569999933242798
+      },
+      "expectedMargins": [
+        2.0878920555114746,
+        -4.65032434463501,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.998456597328186,
+        0.0011829298455268145,
+        0.00036042812280356884
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 0.5713,
+        "waterLph": 22.448,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 10,
+        "voltageV": 225.74,
+        "powerFactor": 1.0
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.5713000297546387,
+        "f1_water_lph": 22.447999954223633,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.14300000667572021,
+        "f4_oci_index": 39.290000915527344,
+        "f5_cross_utility_divergence": 0.35600000619888306,
+        "f6_diurnal_deviation": 0.12999999523162842,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.01899999938905239,
+        "f9_power_factor": 1.0
+      },
+      "expectedMargins": [
+        4.287220478057861,
+        -1.3511602878570557,
+        -5.918140888214111
+      ],
+      "expectedProbabilities": [
+        0.9964172840118408,
+        0.003545875661075115,
+        3.683910836116411e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 16.816,
+        "waterLph": 44.733,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 1,
+        "voltageV": 223.82,
+        "powerFactor": 1.0
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 16.81599998474121,
+        "f1_water_lph": 44.733001708984375,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 1.121000051498413,
+        "f4_oci_index": 2.6600000858306885,
+        "f5_cross_utility_divergence": -0.006000000052154064,
+        "f6_diurnal_deviation": 14.1899995803833,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.027000000700354576,
+        "f9_power_factor": 1.0
+      },
+      "expectedMargins": [
+        2.4973602294921875,
+        -5.054525852203369,
+        -1.0120806694030762
+      ],
+      "expectedProbabilities": [
+        0.9704603552818298,
+        0.0005096069653518498,
+        0.029029997065663338
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 4.785,
+        "waterLph": 5.191,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 22,
+        "voltageV": 227.79,
+        "powerFactor": 0.947
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 4.784999847412109,
+        "f1_water_lph": 5.190999984741211,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 1.1959999799728394,
+        "f4_oci_index": 1.0800000429153442,
+        "f5_cross_utility_divergence": -0.8849999904632568,
+        "f6_diurnal_deviation": 3.0799999237060547,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.9470000267028809
+      },
+      "expectedMargins": [
+        2.165853500366211,
+        -5.336272239685059,
+        -0.4241176247596741
+      ],
+      "expectedProbabilities": [
+        0.9297359585762024,
+        0.0005131305078975856,
+        0.06975085288286209
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 3.5856,
+        "waterLph": 7.909,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 22,
+        "voltageV": 221.87,
+        "powerFactor": 0.969
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.585599899291992,
+        "f1_water_lph": 7.908999919891357,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 1.1950000524520874,
+        "f4_oci_index": 2.2100000381469727,
+        "f5_cross_utility_divergence": -0.8240000009536743,
+        "f6_diurnal_deviation": 2.309999942779541,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.03500000014901161,
+        "f9_power_factor": 0.968999981880188
+      },
+      "expectedMargins": [
+        1.6038750410079956,
+        -5.044548511505127,
+        0.10088533908128738
+      ],
+      "expectedProbabilities": [
+        0.8171536326408386,
+        0.0010590830352157354,
+        0.18178731203079224
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 4.408,
+        "waterLph": 10.494,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 220.5,
+        "powerFactor": 0.929
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 4.4079999923706055,
+        "f1_water_lph": 10.494000434875488,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 1.1019999980926514,
+        "f4_oci_index": 2.380000114440918,
+        "f5_cross_utility_divergence": -0.7670000195503235,
+        "f6_diurnal_deviation": 2.7100000381469727,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.04100000113248825,
+        "f9_power_factor": 0.9290000200271606
+      },
+      "expectedMargins": [
+        0.9118654727935791,
+        -4.973573684692383,
+        0.9484118223190308
+      ],
+      "expectedProbabilities": [
+        0.4901956021785736,
+        0.001362559967674315,
+        0.5084418654441833
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 15.9467,
+        "waterLph": 34.648,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 18,
+        "voltageV": 223.28,
+        "powerFactor": 0.957
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 15.946700096130371,
+        "f1_water_lph": 34.64799880981445,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 1.062999963760376,
+        "f4_oci_index": 2.1700000762939453,
+        "f5_cross_utility_divergence": -0.23000000417232513,
+        "f6_diurnal_deviation": 9.569999694824219,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.028999999165534973,
+        "f9_power_factor": 0.9570000171661377
+      },
+      "expectedMargins": [
+        0.5468049049377441,
+        -5.001193046569824,
+        -2.3008198738098145
+      ],
+      "expectedProbabilities": [
+        0.9417285323143005,
+        0.0036682661157101393,
+        0.05460318922996521
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 5.2942,
+        "waterLph": 7.789,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 18,
+        "voltageV": 220.32,
+        "powerFactor": 0.912
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 5.2941999435424805,
+        "f1_water_lph": 7.789000034332275,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 1.3240000009536743,
+        "f4_oci_index": 1.4700000286102295,
+        "f5_cross_utility_divergence": -0.8270000219345093,
+        "f6_diurnal_deviation": 3.5899999141693115,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.041999999433755875,
+        "f9_power_factor": 0.9120000004768372
+      },
+      "expectedMargins": [
+        0.4873753488063812,
+        -4.973573684692383,
+        1.1979310512542725
+      ],
+      "expectedProbabilities": [
+        0.3290154039859772,
+        0.001398157561197877,
+        0.6695864796638489
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 3.9117,
+        "waterLph": 20.221,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 219.74,
+        "powerFactor": 0.956
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.9117000102996826,
+        "f1_water_lph": 20.22100067138672,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.9779999852180481,
+        "f4_oci_index": 5.170000076293945,
+        "f5_cross_utility_divergence": -0.5289999842643738,
+        "f6_diurnal_deviation": 2.2100000381469727,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.04500000178813934,
+        "f9_power_factor": 0.9559999704360962
+      },
+      "expectedMargins": [
+        1.7511422634124756,
+        -4.598728179931641,
+        -4.741257667541504
+      ],
+      "expectedProbabilities": [
+        0.996748685836792,
+        0.0017412930028513074,
+        0.0015099832089617848
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_legit_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 1.2928,
+        "waterLph": 29.384,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 228.34,
+        "powerFactor": 0.962
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 1.292799949645996,
+        "f1_water_lph": 29.384000778198242,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.2150000035762787,
+        "f4_oci_index": 22.729999542236328,
+        "f5_cross_utility_divergence": 0.43799999356269836,
+        "f6_diurnal_deviation": 1.2599999904632568,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.007000000216066837,
+        "f9_power_factor": 0.9620000123977661
+      },
+      "expectedMargins": [
+        2.8873379230499268,
+        -1.1691997051239014,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.9828287959098816,
+        0.017011631280183792,
+        0.00015950434317346662
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 0.2293,
+        "waterLph": 10.193,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 0,
+        "voltageV": 219.59,
+        "powerFactor": 0.887
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.22930000722408295,
+        "f1_water_lph": 10.192999839782715,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.03799999877810478,
+        "f4_oci_index": 44.45000076293945,
+        "f5_cross_utility_divergence": 0.18799999356269836,
+        "f6_diurnal_deviation": 0.8199999928474426,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.04500000178813934,
+        "f9_power_factor": 0.8870000243186951
+      },
+      "expectedMargins": [
+        -1.0060679912567139,
+        1.246842861175537,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.09503281861543655,
+        0.9042747020721436,
+        0.0006924720364622772
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 0.5849,
+        "waterLph": 24.085,
+        "sanctionedLoadKw": 8.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 0,
+        "voltageV": 230.45,
+        "powerFactor": 0.875
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.5849000215530396,
+        "f1_water_lph": 24.084999084472656,
+        "f2_sanctioned_kw": 8.0,
+        "f3_load_ratio": 0.0729999989271164,
+        "f4_oci_index": 41.18000030517578,
+        "f5_cross_utility_divergence": 0.4620000123977661,
+        "f6_diurnal_deviation": 0.8199999928474426,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.0020000000949949026,
+        "f9_power_factor": 0.875
+      },
+      "expectedMargins": [
+        2.606851577758789,
+        -2.1921486854553223,
+        -5.845560550689697
+      ],
+      "expectedProbabilities": [
+        0.9916194677352905,
+        0.008168939501047134,
+        0.0002115968964062631
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 2.8189,
+        "waterLph": 74.057,
+        "sanctionedLoadKw": 8.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 230.11,
+        "powerFactor": 0.916
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.8189001083374023,
+        "f1_water_lph": 74.05699920654297,
+        "f2_sanctioned_kw": 8.0,
+        "f3_load_ratio": 0.35199999809265137,
+        "f4_oci_index": 26.270000457763672,
+        "f5_cross_utility_divergence": 0.6480000019073486,
+        "f6_diurnal_deviation": 1.4199999570846558,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.0,
+        "f9_power_factor": 0.9160000085830688
+      },
+      "expectedMargins": [
+        2.897005558013916,
+        -4.858060359954834,
+        -5.819339275360107
+      ],
+      "expectedProbabilities": [
+        0.9994078874588013,
+        0.0004283121961634606,
+        0.00016378807777073234
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 2.7045,
+        "waterLph": 30.79,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 18,
+        "voltageV": 225.58,
+        "powerFactor": 0.941
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.7044999599456787,
+        "f1_water_lph": 30.790000915527344,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.45100000500679016,
+        "f4_oci_index": 11.380000114440918,
+        "f5_cross_utility_divergence": 0.2329999953508377,
+        "f6_diurnal_deviation": 0.15000000596046448,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.01899999938905239,
+        "f9_power_factor": 0.9409999847412109
+      },
+      "expectedMargins": [
+        3.010495662689209,
+        -4.573946952819824,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.9993560910224915,
+        0.0005079707480035722,
+        0.0001359722955385223
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 1.86,
+        "waterLph": 37.852,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 19,
+        "voltageV": 223.5,
+        "powerFactor": 0.935
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 1.8600000143051147,
+        "f1_water_lph": 37.85200119018555,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.3100000023841858,
+        "f4_oci_index": 20.350000381469727,
+        "f5_cross_utility_divergence": 0.531000018119812,
+        "f6_diurnal_deviation": 0.6899999976158142,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.02800000086426735,
+        "f9_power_factor": 0.9350000023841858
+      },
+      "expectedMargins": [
+        2.7482640743255615,
+        -4.64408540725708,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.9992077946662903,
+        0.0006154592847451568,
+        0.00017671435489319265
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 0.521,
+        "waterLph": 15.848,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 6,
+        "voltageV": 229.24,
+        "powerFactor": 0.996
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.5210000276565552,
+        "f1_water_lph": 15.847999572753906,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.08699999749660492,
+        "f4_oci_index": 30.420000076293945,
+        "f5_cross_utility_divergence": 0.26499998569488525,
+        "f6_diurnal_deviation": 0.5299999713897705,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.003000000026077032,
+        "f9_power_factor": 0.9959999918937683
+      },
+      "expectedMargins": [
+        4.494941711425781,
+        -1.6564275026321411,
+        -5.855197429656982
+      ],
+      "expectedProbabilities": [
+        0.9978420734405518,
+        0.002125965431332588,
+        3.1919294997351244e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    },
+    {
+      "input": {
+        "powerKw": 0.3059,
+        "waterLph": 1.021,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 1,
+        "voltageV": 223.89,
+        "powerFactor": 1.0
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.3059000074863434,
+        "f1_water_lph": 1.0210000276565552,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.050999999046325684,
+        "f4_oci_index": 3.3399999141693115,
+        "f5_cross_utility_divergence": -0.02800000086426735,
+        "f6_diurnal_deviation": 0.7400000095367432,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.027000000700354576,
+        "f9_power_factor": 1.0
+      },
+      "expectedMargins": [
+        4.298038005828857,
+        -2.570596218109131,
+        -5.457273960113525
+      ],
+      "expectedProbabilities": [
+        0.9989032745361328,
+        0.0010387558722868562,
+        5.79222287342418e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 0.2138,
+        "waterLph": 2.196,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 227.48,
+        "powerFactor": 0.961
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.21379999816417694,
+        "f1_water_lph": 2.196000099182129,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.0430000014603138,
+        "f4_oci_index": 10.270000457763672,
+        "f5_cross_utility_divergence": 0.006000000052154064,
+        "f6_diurnal_deviation": 0.6600000262260437,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.010999999940395355,
+        "f9_power_factor": 0.9610000252723694
+      },
+      "expectedMargins": [
+        2.680628538131714,
+        -1.7689875364303589,
+        -5.904129981994629
+      ],
+      "expectedProbabilities": [
+        0.9882692098617554,
+        0.011546001769602299,
+        0.0001847404200816527
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 0.2909,
+        "waterLph": 2.013,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 3,
+        "voltageV": 227.97,
+        "powerFactor": 0.922
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.29089999198913574,
+        "f1_water_lph": 2.013000011444092,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.028999999165534973,
+        "f4_oci_index": 6.920000076293945,
+        "f5_cross_utility_divergence": 0.01600000075995922,
+        "f6_diurnal_deviation": 1.4600000381469727,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.008999999612569809,
+        "f9_power_factor": 0.921999990940094
+      },
+      "expectedMargins": [
+        2.526648759841919,
+        -3.580585241317749,
+        -5.407436370849609
+      ],
+      "expectedProbabilities": [
+        0.9974216222763062,
+        0.0022209601011127234,
+        0.0003573958238121122
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 0.2671,
+        "waterLph": 1.22,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 2,
+        "voltageV": 221.98,
+        "powerFactor": 0.899
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.2671000063419342,
+        "f1_water_lph": 1.2200000286102295,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.04500000178813934,
+        "f4_oci_index": 4.570000171661377,
+        "f5_cross_utility_divergence": -0.017000000923871994,
+        "f6_diurnal_deviation": 0.7799999713897705,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.03500000014901161,
+        "f9_power_factor": 0.8989999890327454
+      },
+      "expectedMargins": [
+        1.1111788749694824,
+        -1.3337079286575317,
+        -5.4217610359191895
+      ],
+      "expectedProbabilities": [
+        0.9189565777778625,
+        0.0797065868973732,
+        0.0013368271756917238
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 0.3063,
+        "waterLph": 0.0,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 227.05,
+        "powerFactor": 0.972
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.30630001425743103,
+        "f1_water_lph": 0.0,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.03099999949336052,
+        "f4_oci_index": 0.0,
+        "f5_cross_utility_divergence": -0.03099999949336052,
+        "f6_diurnal_deviation": 1.440000057220459,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.013000000268220901,
+        "f9_power_factor": 0.972000002861023
+      },
+      "expectedMargins": [
+        3.4692928791046143,
+        -3.7325260639190674,
+        -5.339879035949707
+      ],
+      "expectedProbabilities": [
+        0.999106228351593,
+        0.0007445630035363138,
+        0.00014922342961654067
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 0.2223,
+        "waterLph": 2.187,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 1,
+        "voltageV": 220.21,
+        "powerFactor": 0.977
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.2222999930381775,
+        "f1_water_lph": 2.187000036239624,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.03700000047683716,
+        "f4_oci_index": 9.84000015258789,
+        "f5_cross_utility_divergence": 0.012000000104308128,
+        "f6_diurnal_deviation": 0.8299999833106995,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.0430000014603138,
+        "f9_power_factor": 0.9769999980926514
+      },
+      "expectedMargins": [
+        1.4368442296981812,
+        0.004037154372781515,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.8069257736206055,
+        0.1925632357597351,
+        0.0005109975463710725
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 0.2245,
+        "waterLph": 0.73,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 2,
+        "voltageV": 233.96,
+        "powerFactor": 0.97
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.22450000047683716,
+        "f1_water_lph": 0.7300000190734863,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.03700000047683716,
+        "f4_oci_index": 3.25,
+        "f5_cross_utility_divergence": -0.020999999716877937,
+        "f6_diurnal_deviation": 0.8299999833106995,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.017000000923871994,
+        "f9_power_factor": 0.9700000286102295
+      },
+      "expectedMargins": [
+        3.1362926959991455,
+        -2.548858404159546,
+        -5.375639915466309
+      ],
+      "expectedProbabilities": [
+        0.9964158535003662,
+        0.0033838483504951,
+        0.00020033432519994676
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_overnight_low"
+    },
+    {
+      "input": {
+        "powerKw": 8.0067,
+        "waterLph": 35.31,
+        "sanctionedLoadKw": 8.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 0,
+        "voltageV": 226.93,
+        "powerFactor": 0.901
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 8.006699562072754,
+        "f1_water_lph": 35.310001373291016,
+        "f2_sanctioned_kw": 8.0,
+        "f3_load_ratio": 1.0010000467300415,
+        "f4_oci_index": 4.409999847412109,
+        "f5_cross_utility_divergence": -0.2150000035762787,
+        "f6_diurnal_deviation": 6.610000133514404,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.013000000268220901,
+        "f9_power_factor": 0.9010000228881836
+      },
+      "expectedMargins": [
+        2.2571558952331543,
+        -5.240609645843506,
+        -4.6875762939453125
+      ],
+      "expectedProbabilities": [
+        0.9984843134880066,
+        0.0005534814554266632,
+        0.0009622377110645175
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 3.1978,
+        "waterLph": 27.382,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 227.01,
+        "powerFactor": 0.945
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.1977999210357666,
+        "f1_water_lph": 27.381999969482422,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 1.065999984741211,
+        "f4_oci_index": 8.5600004196167,
+        "f5_cross_utility_divergence": -0.3919999897480011,
+        "f6_diurnal_deviation": 1.9199999570846558,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.013000000268220901,
+        "f9_power_factor": 0.9449999928474426
+      },
+      "expectedMargins": [
+        2.200359344482422,
+        -4.741000175476074,
+        -0.36876997351646423
+      ],
+      "expectedProbabilities": [
+        0.9280146956443787,
+        0.0008973476360552013,
+        0.07108798623085022
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 3.2501,
+        "waterLph": 28.008,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 227.87,
+        "powerFactor": 0.926
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.2500998973846436,
+        "f1_water_lph": 28.007999420166016,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 1.0829999446868896,
+        "f4_oci_index": 8.619999885559082,
+        "f5_cross_utility_divergence": -0.3779999911785126,
+        "f6_diurnal_deviation": 2.7300000190734863,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.008999999612569809,
+        "f9_power_factor": 0.9259999990463257
+      },
+      "expectedMargins": [
+        1.761713981628418,
+        -5.43812370300293,
+        1.9460532665252686
+      ],
+      "expectedProbabilities": [
+        0.4538913667201996,
+        0.0003389237681403756,
+        0.5457697510719299
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 11.8114,
+        "waterLph": 53.395,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 17,
+        "voltageV": 225.21,
+        "powerFactor": 0.941
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 11.811400413513184,
+        "f1_water_lph": 53.39500045776367,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 1.180999994277954,
+        "f4_oci_index": 4.519999980926514,
+        "f5_cross_utility_divergence": 0.0,
+        "f6_diurnal_deviation": 10.0600004196167,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.020999999716877937,
+        "f9_power_factor": 0.9409999847412109
+      },
+      "expectedMargins": [
+        1.788735032081604,
+        -5.022449493408203,
+        -0.23992010951042175
+      ],
+      "expectedProbabilities": [
+        0.8829135894775391,
+        0.0009724301635287702,
+        0.11611398309469223
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 2.7985,
+        "waterLph": 24.037,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 23,
+        "voltageV": 225.17,
+        "powerFactor": 0.947
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.7985000610351562,
+        "f1_water_lph": 24.03700065612793,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.9330000281333923,
+        "f4_oci_index": 8.59000015258789,
+        "f5_cross_utility_divergence": -0.39899998903274536,
+        "f6_diurnal_deviation": 2.2699999809265137,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.020999999716877937,
+        "f9_power_factor": 0.9470000267028809
+      },
+      "expectedMargins": [
+        2.2883431911468506,
+        -5.005245685577393,
+        -4.751413345336914
+      ],
+      "expectedProbabilities": [
+        0.9984461665153503,
+        0.0006788273458369076,
+        0.0008749779663048685
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 6.7952,
+        "waterLph": 25.621,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 219.38,
+        "powerFactor": 0.939
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 6.795199871063232,
+        "f1_water_lph": 25.621000289916992,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 1.1330000162124634,
+        "f4_oci_index": 3.7699999809265137,
+        "f5_cross_utility_divergence": -0.4309999942779541,
+        "f6_diurnal_deviation": 5.75,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.04600000008940697,
+        "f9_power_factor": 0.9390000104904175
+      },
+      "expectedMargins": [
+        1.532875657081604,
+        -4.910251617431641,
+        -0.8519497513771057
+      ],
+      "expectedProbabilities": [
+        0.9143304824829102,
+        0.0014550858177244663,
+        0.0842144563794136
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 5.7511,
+        "waterLph": 19.738,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 3,
+        "voltageV": 231.69,
+        "powerFactor": 0.99
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 5.751100063323975,
+        "f1_water_lph": 19.738000869750977,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.149999976158142,
+        "f4_oci_index": 3.430000066757202,
+        "f5_cross_utility_divergence": -0.5609999895095825,
+        "f6_diurnal_deviation": 4.880000114440918,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.007000000216066837,
+        "f9_power_factor": 0.9900000095367432
+      },
+      "expectedMargins": [
+        1.6005126237869263,
+        -5.173364162445068,
+        -0.6674306988716125
+      ],
+      "expectedProbabilities": [
+        0.9052492380142212,
+        0.0010349297663196921,
+        0.09371580928564072
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_spike"
+    },
+    {
+      "input": {
+        "powerKw": 0.1151,
+        "waterLph": 0.647,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 0,
+        "voltageV": 231.88,
+        "powerFactor": 0.943
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.11509999632835388,
+        "f1_water_lph": 0.6470000147819519,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.01899999938905239,
+        "f4_oci_index": 5.619999885559082,
+        "f5_cross_utility_divergence": -0.004999999888241291,
+        "f6_diurnal_deviation": 0.9300000071525574,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.00800000037997961,
+        "f9_power_factor": 0.9430000185966492
+      },
+      "expectedMargins": [
+        3.296858072280884,
+        -2.6467721462249756,
+        -5.45870304107666
+      ],
+      "expectedProbabilities": [
+        0.9972276091575623,
+        0.002615221543237567,
+        0.000157145710545592
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.227,
+        "waterLph": 0.74,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 19,
+        "voltageV": 236.35,
+        "powerFactor": 0.954
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.22699999809265137,
+        "f1_water_lph": 0.7400000095367432,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.07599999755620956,
+        "f4_oci_index": 3.259999990463257,
+        "f5_cross_utility_divergence": -0.05900000035762787,
+        "f6_diurnal_deviation": 1.0499999523162842,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.02800000086426735,
+        "f9_power_factor": 0.9539999961853027
+      },
+      "expectedMargins": [
+        2.9725348949432373,
+        -2.2857484817504883,
+        -5.38674259185791
+      ],
+      "expectedProbabilities": [
+        0.9945909976959229,
+        0.005176079925149679,
+        0.00023294657876249403
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.1828,
+        "waterLph": 0.0,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 227.92,
+        "powerFactor": 0.887
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.18279999494552612,
+        "f1_water_lph": 0.0,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.061000000685453415,
+        "f4_oci_index": 0.0,
+        "f5_cross_utility_divergence": -0.061000000685453415,
+        "f6_diurnal_deviation": 0.3400000035762787,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.008999999612569809,
+        "f9_power_factor": 0.8870000243186951
+      },
+      "expectedMargins": [
+        2.5363614559173584,
+        -2.5498435497283936,
+        -5.30478572845459
+      ],
+      "expectedProbabilities": [
+        0.9934682846069336,
+        0.006141058634966612,
+        0.0003906492202077061
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.0349,
+        "waterLph": 0.354,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 9,
+        "voltageV": 231.75,
+        "powerFactor": 1.0
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.0348999984562397,
+        "f1_water_lph": 0.3540000021457672,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.012000000104308128,
+        "f4_oci_index": 7.079999923706055,
+        "f5_cross_utility_divergence": -0.004000000189989805,
+        "f6_diurnal_deviation": 1.2400000095367432,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.00800000037997961,
+        "f9_power_factor": 1.0
+      },
+      "expectedMargins": [
+        4.483884811401367,
+        -3.053884983062744,
+        -5.4160614013671875
+      ],
+      "expectedProbabilities": [
+        0.9994175434112549,
+        0.0005322739016264677,
+        5.014815178583376e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.043,
+        "waterLph": 0.473,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 21,
+        "voltageV": 237.07,
+        "powerFactor": 0.939
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.0430000014603138,
+        "f1_water_lph": 0.4729999899864197,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.010999999940395355,
+        "f4_oci_index": 9.460000038146973,
+        "f5_cross_utility_divergence": -0.0,
+        "f6_diurnal_deviation": 1.659999966621399,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.03099999949336052,
+        "f9_power_factor": 0.9390000104904175
+      },
+      "expectedMargins": [
+        2.4907174110412598,
+        -0.5080927610397339,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.9523200988769531,
+        0.047469668090343475,
+        0.00021022142027504742
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.011,
+        "waterLph": 1.79,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 6,
+        "voltageV": 230.64,
+        "powerFactor": 0.905
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.010999999940395355,
+        "f1_water_lph": 1.7899999618530273,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.004000000189989805,
+        "f4_oci_index": 35.79999923706055,
+        "f5_cross_utility_divergence": 0.035999998450279236,
+        "f6_diurnal_deviation": 0.5099999904632568,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.003000000026077032,
+        "f9_power_factor": 0.9049999713897705
+      },
+      "expectedMargins": [
+        2.427112340927124,
+        -0.27746567130088806,
+        -5.855197429656982
+      ],
+      "expectedProbabilities": [
+        0.9370740056037903,
+        0.06268889456987381,
+        0.00023703505576122552
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.1716,
+        "waterLph": 0.595,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 21,
+        "voltageV": 232.77,
+        "powerFactor": 0.867
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.17159999907016754,
+        "f1_water_lph": 0.5950000286102295,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.028999999165534973,
+        "f4_oci_index": 3.4700000286102295,
+        "f5_cross_utility_divergence": -0.014999999664723873,
+        "f6_diurnal_deviation": 2.380000114440918,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.012000000104308128,
+        "f9_power_factor": 0.8669999837875366
+      },
+      "expectedMargins": [
+        1.6642773151397705,
+        -1.5837866067886353,
+        -5.30588436126709
+      ],
+      "expectedProbabilities": [
+        0.9617336988449097,
+        0.037362728267908096,
+        0.0009035500115714967
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant"
+    },
+    {
+      "input": {
+        "powerKw": 0.0514,
+        "waterLph": 4.435,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 2,
+        "voltageV": 237.97,
+        "powerFactor": 0.939
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.05139999836683273,
+        "f1_water_lph": 4.434999942779541,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.013000000268220901,
+        "f4_oci_index": 86.27999877929688,
+        "f5_cross_utility_divergence": 0.0860000029206276,
+        "f6_diurnal_deviation": 0.6499999761581421,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.03500000014901161,
+        "f9_power_factor": 0.9390000104904175
+      },
+      "expectedMargins": [
+        0.12360876798629761,
+        1.4591830968856812,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.20813675224781036,
+        0.7913731932640076,
+        0.0004900777130387723
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 0.037,
+        "waterLph": 6.074,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 5,
+        "voltageV": 228.48,
+        "powerFactor": 0.913
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.03700000047683716,
+        "f1_water_lph": 6.073999881744385,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.012000000104308128,
+        "f4_oci_index": 121.4800033569336,
+        "f5_cross_utility_divergence": 0.12300000339746475,
+        "f6_diurnal_deviation": 0.49000000953674316,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.007000000216066837,
+        "f9_power_factor": 0.9129999876022339
+      },
+      "expectedMargins": [
+        0.9909960031509399,
+        1.109740972518921,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.4701179563999176,
+        0.5293917059898376,
+        0.0004903420340269804
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 0.1293,
+        "waterLph": 16.512,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 10,
+        "voltageV": 233.11,
+        "powerFactor": 0.941
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.12929999828338623,
+        "f1_water_lph": 16.511999130249023,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.02199999988079071,
+        "f4_oci_index": 127.69999694824219,
+        "f5_cross_utility_divergence": 0.3449999988079071,
+        "f6_diurnal_deviation": 0.9200000166893005,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.014000000432133675,
+        "f9_power_factor": 0.9409999847412109
+      },
+      "expectedMargins": [
+        0.34518805146217346,
+        1.2037893533706665,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.29746460914611816,
+        0.7019741535186768,
+        0.0005612042150460184
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 0.0745,
+        "waterLph": 14.154,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 0,
+        "voltageV": 231.22,
+        "powerFactor": 0.971
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.07450000196695328,
+        "f1_water_lph": 14.154000282287598,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.02500000037252903,
+        "f4_oci_index": 189.99000549316406,
+        "f5_cross_utility_divergence": 0.28999999165534973,
+        "f6_diurnal_deviation": 0.44999998807907104,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.004999999888241291,
+        "f9_power_factor": 0.9710000157356262
+      },
+      "expectedMargins": [
+        1.257733941078186,
+        0.22864484786987305,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.7363058924674988,
+        0.2631058990955353,
+        0.0005881768302060664
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 0.1738,
+        "waterLph": 7.865,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 11,
+        "voltageV": 229.14,
+        "powerFactor": 0.935
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.1738000065088272,
+        "f1_water_lph": 7.864999771118164,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.017000000923871994,
+        "f4_oci_index": 45.25,
+        "f5_cross_utility_divergence": 0.15700000524520874,
+        "f6_diurnal_deviation": 1.5800000429153442,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.004000000189989805,
+        "f9_power_factor": 0.9350000023841858
+      },
+      "expectedMargins": [
+        2.140794038772583,
+        -0.5418805480003357,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.9357072710990906,
+        0.06398367881774902,
+        0.00030908756889402866
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 0.201,
+        "waterLph": 4.8,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 5,
+        "voltageV": 232.21,
+        "powerFactor": 0.973
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.20100000500679016,
+        "f1_water_lph": 4.800000190734863,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.05000000074505806,
+        "f4_oci_index": 23.8799991607666,
+        "f5_cross_utility_divergence": 0.0560000017285347,
+        "f6_diurnal_deviation": 0.5,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.9729999899864197
+      },
+      "expectedMargins": [
+        2.517693281173706,
+        -1.1604958772659302,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.9751385450363159,
+        0.02464047260582447,
+        0.0002209644444519654
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 0.0835,
+        "waterLph": 15.584,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 23,
+        "voltageV": 232.25,
+        "powerFactor": 0.939
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.08349999785423279,
+        "f1_water_lph": 15.583999633789062,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.00800000037997961,
+        "f4_oci_index": 186.6300048828125,
+        "f5_cross_utility_divergence": 0.33799999952316284,
+        "f6_diurnal_deviation": 1.6699999570846558,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.9390000104904175
+      },
+      "expectedMargins": [
+        0.25332239270210266,
+        0.04921645671129227,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.5501890778541565,
+        0.44861096143722534,
+        0.0011999739799648523
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_vacant_leak_or_irrigation"
+    },
+    {
+      "input": {
+        "powerKw": 12.685,
+        "waterLph": 14.238,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 6,
+        "voltageV": 228.7,
+        "powerFactor": 0.814
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 12.6850004196167,
+        "f1_water_lph": 14.23799991607666,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 1.2680000066757202,
+        "f4_oci_index": 1.1200000047683716,
+        "f5_cross_utility_divergence": -0.6840000152587891,
+        "f6_diurnal_deviation": 10.9399995803833,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.006000000052154064,
+        "f9_power_factor": 0.8140000104904175
+      },
+      "expectedMargins": [
+        0.1843746453523636,
+        -4.995962142944336,
+        0.6052050590515137
+      ],
+      "expectedProbabilities": [
+        0.3954363167285919,
+        0.002224768977612257,
+        0.6023389101028442
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 17.2532,
+        "waterLph": 32.771,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 4,
+        "hourOfDay": 11,
+        "voltageV": 220.88,
+        "powerFactor": 0.886
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 17.25320053100586,
+        "f1_water_lph": 32.770999908447266,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 1.149999976158142,
+        "f4_oci_index": 1.899999976158142,
+        "f5_cross_utility_divergence": -0.2720000147819519,
+        "f6_diurnal_deviation": 14.630000114440918,
+        "f7_consecutive_overuse_hrs": 4.0,
+        "f8_voltage_stability_idx": 0.03999999910593033,
+        "f9_power_factor": 0.8859999775886536
+      },
+      "expectedMargins": [
+        -1.2726713418960571,
+        -4.900766372680664,
+        2.5604076385498047
+      ],
+      "expectedProbabilities": [
+        0.02117246948182583,
+        0.0005624835612252355,
+        0.9782650470733643
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 5.7434,
+        "waterLph": 22.993,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 2,
+        "hourOfDay": 19,
+        "voltageV": 218.86,
+        "powerFactor": 0.852
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 5.7434000968933105,
+        "f1_water_lph": 22.993000030517578,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.1490000486373901,
+        "f4_oci_index": 4.0,
+        "f5_cross_utility_divergence": -0.48899999260902405,
+        "f6_diurnal_deviation": 3.619999885559082,
+        "f7_consecutive_overuse_hrs": 2.0,
+        "f8_voltage_stability_idx": 0.04800000041723251,
+        "f9_power_factor": 0.8519999980926514
+      },
+      "expectedMargins": [
+        -1.5579321384429932,
+        -4.943470001220703,
+        2.535125494003296
+      ],
+      "expectedProbabilities": [
+        0.01640508882701397,
+        0.0005554668023250997,
+        0.9830394387245178
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 5.9419,
+        "waterLph": 11.189,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 15,
+        "hourOfDay": 2,
+        "voltageV": 225.52,
+        "powerFactor": 0.924
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 5.94189977645874,
+        "f1_water_lph": 11.189000129699707,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.187999963760376,
+        "f4_oci_index": 1.8799999952316284,
+        "f5_cross_utility_divergence": -0.7509999871253967,
+        "f6_diurnal_deviation": 5.070000171661377,
+        "f7_consecutive_overuse_hrs": 15.0,
+        "f8_voltage_stability_idx": 0.01899999938905239,
+        "f9_power_factor": 0.9240000247955322
+      },
+      "expectedMargins": [
+        -0.8952133655548096,
+        -5.028833389282227,
+        3.8667712211608887
+      ],
+      "expectedProbabilities": [
+        0.008475014008581638,
+        0.00013581007078755647,
+        0.9913892149925232
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 16.6053,
+        "waterLph": 26.487,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 10,
+        "voltageV": 223.1,
+        "powerFactor": 0.862
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 16.605300903320312,
+        "f1_water_lph": 26.48699951171875,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 1.1069999933242798,
+        "f4_oci_index": 1.600000023841858,
+        "f5_cross_utility_divergence": -0.41100001335144043,
+        "f6_diurnal_deviation": 13.979999542236328,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.029999999329447746,
+        "f9_power_factor": 0.8619999885559082
+      },
+      "expectedMargins": [
+        0.27597686648368835,
+        -4.994683265686035,
+        -0.2476855218410492
+      ],
+      "expectedProbabilities": [
+        0.6259830594062805,
+        0.0032176889944821596,
+        0.3707992732524872
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 6.0569,
+        "waterLph": 8.947,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 3,
+        "hourOfDay": 14,
+        "voltageV": 223.52,
+        "powerFactor": 0.884
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 6.0569000244140625,
+        "f1_water_lph": 8.946999549865723,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.2109999656677246,
+        "f4_oci_index": 1.4800000190734863,
+        "f5_cross_utility_divergence": -0.8009999990463257,
+        "f6_diurnal_deviation": 5.179999828338623,
+        "f7_consecutive_overuse_hrs": 3.0,
+        "f8_voltage_stability_idx": 0.02800000086426735,
+        "f9_power_factor": 0.8840000033378601
+      },
+      "expectedMargins": [
+        -1.3844038248062134,
+        -4.998867988586426,
+        3.8116841316223145
+      ],
+      "expectedProbabilities": [
+        0.005506868939846754,
+        0.0001483073428971693,
+        0.9943448305130005
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 5.6792,
+        "waterLph": 8.973,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 1,
+        "hourOfDay": 13,
+        "voltageV": 224.63,
+        "powerFactor": 0.98
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 5.679200172424316,
+        "f1_water_lph": 8.972999572753906,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.1360000371932983,
+        "f4_oci_index": 1.5800000429153442,
+        "f5_cross_utility_divergence": -0.8009999990463257,
+        "f6_diurnal_deviation": 4.800000190734863,
+        "f7_consecutive_overuse_hrs": 1.0,
+        "f8_voltage_stability_idx": 0.023000000044703484,
+        "f9_power_factor": 0.9800000190734863
+      },
+      "expectedMargins": [
+        1.1004796028137207,
+        -5.30490255355835,
+        0.3038283884525299
+      ],
+      "expectedProbabilities": [
+        0.6884734630584717,
+        0.0011377978371456265,
+        0.3103887438774109
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "overuse",
+      "scenario": "overuse_borderline"
+    },
+    {
+      "input": {
+        "powerKw": 1.411,
+        "waterLph": 24.179,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 21,
+        "voltageV": 231.58,
+        "powerFactor": 0.974
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 1.4110000133514404,
+        "f1_water_lph": 24.179000854492188,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.28200000524520874,
+        "f4_oci_index": 17.139999389648438,
+        "f5_cross_utility_divergence": 0.2549999952316284,
+        "f6_diurnal_deviation": 0.7099999785423279,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.007000000216066837,
+        "f9_power_factor": 0.9739999771118164
+      },
+      "expectedMargins": [
+        3.422738552093506,
+        -2.679349899291992,
+        -5.865002632141113
+      ],
+      "expectedProbabilities": [
+        0.9976746439933777,
+        0.002232983708381653,
+        9.233671153197065e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.3598,
+        "waterLph": 36.491,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 232.12,
+        "powerFactor": 0.857
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.3598000109195709,
+        "f1_water_lph": 36.49100112915039,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.035999998450279236,
+        "f4_oci_index": 101.41999816894531,
+        "f5_cross_utility_divergence": 0.7749999761581421,
+        "f6_diurnal_deviation": 1.3899999856948853,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.008999999612569809,
+        "f9_power_factor": 0.8569999933242798
+      },
+      "expectedMargins": [
+        1.667739987373352,
+        -1.7406963109970093,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.9674525856971741,
+        0.03201581910252571,
+        0.0005316048627719283
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.8641,
+        "waterLph": 27.286,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 3,
+        "voltageV": 231.08,
+        "powerFactor": 0.91
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.8640999794006348,
+        "f1_water_lph": 27.285999298095703,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.0860000029206276,
+        "f4_oci_index": 31.579999923706055,
+        "f5_cross_utility_divergence": 0.5199999809265137,
+        "f6_diurnal_deviation": 0.8899999856948853,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.004999999888241291,
+        "f9_power_factor": 0.9100000262260437
+      },
+      "expectedMargins": [
+        3.1393256187438965,
+        -2.3556649684906006,
+        -5.865002632141113
+      ],
+      "expectedProbabilities": [
+        0.9957876801490784,
+        0.0040899948216974735,
+        0.00012235926988068968
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 3.3415,
+        "waterLph": 64.422,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 8,
+        "voltageV": 232.28,
+        "powerFactor": 0.887
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.3415000438690186,
+        "f1_water_lph": 64.4219970703125,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.33399999141693115,
+        "f4_oci_index": 19.280000686645508,
+        "f5_cross_utility_divergence": 0.6660000085830688,
+        "f6_diurnal_deviation": 0.9100000262260437,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.8870000243186951
+      },
+      "expectedMargins": [
+        2.6655309200286865,
+        -4.915494918823242,
+        -5.710940361022949
+      ],
+      "expectedProbabilities": [
+        0.9992602467536926,
+        0.0005096603417769074,
+        0.00023005054390523583
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 2.3462,
+        "waterLph": 19.04,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 19,
+        "voltageV": 227.16,
+        "powerFactor": 0.98
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.3461999893188477,
+        "f1_water_lph": 19.040000915527344,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.4690000116825104,
+        "f4_oci_index": 8.119999885559082,
+        "f5_cross_utility_divergence": -0.04600000008940697,
+        "f6_diurnal_deviation": 0.2199999988079071,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.012000000104308128,
+        "f9_power_factor": 0.9800000190734863
+      },
+      "expectedMargins": [
+        3.0831503868103027,
+        -5.039644241333008,
+        -5.278005599975586
+      ],
+      "expectedProbabilities": [
+        0.9994698166847229,
+        0.0002965408784803003,
+        0.000233649872825481
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 1.8469,
+        "waterLph": 29.135,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 224.37,
+        "powerFactor": 0.906
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 1.8468999862670898,
+        "f1_water_lph": 29.135000228881836,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 0.12300000339746475,
+        "f4_oci_index": 15.779999732971191,
+        "f5_cross_utility_divergence": 0.5239999890327454,
+        "f6_diurnal_deviation": 0.7799999713897705,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.024000000208616257,
+        "f9_power_factor": 0.906000018119812
+      },
+      "expectedMargins": [
+        1.3153603076934814,
+        -2.0176427364349365,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.9648534059524536,
+        0.034431543201208115,
+        0.0007151206373237073
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.4396,
+        "waterLph": 19.646,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 5,
+        "voltageV": 230.56,
+        "powerFactor": 0.843
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.43959999084472656,
+        "f1_water_lph": 19.645999908447266,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.04399999976158142,
+        "f4_oci_index": 44.689998626708984,
+        "f5_cross_utility_divergence": 0.3930000066757202,
+        "f6_diurnal_deviation": 1.309999942779541,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.0020000000949949026,
+        "f9_power_factor": 0.8429999947547913
+      },
+      "expectedMargins": [
+        2.052607774734497,
+        -1.7202489376068115,
+        -5.855197429656982
+      ],
+      "expectedProbabilities": [
+        0.9771788120269775,
+        0.022461729124188423,
+        0.0003594659501686692
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "overuse_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 12.2387,
+        "waterLph": 4.37,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 23,
+        "hourOfDay": 17,
+        "voltageV": 214.6,
+        "powerFactor": 0.718
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 12.238699913024902,
+        "f1_water_lph": 4.369999885559082,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 2.447999954223633,
+        "f4_oci_index": 0.36000001430511475,
+        "f5_cross_utility_divergence": -0.902999997138977,
+        "f6_diurnal_deviation": 11.359999656677246,
+        "f7_consecutive_overuse_hrs": 23.0,
+        "f8_voltage_stability_idx": 0.06700000166893005,
+        "f9_power_factor": 0.7179999947547913
+      },
+      "expectedMargins": [
+        -3.3644556999206543,
+        -4.850368499755859,
+        5.281825542449951
+      ],
+      "expectedProbabilities": [
+        0.0001757414429448545,
+        3.9769511204212904e-05,
+        0.999784529209137
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 8.9418,
+        "waterLph": 16.159,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 23,
+        "hourOfDay": 13,
+        "voltageV": 219.56,
+        "powerFactor": 0.819
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 8.941800117492676,
+        "f1_water_lph": 16.159000396728516,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.7879999876022339,
+        "f4_oci_index": 1.809999942779541,
+        "f5_cross_utility_divergence": -0.640999972820282,
+        "f6_diurnal_deviation": 8.069999694824219,
+        "f7_consecutive_overuse_hrs": 23.0,
+        "f8_voltage_stability_idx": 0.04500000178813934,
+        "f9_power_factor": 0.8190000057220459
+      },
+      "expectedMargins": [
+        -2.7380995750427246,
+        -4.873932838439941,
+        5.315262317657471
+      ],
+      "expectedProbabilities": [
+        0.0003179179038852453,
+        3.756074147531763e-05,
+        0.9996445178985596
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 11.9201,
+        "waterLph": 3.928,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 1,
+        "hourOfDay": 15,
+        "voltageV": 222.11,
+        "powerFactor": 0.795
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 11.920100212097168,
+        "f1_water_lph": 3.927999973297119,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 2.384000062942505,
+        "f4_oci_index": 0.33000001311302185,
+        "f5_cross_utility_divergence": -0.9129999876022339,
+        "f6_diurnal_deviation": 11.050000190734863,
+        "f7_consecutive_overuse_hrs": 1.0,
+        "f8_voltage_stability_idx": 0.03400000184774399,
+        "f9_power_factor": 0.7950000166893005
+      },
+      "expectedMargins": [
+        -2.112281560897827,
+        -4.945133209228516,
+        4.492227077484131
+      ],
+      "expectedProbabilities": [
+        0.0013523095985874534,
+        7.957634079502895e-05,
+        0.998568058013916
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 8.1468,
+        "waterLph": 2.006,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 17,
+        "hourOfDay": 10,
+        "voltageV": 221.9,
+        "powerFactor": 0.779
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 8.14680004119873,
+        "f1_water_lph": 2.00600004196167,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 2.7160000801086426,
+        "f4_oci_index": 0.25,
+        "f5_cross_utility_divergence": -0.9549999833106995,
+        "f6_diurnal_deviation": 7.619999885559082,
+        "f7_consecutive_overuse_hrs": 17.0,
+        "f8_voltage_stability_idx": 0.03500000014901161,
+        "f9_power_factor": 0.7789999842643738
+      },
+      "expectedMargins": [
+        -2.6838369369506836,
+        -4.941359996795654,
+        5.266679286956787
+      ],
+      "expectedProbabilities": [
+        0.00035234299139119685,
+        3.68583423551172e-05,
+        0.9996108412742615
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 7.3196,
+        "waterLph": 26.818,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 1,
+        "hourOfDay": 7,
+        "voltageV": 223.63,
+        "powerFactor": 0.765
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 7.3196001052856445,
+        "f1_water_lph": 26.81800079345703,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 1.8300000429153442,
+        "f4_oci_index": 3.6600000858306885,
+        "f5_cross_utility_divergence": -0.40400001406669617,
+        "f6_diurnal_deviation": 5.619999885559082,
+        "f7_consecutive_overuse_hrs": 1.0,
+        "f8_voltage_stability_idx": 0.02800000086426735,
+        "f9_power_factor": 0.7649999856948853
+      },
+      "expectedMargins": [
+        -2.3626708984375,
+        -4.867265224456787,
+        4.460632801055908
+      ],
+      "expectedProbabilities": [
+        0.0010868408717215061,
+        8.880440145730972e-05,
+        0.9988242983818054
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 8.3757,
+        "waterLph": 19.323,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 23,
+        "hourOfDay": 9,
+        "voltageV": 219.5,
+        "powerFactor": 0.805
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 8.375699996948242,
+        "f1_water_lph": 19.322999954223633,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.6749999523162842,
+        "f4_oci_index": 2.309999942779541,
+        "f5_cross_utility_divergence": -0.5709999799728394,
+        "f6_diurnal_deviation": 6.25,
+        "f7_consecutive_overuse_hrs": 23.0,
+        "f8_voltage_stability_idx": 0.04600000008940697,
+        "f9_power_factor": 0.8050000071525574
+      },
+      "expectedMargins": [
+        -2.7551498413085938,
+        -4.804239273071289,
+        5.29284143447876
+      ],
+      "expectedProbabilities": [
+        0.00031962833600118756,
+        4.118480865145102e-05,
+        0.9996391534805298
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 6.7088,
+        "waterLph": 17.929,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 23,
+        "hourOfDay": 11,
+        "voltageV": 213.65,
+        "powerFactor": 0.68
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 6.708799839019775,
+        "f1_water_lph": 17.929000854492188,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 1.3420000076293945,
+        "f4_oci_index": 2.6700000762939453,
+        "f5_cross_utility_divergence": -0.6019999980926514,
+        "f6_diurnal_deviation": 5.829999923706055,
+        "f7_consecutive_overuse_hrs": 23.0,
+        "f8_voltage_stability_idx": 0.07100000232458115,
+        "f9_power_factor": 0.6800000071525574
+      },
+      "expectedMargins": [
+        -3.149092674255371,
+        -4.850368499755859,
+        4.6043877601623535
+      ],
+      "expectedProbabilities": [
+        0.0004290281794965267,
+        7.827649096725509e-05,
+        0.9994926452636719
+      ],
+      "expectedClass": "overuse",
+      "trueLabel": "overuse",
+      "scenario": "overuse_sustained"
+    },
+    {
+      "input": {
+        "powerKw": 0.1295,
+        "waterLph": 13.986,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 7,
+        "voltageV": 224.4,
+        "powerFactor": 0.869
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.12950000166893005,
+        "f1_water_lph": 13.986000061035156,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.026000000536441803,
+        "f4_oci_index": 108.0,
+        "f5_cross_utility_divergence": 0.2849999964237213,
+        "f6_diurnal_deviation": 2.0,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.024000000208616257,
+        "f9_power_factor": 0.8690000176429749
+      },
+      "expectedMargins": [
+        -0.8629083633422852,
+        2.2796294689178467,
+        -5.858327388763428
+      ],
+      "expectedProbabilities": [
+        0.041374724358320236,
+        0.9583451747894287,
+        0.0002800608053803444
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.0025,
+        "waterLph": 27.487,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 2,
+        "voltageV": 223.83,
+        "powerFactor": 0.911
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.0024999999441206455,
+        "f1_water_lph": 27.48699951171875,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.0,
+        "f4_oci_index": 549.739990234375,
+        "f5_cross_utility_divergence": 0.6110000014305115,
+        "f6_diurnal_deviation": 1.75,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.027000000700354576,
+        "f9_power_factor": 0.9110000133514404
+      },
+      "expectedMargins": [
+        -2.4263319969177246,
+        1.717309832572937,
+        -5.918140888214111
+      ],
+      "expectedProbabilities": [
+        0.01560977753251791,
+        0.9839149713516235,
+        0.00047525137779302895
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.0719,
+        "waterLph": 14.781,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 229.35,
+        "powerFactor": 0.892
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.07190000265836716,
+        "f1_water_lph": 14.781000137329102,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.014000000432133675,
+        "f4_oci_index": 205.5800018310547,
+        "f5_cross_utility_divergence": 0.3140000104904175,
+        "f6_diurnal_deviation": 0.800000011920929,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.003000000026077032,
+        "f9_power_factor": 0.8920000195503235
+      },
+      "expectedMargins": [
+        0.09490100294351578,
+        1.3048985004425049,
+        -5.855197429656982
+      ],
+      "expectedProbabilities": [
+        0.22956408560276031,
+        0.7698377370834351,
+        0.0005981484428048134
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.0793,
+        "waterLph": 20.743,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 226.79,
+        "powerFactor": 0.898
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.07930000126361847,
+        "f1_water_lph": 20.743000030517578,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.026000000536441803,
+        "f4_oci_index": 261.5799865722656,
+        "f5_cross_utility_divergence": 0.4350000023841858,
+        "f6_diurnal_deviation": 0.44999998807907104,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.014000000432133675,
+        "f9_power_factor": 0.8980000019073486
+      },
+      "expectedMargins": [
+        -1.041911005973816,
+        1.7829700708389282,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.055970698595047,
+        0.9436066150665283,
+        0.00042272292193956673
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.1059,
+        "waterLph": 28.983,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 14,
+        "voltageV": 223.18,
+        "powerFactor": 0.924
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.10589999705553055,
+        "f1_water_lph": 28.982999801635742,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.020999999716877937,
+        "f4_oci_index": 273.67999267578125,
+        "f5_cross_utility_divergence": 0.6230000257492065,
+        "f6_diurnal_deviation": 0.7699999809265137,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.029999999329447746,
+        "f9_power_factor": 0.9240000247955322
+      },
+      "expectedMargins": [
+        -1.2805099487304688,
+        2.22602915763855,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.029118316248059273,
+        0.9705923199653625,
+        0.0002893720811698586
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.0146,
+        "waterLph": 27.39,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 13,
+        "voltageV": 223.57,
+        "powerFactor": 0.889
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.014600000344216824,
+        "f1_water_lph": 27.389999389648438,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.003000000026077032,
+        "f4_oci_index": 547.7999877929688,
+        "f5_cross_utility_divergence": 0.6060000061988831,
+        "f6_diurnal_deviation": 0.8600000143051147,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.02800000086426735,
+        "f9_power_factor": 0.8889999985694885
+      },
+      "expectedMargins": [
+        -2.4313361644744873,
+        2.4173519611358643,
+        -5.918140888214111
+      ],
+      "expectedProbabilities": [
+        0.007775837555527687,
+        0.9919862747192383,
+        0.00023792879073880613
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.0522,
+        "waterLph": 20.591,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 8,
+        "voltageV": 222.97,
+        "powerFactor": 0.906
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.05220000073313713,
+        "f1_water_lph": 20.590999603271484,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.009999999776482582,
+        "f4_oci_index": 394.4599914550781,
+        "f5_cross_utility_divergence": 0.44699999690055847,
+        "f6_diurnal_deviation": 2.069999933242798,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.03099999949336052,
+        "f9_power_factor": 0.906000018119812
+      },
+      "expectedMargins": [
+        -2.47281813621521,
+        2.8036715984344482,
+        -5.858327388763428
+      ],
+      "expectedProbabilities": [
+        0.005083479918539524,
+        0.9947444200515747,
+        0.00017212868260685354
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_full_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 1.3973,
+        "waterLph": 30.085,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 235.31,
+        "powerFactor": 0.906
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 1.3973000049591064,
+        "f1_water_lph": 30.084999084472656,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.3490000069141388,
+        "f4_oci_index": 21.530000686645508,
+        "f5_cross_utility_divergence": 0.3190000057220459,
+        "f6_diurnal_deviation": 0.30000001192092896,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.023000000044703484,
+        "f9_power_factor": 0.906000018119812
+      },
+      "expectedMargins": [
+        1.3810725212097168,
+        -2.639080286026001,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.9816970229148865,
+        0.01762167550623417,
+        0.000681329402141273
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.4785,
+        "waterLph": 16.112,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 16,
+        "voltageV": 226.42,
+        "powerFactor": 1.0
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.47850000858306885,
+        "f1_water_lph": 16.11199951171875,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.1599999964237213,
+        "f4_oci_index": 33.66999816894531,
+        "f5_cross_utility_divergence": 0.19900000095367432,
+        "f6_diurnal_deviation": 0.05000000074505806,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.01600000075995922,
+        "f9_power_factor": 1.0
+      },
+      "expectedMargins": [
+        4.470819473266602,
+        -1.525499939918518,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.9974879026412964,
+        0.0024816426448524,
+        3.0398632588912733e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.2189,
+        "waterLph": 15.306,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 3,
+        "voltageV": 226.69,
+        "powerFactor": 0.978
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.21889999508857727,
+        "f1_water_lph": 15.305999755859375,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.04399999976158142,
+        "f4_oci_index": 69.91999816894531,
+        "f5_cross_utility_divergence": 0.29600000381469727,
+        "f6_diurnal_deviation": 0.6600000262260437,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.014000000432133675,
+        "f9_power_factor": 0.9779999852180481
+      },
+      "expectedMargins": [
+        2.631612777709961,
+        -1.0565638542175293,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.9754105806350708,
+        0.024402407929301262,
+        0.00018702134548220783
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.7641,
+        "waterLph": 17.461,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 11,
+        "voltageV": 230.78,
+        "powerFactor": 0.991
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.7641000151634216,
+        "f1_water_lph": 17.461000442504883,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.15299999713897705,
+        "f4_oci_index": 22.850000381469727,
+        "f5_cross_utility_divergence": 0.23499999940395355,
+        "f6_diurnal_deviation": 0.10999999940395355,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.003000000026077032,
+        "f9_power_factor": 0.9909999966621399
+      },
+      "expectedMargins": [
+        4.469066143035889,
+        -1.7684731483459473,
+        -5.855197429656982
+      ],
+      "expectedProbabilities": [
+        0.9980164766311646,
+        0.0019507822580635548,
+        3.276174538768828e-05
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.769,
+        "waterLph": 21.164,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 5,
+        "voltageV": 229.97,
+        "powerFactor": 0.966
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.7689999938011169,
+        "f1_water_lph": 21.163999557495117,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.25600001215934753,
+        "f4_oci_index": 27.520000457763672,
+        "f5_cross_utility_divergence": 0.21400000154972076,
+        "f6_diurnal_deviation": 0.23999999463558197,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.0,
+        "f9_power_factor": 0.9660000205039978
+      },
+      "expectedMargins": [
+        3.333892583847046,
+        -2.578930139541626,
+        -5.855197429656982
+      ],
+      "expectedProbabilities": [
+        0.9972012042999268,
+        0.0026969723403453827,
+        0.00010186190775129944
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.6158,
+        "waterLph": 28.848,
+        "sanctionedLoadKw": 3.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 232.77,
+        "powerFactor": 0.959
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.6158000230789185,
+        "f1_water_lph": 28.847999572753906,
+        "f2_sanctioned_kw": 3.0,
+        "f3_load_ratio": 0.20499999821186066,
+        "f4_oci_index": 46.849998474121094,
+        "f5_cross_utility_divergence": 0.4359999895095825,
+        "f6_diurnal_deviation": 0.09000000357627869,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.012000000104308128,
+        "f9_power_factor": 0.9589999914169312
+      },
+      "expectedMargins": [
+        3.114208221435547,
+        -1.5295138359069824,
+        -5.868271827697754
+      ],
+      "expectedProbabilities": [
+        0.9903467297554016,
+        0.009528934955596924,
+        0.00012437862460501492
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 3.9338,
+        "waterLph": 42.448,
+        "sanctionedLoadKw": 8.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 233.0,
+        "powerFactor": 0.846
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 3.933799982070923,
+        "f1_water_lph": 42.448001861572266,
+        "f2_sanctioned_kw": 8.0,
+        "f3_load_ratio": 0.492000013589859,
+        "f4_oci_index": 10.789999961853027,
+        "f5_cross_utility_divergence": 0.4519999921321869,
+        "f6_diurnal_deviation": 2.5299999713897705,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.013000000268220901,
+        "f9_power_factor": 0.8460000157356262
+      },
+      "expectedMargins": [
+        2.5031893253326416,
+        -4.976564884185791,
+        -5.651985168457031
+      ],
+      "expectedProbabilities": [
+        0.9991490840911865,
+        0.0005639157025143504,
+        0.00028700081747956574
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "theft_hh_normal_hour"
+    },
+    {
+      "input": {
+        "powerKw": 0.0368,
+        "waterLph": 7.0,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 23,
+        "voltageV": 224.04,
+        "powerFactor": 0.876
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.03680000081658363,
+        "f1_water_lph": 7.0,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.008999999612569809,
+        "f4_oci_index": 140.0,
+        "f5_cross_utility_divergence": 0.1459999978542328,
+        "f6_diurnal_deviation": 0.6600000262260437,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.026000000536441803,
+        "f9_power_factor": 0.8759999871253967
+      },
+      "expectedMargins": [
+        -1.0976574420928955,
+        2.0979883670806885,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.03931755572557449,
+        0.9603684544563293,
+        0.0003139726468361914
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.0837,
+        "waterLph": 4.555,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 10,
+        "voltageV": 226.79,
+        "powerFactor": 0.93
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.08370000123977661,
+        "f1_water_lph": 4.554999828338623,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.020999999716877937,
+        "f4_oci_index": 54.41999816894531,
+        "f5_cross_utility_divergence": 0.07999999821186066,
+        "f6_diurnal_deviation": 0.6200000047683716,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.014000000432133675,
+        "f9_power_factor": 0.9300000071525574
+      },
+      "expectedMargins": [
+        1.5873031616210938,
+        0.7222537398338318,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.7034448385238647,
+        0.2961719036102295,
+        0.00038324095658026636
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.0,
+        "waterLph": 4.615,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 0,
+        "voltageV": 221.03,
+        "powerFactor": 0.711
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.0,
+        "f1_water_lph": 4.614999771118164,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.0,
+        "f4_oci_index": 92.30000305175781,
+        "f5_cross_utility_divergence": 0.10300000011920929,
+        "f6_diurnal_deviation": 0.699999988079071,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.039000000804662704,
+        "f9_power_factor": 0.7110000252723694
+      },
+      "expectedMargins": [
+        -2.9550957679748535,
+        4.016785144805908,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.0009369634790346026,
+        0.9990150928497314,
+        4.794057895196602e-05
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.0339,
+        "waterLph": 7.996,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 228.61,
+        "powerFactor": 0.906
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.033900000154972076,
+        "f1_water_lph": 7.995999813079834,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.00800000037997961,
+        "f4_oci_index": 159.9199981689453,
+        "f5_cross_utility_divergence": 0.16899999976158142,
+        "f6_diurnal_deviation": 1.6699999570846558,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.006000000052154064,
+        "f9_power_factor": 0.906000018119812
+      },
+      "expectedMargins": [
+        0.32907482981681824,
+        1.502526044845581,
+        -5.874639511108398
+      ],
+      "expectedProbabilities": [
+        0.23611894249916077,
+        0.763403594493866,
+        0.00047741035814397037
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.0,
+        "waterLph": 13.027,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 20,
+        "voltageV": 224.95,
+        "powerFactor": 0.923
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.0,
+        "f1_water_lph": 13.027000427246094,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.0,
+        "f4_oci_index": 260.5400085449219,
+        "f5_cross_utility_divergence": 0.289000004529953,
+        "f6_diurnal_deviation": 1.7000000476837158,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.02199999988079071,
+        "f9_power_factor": 0.9229999780654907
+      },
+      "expectedMargins": [
+        -0.25951650738716125,
+        1.9327150583267212,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.1004154235124588,
+        0.8992378115653992,
+        0.0003468214417807758
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.1382,
+        "waterLph": 6.729,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 18,
+        "voltageV": 224.2,
+        "powerFactor": 0.775
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.13819999992847443,
+        "f1_water_lph": 6.729000091552734,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.03500000014901161,
+        "f4_oci_index": 48.689998626708984,
+        "f5_cross_utility_divergence": 0.11500000208616257,
+        "f6_diurnal_deviation": 1.559999942779541,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.02500000037252903,
+        "f9_power_factor": 0.7749999761581421
+      },
+      "expectedMargins": [
+        -2.2644941806793213,
+        3.543865203857422,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.002993135480210185,
+        0.9969300627708435,
+        7.676834502490237e-05
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.1675,
+        "waterLph": 8.853,
+        "sanctionedLoadKw": 4.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 7,
+        "voltageV": 226.82,
+        "powerFactor": 0.802
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.16750000417232513,
+        "f1_water_lph": 8.852999687194824,
+        "f2_sanctioned_kw": 4.0,
+        "f3_load_ratio": 0.041999999433755875,
+        "f4_oci_index": 52.849998474121094,
+        "f5_cross_utility_divergence": 0.1550000011920929,
+        "f6_diurnal_deviation": 1.5299999713897705,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.014000000432133675,
+        "f9_power_factor": 0.8019999861717224
+      },
+      "expectedMargins": [
+        -2.0321052074432373,
+        3.479016065597534,
+        -5.9277777671813965
+      ],
+      "expectedProbabilities": [
+        0.0040249754674732685,
+        0.9958932399749756,
+        8.1826547102537e-05
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_low_water"
+    },
+    {
+      "input": {
+        "powerKw": 0.2675,
+        "waterLph": 30.854,
+        "sanctionedLoadKw": 10.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 23,
+        "voltageV": 225.19,
+        "powerFactor": 0.895
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.26750001311302185,
+        "f1_water_lph": 30.854000091552734,
+        "f2_sanctioned_kw": 10.0,
+        "f3_load_ratio": 0.027000000700354576,
+        "f4_oci_index": 115.33999633789062,
+        "f5_cross_utility_divergence": 0.6589999794960022,
+        "f6_diurnal_deviation": 1.4800000190734863,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.020999999716877937,
+        "f9_power_factor": 0.8949999809265137
+      },
+      "expectedMargins": [
+        1.1456882953643799,
+        -0.8168766498565674,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.8761356472969055,
+        0.12309495359659195,
+        0.0007694438681937754
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.6001,
+        "waterLph": 36.566,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 8,
+        "voltageV": 224.3,
+        "powerFactor": 0.816
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.6000999808311462,
+        "f1_water_lph": 36.566001892089844,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.11999999731779099,
+        "f4_oci_index": 60.93000030517578,
+        "f5_cross_utility_divergence": 0.6930000185966492,
+        "f6_diurnal_deviation": 1.5199999809265137,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.02500000037252903,
+        "f9_power_factor": 0.8159999847412109
+      },
+      "expectedMargins": [
+        -0.27352669835090637,
+        2.0760934352874756,
+        -5.8919196128845215
+      ],
+      "expectedProbabilities": [
+        0.08706844598054886,
+        0.9126154780387878,
+        0.00031609952566213906
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.2658,
+        "waterLph": 35.099,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 18,
+        "voltageV": 228.39,
+        "powerFactor": 0.831
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.26579999923706055,
+        "f1_water_lph": 35.0989990234375,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.05299999937415123,
+        "f4_oci_index": 132.0500030517578,
+        "f5_cross_utility_divergence": 0.7269999980926514,
+        "f6_diurnal_deviation": 1.8600000143051147,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.007000000216066837,
+        "f9_power_factor": 0.8309999704360962
+      },
+      "expectedMargins": [
+        0.21919167041778564,
+        0.7478736639022827,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.3705029785633087,
+        0.6286303997039795,
+        0.0008666572975926101
+      ],
+      "expectedClass": "theft",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.9854,
+        "waterLph": 46.378,
+        "sanctionedLoadKw": 8.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 2,
+        "voltageV": 232.3,
+        "powerFactor": 0.846
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.9854000210762024,
+        "f1_water_lph": 46.37799835205078,
+        "f2_sanctioned_kw": 8.0,
+        "f3_load_ratio": 0.12300000339746475,
+        "f4_oci_index": 47.06999969482422,
+        "f5_cross_utility_divergence": 0.8769999742507935,
+        "f6_diurnal_deviation": 0.4099999964237213,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.009999999776482582,
+        "f9_power_factor": 0.8460000157356262
+      },
+      "expectedMargins": [
+        2.16003680229187,
+        -1.8222246170043945,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.981374204158783,
+        0.01829618215560913,
+        0.0003296036156825721
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.272,
+        "waterLph": 24.526,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 1,
+        "voltageV": 224.0,
+        "powerFactor": 0.904
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.2720000147819519,
+        "f1_water_lph": 24.525999069213867,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.05400000140070915,
+        "f4_oci_index": 90.16999816894531,
+        "f5_cross_utility_divergence": 0.4909999966621399,
+        "f6_diurnal_deviation": 0.6000000238418579,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.026000000536441803,
+        "f9_power_factor": 0.9039999842643738
+      },
+      "expectedMargins": [
+        1.39828360080719,
+        0.6208301782608032,
+        -5.918140888214111
+      ],
+      "expectedProbabilities": [
+        0.684819221496582,
+        0.31472569704055786,
+        0.0004550857120193541
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.655,
+        "waterLph": 41.481,
+        "sanctionedLoadKw": 5.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 9,
+        "voltageV": 227.89,
+        "powerFactor": 0.911
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.6549999713897705,
+        "f1_water_lph": 41.48099899291992,
+        "f2_sanctioned_kw": 5.0,
+        "f3_load_ratio": 0.13099999725818634,
+        "f4_oci_index": 63.33000183105469,
+        "f5_cross_utility_divergence": 0.7910000085830688,
+        "f6_diurnal_deviation": 1.4700000286102295,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.008999999612569809,
+        "f9_power_factor": 0.9110000133514404
+      },
+      "expectedMargins": [
+        2.1159238815307617,
+        0.09324044734239578,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.8828845024108887,
+        0.11680559813976288,
+        0.0003098983725067228
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 0.5568,
+        "waterLph": 37.881,
+        "sanctionedLoadKw": 8.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 4,
+        "voltageV": 230.97,
+        "powerFactor": 0.885
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 0.5568000078201294,
+        "f1_water_lph": 37.88100051879883,
+        "f2_sanctioned_kw": 8.0,
+        "f3_load_ratio": 0.07000000029802322,
+        "f4_oci_index": 68.02999877929688,
+        "f5_cross_utility_divergence": 0.7720000147819519,
+        "f6_diurnal_deviation": 0.8399999737739563,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.004000000189989805,
+        "f9_power_factor": 0.8849999904632568
+      },
+      "expectedMargins": [
+        2.5403311252593994,
+        -2.1194708347320557,
+        -5.838781356811523
+      ],
+      "expectedProbabilities": [
+        0.9903952479362488,
+        0.009377396665513515,
+        0.00022740830900147557
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "theft",
+      "scenario": "theft_partial_bypass"
+    },
+    {
+      "input": {
+        "powerKw": 2.2891,
+        "waterLph": 46.538,
+        "sanctionedLoadKw": 6.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 15,
+        "voltageV": 226.93,
+        "powerFactor": 0.906
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 2.289099931716919,
+        "f1_water_lph": 46.53799819946289,
+        "f2_sanctioned_kw": 6.0,
+        "f3_load_ratio": 0.38199999928474426,
+        "f4_oci_index": 20.329999923706055,
+        "f5_cross_utility_divergence": 0.6179999709129333,
+        "f6_diurnal_deviation": 1.2400000095367432,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.013000000268220901,
+        "f9_power_factor": 0.906000018119812
+      },
+      "expectedMargins": [
+        2.2319748401641846,
+        -4.578915596008301,
+        -5.868271827697754
+      ],
+      "expectedProbabilities": [
+        0.9985968470573425,
+        0.001100165885873139,
+        0.00030303854146040976
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_high_power"
+    },
+    {
+      "input": {
+        "powerKw": 7.5196,
+        "waterLph": 45.57,
+        "sanctionedLoadKw": 15.0,
+        "consecutiveOveruseHours": 0,
+        "hourOfDay": 9,
+        "voltageV": 232.42,
+        "powerFactor": 0.809
+      },
+      "expectedFeatures": {
+        "f0_power_kw": 7.519599914550781,
+        "f1_water_lph": 45.56999969482422,
+        "f2_sanctioned_kw": 15.0,
+        "f3_load_ratio": 0.5009999871253967,
+        "f4_oci_index": 6.059999942779541,
+        "f5_cross_utility_divergence": 0.49900001287460327,
+        "f6_diurnal_deviation": 1.1399999856948853,
+        "f7_consecutive_overuse_hrs": 0.0,
+        "f8_voltage_stability_idx": 0.010999999940395355,
+        "f9_power_factor": 0.8090000152587891
+      },
+      "expectedMargins": [
+        2.5325894355773926,
+        -4.637528419494629,
+        -5.481202125549316
+      ],
+      "expectedProbabilities": [
+        0.9989011287689209,
+        0.0007683867588639259,
+        0.0003305041173007339
+      ],
+      "expectedClass": "normal",
+      "trueLabel": "normal",
+      "scenario": "normal_occupied"
+    }
+  ]
+}

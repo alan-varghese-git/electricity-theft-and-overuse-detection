@@ -4,7 +4,7 @@ import { runXGBoostInference } from './xgboostEngine';
 /**
  * AI Multi-Source Classification Engine Powered by XGBoost
  * Correlates synchronized Electricity AMI and Water Meter streams via
- * eXtreme Gradient Boosted Decision Trees (GBDT) with SHAP attribution.
+ * eXtreme Gradient Boosted Decision Trees (GBDT) with tree-path contributions.
  */
 export function classifyMultiSourceReading(params: {
   powerKw: number;

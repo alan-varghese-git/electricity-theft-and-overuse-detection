@@ -11,7 +11,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { updateMeterSimulationReading } from '../services/firestoreService';
-import { runXGBoostInference } from '../services/xgboostEngine';
+import { runXGBoostInference, XGBOOST_BENCHMARK_METRICS } from '../services/xgboostEngine';
 import { AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 import { UsageVariationChart } from './UsageVariationChart';
 
@@ -266,7 +266,7 @@ export const MeterDetailDrawer: React.FC<MeterDetailDrawerProps> = ({
           <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-slate-900 dark:text-white">XGBoost Classification Probabilities</span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">60 Boosted Trees</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{XGBOOST_BENCHMARK_METRICS.nEstimators} Boosted Trees</span>
             </div>
 
             <div className="space-y-2">

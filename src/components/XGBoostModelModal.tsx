@@ -80,10 +80,10 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                XGBoost v2.1 Classifier
+                {XGBOOST_BENCHMARK_METRICS.modelName}
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                Multi-Source Gradient Boosted Decision Trees (GBDT)
+                Trained on synthetic hourly AMI data ({XGBOOST_BENCHMARK_METRICS.modelVersion})
               </p>
             </div>
           </div>
@@ -105,40 +105,48 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
               <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {XGBOOST_BENCHMARK_METRICS.testAccuracy}%
               </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Holdout test split</div>
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                {XGBOOST_BENCHMARK_METRICS.samples.test.toLocaleString()} test rows ({XGBOOST_BENCHMARK_METRICS.samples.householdsTest} hh)
+              </div>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theft ROC-AUC</div>
               <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {XGBOOST_BENCHMARK_METRICS.theftRocAuc}
               </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Multi-class OvR</div>
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Synthetic test OvR</div>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theft Precision</div>
               <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {XGBOOST_BENCHMARK_METRICS.theftPrecision}%
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Near-zero false pos</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">F1: {XGBOOST_BENCHMARK_METRICS.theftF1}%</div>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theft Recall</div>
               <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">
                 {XGBOOST_BENCHMARK_METRICS.theftRecall}%
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">97.9% detected</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{XGBOOST_BENCHMARK_METRICS.perClass.theft.support.toLocaleString()} theft rows</div>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">False Alarm Suppr.</div>
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Vacant Suppr.</div>
               <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
                 {XGBOOST_BENCHMARK_METRICS.falseAlarmSuppressionRate}%
               </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">vs 41.2% in SGCC</div>
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                vs {XGBOOST_BENCHMARK_METRICS.baselineVacantSuppressionRate}% elec-only
+              </div>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Tree Depth / Est.</div>
-              <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">4 / 60</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">0.4ms inference</div>
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Depth / Trees</div>
+              <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">
+                {XGBOOST_BENCHMARK_METRICS.maxDepth} / {XGBOOST_BENCHMARK_METRICS.nEstimators}
+              </div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                {XGBOOST_BENCHMARK_METRICS.boostingRounds} rounds (early stop)
+              </div>
             </div>
           </div>
 
@@ -152,7 +160,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                 </h3>
               </div>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Adjust sliders to recalculate log-odds and SHAP attributions in real time
+                Adjust sliders to run the trained model and inspect real tree-path contributions
               </span>
             </div>
 
@@ -348,10 +356,10 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                   </div>
                 </div>
 
-                {/* Top SHAP Drivers */}
+                {/* Top Tree-Path Feature Contributions */}
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
-                    Top SHAP Feature Attributions
+                    Top Tree-Path Contributions (log-odds)
                   </span>
                   <div className="space-y-1">
                     {livePrediction.shapAttributions.slice(0, 3).map((shap, idx) => (
@@ -375,7 +383,9 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
                 <TrendingUp className="w-4 h-4 text-slate-700 dark:text-slate-300" />
                 Global Feature Importance Rankings (Split Gain % &amp; Frequency)
               </h3>
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">Trained on Pecan Street + SGCC</span>
+              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                Trained on synthetic AMI ({XGBOOST_BENCHMARK_METRICS.samples.total.toLocaleString()} rows)
+              </span>
             </div>
             <div className="p-4 space-y-3">
               {XGBOOST_BENCHMARK_METRICS.globalFeatureImportances.map((item, idx) => (
@@ -412,20 +422,20 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
             </div>
           </div>
 
-          {/* Benchmark Comparison: Single-Utility SGCC vs Multi-Source XGBoost */}
+          {/* Benchmark Comparison: Electricity-Only vs Multi-Source XGBoost (synthetic test split) */}
           <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
             <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
               <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-slate-700 dark:text-slate-300" />
-                Benchmark Comparison: Single-Utility (SGCC) vs. Multi-Source XGBoost
+                Comparison on Held-Out Synthetic Test Set: Electricity-Only vs. Multi-Source XGBoost
               </h3>
             </div>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
                   <th className="py-2.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Evaluation Metric</th>
-                  <th className="py-2.5 px-4 font-semibold text-slate-500 dark:text-slate-400">Single-Utility Baseline (SGCC)</th>
-                  <th className="py-2.5 px-4 font-semibold text-fire-600 dark:text-fire-400">ENER STRYX Multi-Source XGBoost</th>
+                  <th className="py-2.5 px-4 font-semibold text-slate-500 dark:text-slate-400">Electricity-Only Baseline (Synthetic)</th>
+                  <th className="py-2.5 px-4 font-semibold text-fire-600 dark:text-fire-400">Multi-Source XGBoost (Synthetic)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -453,7 +463,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
               {'L^(t) ≈ ∑ [ g_ik * f_t(x_i) + 0.5 * h_ik * (f_t(x_i))^2 ] + γ*T + 0.5*λ*∑(w_j^2)'}
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-              where <span className="font-mono">{'g_ik = p_ik - y_ik'}</span> is the multi-class first-order gradient, <span className="font-mono">{'h_ik = 2*p_ik*(1 - p_ik)'}</span> is the second-order Hessian, and <span className="font-mono">λ = 1.5</span> penalizes tree complexity, preventing overfitting on noisy secondary AMI lines.
+              where <span className="font-mono">{'g_ik = p_ik - y_ik'}</span> is the multi-class first-order gradient, <span className="font-mono">{'h_ik = 2*p_ik*(1 - p_ik)'}</span> is the second-order Hessian, and <span className="font-mono">λ = {XGBOOST_BENCHMARK_METRICS.regLambda}</span> penalizes tree complexity during training.
             </p>
           </div>
         </div>
@@ -461,7 +471,7 @@ export const XGBoostModelModal: React.FC<XGBoostModelModalProps> = ({ isOpen, on
         {/* Footer */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 pb-safe border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900">
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
-            Model: <span className="font-bold text-slate-800 dark:text-slate-200">XGBoost v2.1-hist</span>
+            Model: <span className="font-bold text-slate-800 dark:text-slate-200">{XGBOOST_BENCHMARK_METRICS.modelVersion}</span> · Dataset: <span className="font-bold text-slate-800 dark:text-slate-200">{XGBOOST_BENCHMARK_METRICS.datasetLabel}</span>
           </div>
           <button
             type="button"
