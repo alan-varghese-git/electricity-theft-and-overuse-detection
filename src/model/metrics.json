@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "synthetic",
-  "datasetDescription": "Synthetic hourly electricity + water AMI dataset (40,320 rows across 240 households, seed=42), including vacant homes, vacant homes with leaks/irrigation, low-water theft, partial bypass theft, high-power legitimate use, sensor noise, and overlapping class boundaries. Split by household (60/20/20).",
-  "trainedAt": "2026-12-28T05:38:23.478982+00:00",
+  "datasetDescription": "Synthetic hourly electricity + water AMI dataset (40,320 rows across 240 households, seed=42), including vacant homes, vacant homes with leaks/irrigation, low-water theft, partial bypass theft, high-power legitimate use, sensor noise, and overlapping class boundaries. Overuse duration rule: power > 1.25 x sanctioned load (first hour = 0). Split by household (60/20/20).",
+  "trainedAt": "2026-12-28T05:54:35.386881+00:00",
   "model": {
     "modelName": "XGBoost Multi-Source GBDT",
     "modelVersion": "xgb-3.2.0-synthetic",
@@ -23,9 +23,9 @@
     "gamma": 0.1,
     "minChildWeight": 5.0,
     "earlyStoppingRounds": 25,
-    "bestIteration": 135,
-    "boostingRounds": 136,
-    "totalTrees": 408,
+    "bestIteration": 141,
+    "boostingRounds": 142,
+    "totalTrees": 426,
     "xgboostVersion": "3.2.0",
     "randomSeed": 42
   },
@@ -56,132 +56,262 @@
       }
     }
   },
-  "validationLogLoss": 0.145146,
-  "pythonBatchPerRowMs": 0.00546,
-  "accuracy": 0.90315,
-  "macroF1": 0.892722,
-  "weightedF1": 0.901268,
-  "logLoss": 0.274215,
+  "validationLogLoss": 0.153375,
+  "pythonBatchPerRowMs": 0.00543,
+  "accuracy": 0.892361,
+  "macroF1": 0.876796,
+  "weightedF1": 0.890552,
+  "logLoss": 0.29624,
   "rocAuc": {
-    "macroOvr": 0.968081,
-    "weightedOvr": 0.959946,
+    "macroOvr": 0.96622,
+    "weightedOvr": 0.957201,
     "perClass": {
-      "normal": 0.954873,
-      "theft": 0.950283,
-      "overuse": 0.999087
+      "normal": 0.950931,
+      "theft": 0.950228,
+      "overuse": 0.997501
     }
   },
   "perClass": {
     "normal": {
-      "precision": 0.903739,
-      "recall": 0.949251,
-      "f1": 0.925936,
+      "precision": 0.892995,
+      "recall": 0.94439,
+      "f1": 0.917974,
       "support": 5143
     },
     "theft": {
-      "precision": 0.861342,
-      "recall": 0.745575,
-      "f1": 0.799288,
+      "precision": 0.858966,
+      "recall": 0.744469,
+      "f1": 0.79763,
       "support": 1808
     },
     "overuse": {
-      "precision": 0.959891,
-      "recall": 0.946092,
-      "f1": 0.952941,
+      "precision": 0.938563,
+      "recall": 0.892183,
+      "f1": 0.914786,
       "support": 1113
     }
   },
   "confusionMatrix": [
     [
-      4882,
-      217,
-      44
+      4857,
+      221,
+      65
     ],
     [
-      460,
-      1348,
+      462,
+      1346,
       0
     ],
     [
-      60,
+      120,
       0,
-      1053
+      993
     ]
   ],
-  "vacantFalseAlarmRate": 0.072173,
-  "vacantFalseAlarmSuppressionRate": 0.927827,
+  "vacantFalseAlarmRate": 0.074405,
+  "vacantFalseAlarmSuppressionRate": 0.925595,
   "featureImportance": [
     {
       "featureKey": "f3_load_ratio",
-      "gain": 36.164,
-      "gainRaw": 77627.5,
-      "weight": 589,
-      "cover": 545634.12
+      "gain": 38.4302,
+      "gainRaw": 82098.0078,
+      "weight": 588,
+      "cover": 630997.12
     },
     {
       "featureKey": "f9_power_factor",
-      "gain": 17.7892,
-      "gainRaw": 38185.2031,
-      "weight": 678,
-      "cover": 756830.75
+      "gain": 18.2324,
+      "gainRaw": 38949.707,
+      "weight": 715,
+      "cover": 803683.88
     },
     {
       "featureKey": "f4_oci_index",
-      "gain": 14.6279,
-      "gainRaw": 31399.291,
-      "weight": 379,
-      "cover": 454769.44
-    },
-    {
-      "featureKey": "f5_cross_utility_divergence",
-      "gain": 6.2091,
-      "gainRaw": 13328.1758,
-      "weight": 319,
-      "cover": 253413.94
-    },
-    {
-      "featureKey": "f7_consecutive_overuse_hrs",
-      "gain": 6.0707,
-      "gainRaw": 13031.0557,
-      "weight": 195,
-      "cover": 197330.33
+      "gain": 15.2219,
+      "gainRaw": 32518.4668,
+      "weight": 420,
+      "cover": 487077.28
     },
     {
       "featureKey": "f0_power_kw",
-      "gain": 5.3362,
-      "gainRaw": 11454.335,
-      "weight": 433,
-      "cover": 314884.88
+      "gain": 6.5339,
+      "gainRaw": 13958.21,
+      "weight": 460,
+      "cover": 340246.94
+    },
+    {
+      "featureKey": "f5_cross_utility_divergence",
+      "gain": 6.2253,
+      "gainRaw": 13299.04,
+      "weight": 350,
+      "cover": 279301.78
     },
     {
       "featureKey": "f2_sanctioned_kw",
-      "gain": 5.0698,
-      "gainRaw": 10882.4629,
-      "weight": 554,
-      "cover": 456771.72
-    },
-    {
-      "featureKey": "f1_water_lph",
-      "gain": 3.518,
-      "gainRaw": 7551.6206,
-      "weight": 384,
-      "cover": 222228.52
+      "gain": 5.2815,
+      "gainRaw": 11282.8945,
+      "weight": 592,
+      "cover": 493178.25
     },
     {
       "featureKey": "f8_voltage_stability_idx",
-      "gain": 3.2607,
-      "gainRaw": 6999.3311,
-      "weight": 446,
-      "cover": 361145.03
+      "gain": 3.5285,
+      "gainRaw": 7538.001,
+      "weight": 501,
+      "cover": 401058.09
+    },
+    {
+      "featureKey": "f1_water_lph",
+      "gain": 3.4486,
+      "gainRaw": 7367.2891,
+      "weight": 401,
+      "cover": 258616.27
     },
     {
       "featureKey": "f6_diurnal_deviation",
-      "gain": 1.9544,
-      "gainRaw": 4195.1357,
-      "weight": 367,
-      "cover": 189916.66
+      "gain": 2.019,
+      "gainRaw": 4313.2388,
+      "weight": 393,
+      "cover": 197518.27
+    },
+    {
+      "featureKey": "f7_consecutive_overuse_hrs",
+      "gain": 1.0786,
+      "gainRaw": 2304.2664,
+      "weight": 108,
+      "cover": 69724.8
     }
   ],
+  "withoutVoltageAndPowerFactor": {
+    "featuresUsed": [
+      "f0_power_kw",
+      "f1_water_lph",
+      "f2_sanctioned_kw",
+      "f3_load_ratio",
+      "f4_oci_index",
+      "f5_cross_utility_divergence",
+      "f6_diurnal_deviation",
+      "f7_consecutive_overuse_hrs"
+    ],
+    "excludedFeatures": [
+      "f8_voltage_stability_idx",
+      "f9_power_factor"
+    ],
+    "bestIteration": 62,
+    "boostingRounds": 63,
+    "totalTrees": 189,
+    "validationLogLoss": 0.284176,
+    "accuracy": 0.865451,
+    "macroF1": 0.843779,
+    "weightedF1": 0.861139,
+    "logLoss": 0.349488,
+    "rocAuc": {
+      "macroOvr": 0.942122,
+      "weightedOvr": 0.926238,
+      "perClass": {
+        "normal": 0.914865,
+        "theft": 0.915867,
+        "overuse": 0.995633
+      }
+    },
+    "perClass": {
+      "normal": {
+        "precision": 0.867706,
+        "recall": 0.930974,
+        "f1": 0.898227,
+        "support": 5143
+      },
+      "theft": {
+        "precision": 0.836793,
+        "recall": 0.646571,
+        "f1": 0.729485,
+        "support": 1808
+      },
+      "overuse": {
+        "precision": 0.889469,
+        "recall": 0.918239,
+        "f1": 0.903625,
+        "support": 1113
+      }
+    },
+    "confusionMatrix": [
+      [
+        4788,
+        228,
+        127
+      ],
+      [
+        639,
+        1169,
+        0
+      ],
+      [
+        91,
+        0,
+        1022
+      ]
+    ],
+    "vacantFalseAlarmRate": 0.123512,
+    "vacantFalseAlarmSuppressionRate": 0.876488,
+    "featureImportance": [
+      {
+        "featureKey": "f3_load_ratio",
+        "gain": 42.1255,
+        "gainRaw": 75621.8438,
+        "weight": 450,
+        "cover": 844918.31
+      },
+      {
+        "featureKey": "f4_oci_index",
+        "gain": 24.1303,
+        "gainRaw": 43317.6523,
+        "weight": 251,
+        "cover": 526717.69
+      },
+      {
+        "featureKey": "f5_cross_utility_divergence",
+        "gain": 12.6069,
+        "gainRaw": 22631.2793,
+        "weight": 245,
+        "cover": 381615.34
+      },
+      {
+        "featureKey": "f0_power_kw",
+        "gain": 10.8426,
+        "gainRaw": 19464.1777,
+        "weight": 300,
+        "cover": 372703.94
+      },
+      {
+        "featureKey": "f2_sanctioned_kw",
+        "gain": 3.9928,
+        "gainRaw": 7167.7827,
+        "weight": 384,
+        "cover": 506330.97
+      },
+      {
+        "featureKey": "f6_diurnal_deviation",
+        "gain": 2.6831,
+        "gainRaw": 4816.5107,
+        "weight": 275,
+        "cover": 352126.09
+      },
+      {
+        "featureKey": "f7_consecutive_overuse_hrs",
+        "gain": 2.0839,
+        "gainRaw": 3741.0107,
+        "weight": 117,
+        "cover": 187795.12
+      },
+      {
+        "featureKey": "f1_water_lph",
+        "gain": 1.5348,
+        "gainRaw": 2755.2024,
+        "weight": 231,
+        "cover": 223833.17
+      }
+    ]
+  },
   "electricityOnlyBaseline": {
     "featuresUsed": [
       "f0_power_kw",
@@ -192,59 +322,59 @@
       "f8_voltage_stability_idx",
       "f9_power_factor"
     ],
-    "boostingRounds": 54,
-    "totalTrees": 162,
-    "accuracy": 0.867312,
-    "macroF1": 0.849737,
-    "weightedF1": 0.861858,
-    "logLoss": 0.323248,
+    "boostingRounds": 59,
+    "totalTrees": 177,
+    "accuracy": 0.858631,
+    "macroF1": 0.836777,
+    "weightedF1": 0.853535,
+    "logLoss": 0.343131,
     "rocAuc": {
-      "macroOvr": 0.95008,
-      "weightedOvr": 0.937564,
+      "macroOvr": 0.945256,
+      "weightedOvr": 0.931185,
       "perClass": {
-        "normal": 0.929997,
-        "theft": 0.921305,
-        "overuse": 0.998937
+        "normal": 0.922101,
+        "theft": 0.916258,
+        "overuse": 0.997411
       }
     },
     "perClass": {
       "normal": {
-        "precision": 0.863466,
-        "recall": 0.940696,
-        "f1": 0.900428,
+        "precision": 0.855822,
+        "recall": 0.93603,
+        "f1": 0.894131,
         "support": 5143
       },
       "theft": {
-        "precision": 0.80744,
-        "recall": 0.612279,
-        "f1": 0.696445,
+        "precision": 0.806662,
+        "recall": 0.61615,
+        "f1": 0.698652,
         "support": 1808
       },
       "overuse": {
-        "precision": 0.962385,
-        "recall": 0.942498,
-        "f1": 0.952338,
+        "precision": 0.941399,
+        "recall": 0.894879,
+        "f1": 0.91755,
         "support": 1113
       }
     },
     "confusionMatrix": [
       [
-        4838,
-        264,
-        41
+        4814,
+        267,
+        62
       ],
       [
-        701,
-        1107,
+        694,
+        1114,
         0
       ],
       [
-        64,
+        117,
         0,
-        1049
+        996
       ]
     ],
-    "vacantFalseAlarmRate": 0.122768,
-    "vacantFalseAlarmSuppressionRate": 0.877232
+    "vacantFalseAlarmRate": 0.126488,
+    "vacantFalseAlarmSuppressionRate": 0.873512
   }
 }

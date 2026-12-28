@@ -1,6 +1,6 @@
 # VoltWatch: Electricity Theft & Overuse Detection Using Multi-Source Data
 
-A production-grade, software-based smart grid monitoring platform designed to simultaneously detect **electricity theft (meter bypass)** and **sanctioned power overuse** in distribution networks using synchronized multi-source Advanced Metering Infrastructure (AMI) feeds and Firebase Firestore real-time synchronization.
+A software-based smart grid monitoring platform designed to simultaneously detect **electricity theft (meter bypass)** and **sanctioned power overuse** in distribution networks using synchronized multi-source Advanced Metering Infrastructure (AMI) feeds and Firebase Firestore real-time synchronization.
 
 **🌐 Live GitHub Pages Demo:** [https://alan-varghese-git.github.io/electricity-theft-and-overuse-detection/](https://alan-varghese-git.github.io/electricity-theft-and-overuse-detection/)
 
@@ -18,58 +18,82 @@ A production-grade, software-based smart grid monitoring platform designed to si
 
 ---
 
-## 💡 The Multi-Source Problem & Breakthrough
+## 💡 The Multi-Source Problem & Synthetic Data Setup
 
-### The Single-Data Limitation (State Grid Corporation of China - SGCC)
-Traditional smart grid anomaly benchmarks like the **SGCC (State Grid Corporation of China)** dataset contain only electricity telemetry across 42,372 customers for 1,035 days with **0 water telemetry**. When power consumption suddenly drops, single-utility algorithms cannot distinguish between:
-1. **A legitimate vacant house** (e.g. family away traveling or on vacation).
-2. **A criminal meter bypass shunt** (electricity stolen via illegal meter bypass).
+### Why Electricity-Only Signals Struggle
+When metered electricity consumption drops sharply, electricity-only detectors have difficulty distinguishing between:
+1. **A legitimate vacant house** (e.g., family away traveling or on vacation).
+2. **A meter bypass shunt** (electricity drawn around the meter while the home is occupied).
 
-This creates an unacceptably high rate of **false alarms**, wasting utility inspection crews and inspection resources.
+Adding water flow telemetry provides an independent occupancy signal:
+- **Low Water + Low Electricity** suggests a legitimate vacant home (reducing false alarms).
+- **Active Water Flow + Suppressed Electricity** indicates possible meter bypass theft.
+- **Sustained Power Above `1.25 × sanctioned load`** flags sanctioned capacity overuse (first hour exceeding `1.25 × sanctioned load` is counted as `0` consecutive prior hours, incrementing by `1` for each subsequent consecutive hour above the threshold).
 
-### The Multi-Source Solution & US Cities Benchmark (Pecan Street Dataport, Austin TX)
-Water consumption acts as an uncompromised physical ground-truth indicator of human presence and occupancy. People shower, wash dishes, and use taps only when home:
-- **Zero Water + Minimal Standby Electricity** $\implies$ **Legitimate Vacation / Vacancy** (0% False Alarm rate; system suppresses inspection triggers).
-- **Active Water Flow ($>8\text{ L/h}$) + Near-Zero Electricity ($<0.12\text{ kW}$)** $\implies$ **Confirmed Meter Bypass Theft** (Human occupancy physically verified; mathematical certainty of tampering).
-- **Continuous Power Spike ($>125\%$ sanctioned load for sustained hours)** $\implies$ **Sanctioned Capacity Overuse** (High risk of distribution transformer thermal failure; indicates unmetered commercial machinery or crypto mining in residential zones).
+### Synthetic Dataset Note
+The XGBoost model bundled with this application is **trained and evaluated strictly on synthetic data** generated deterministically by `ml/generate_data.py` (fixed seed `42`, **40,320 hourly rows across 240 households**, split by household **60% train / 20% validation / 20% test**). It is **not** trained or benchmarked on real-world external utility datasets.
 
-The platform includes full support for the **US Cities Benchmark (Pecan Street Dataport, Austin TX - Mueller Community)**, featuring synchronized circuit-level active power ($kW$) alongside Austin Water municipal pulsed-meter AMI telemetry ($L/h$) with feeder transformer balancing.
+The synthetic generator includes sensor noise and deliberate class overlap so classes cannot be separated by a single threshold: vacant homes, vacant homes with minor leaks or irrigation bursts, full meter bypass theft, partial bypass/shunt theft, low-water theft, high-power legitimate bursts, sustained overuse, and borderline overuse.
 
 ---
 
 ## 📊 Target Classification Engine
 
-| Class | Label | Physical Mechanism | Multi-Source Anomaly Signature |
+| Class | Label | Physical Mechanism | Multi-Source Pattern |
 | :--- | :--- | :--- | :--- |
-| **Class 0** | **Normal** | Expected diurnal cycle | Power & water correlated within sanctioned contract limits |
-| **Class 1** | **Theft** | Meter bypass shunt / illegal tap | Water $>8$ L/h while electric meter reads $\le 0.12$ kW |
-| **Class 2** | **Overuse** | Unauthorized heavy commercial / crypto load | Power $>125\%$ sanctioned capacity for consecutive hours |
+| **Class 0** | **Normal** | Expected diurnal cycle or vacant home | Correlated power & water within limits, or low power + low water |
+| **Class 1** | **Theft** | Meter bypass shunt / partial bypass / illegal tap | Water occupancy signal decoupled from suppressed metered power |
+| **Class 2** | **Overuse** | Sustained heavy / unauthorized load | Power $> 1.25 \times$ sanctioned load (first such hour counted as `0`) |
 
 ## 🤖 XGBoost Algorithm Engine (eXtreme Gradient Boosting)
 
-VoltWatch implements a multi-class **XGBoost (eXtreme Gradient Boosted Decision Trees)** classification engine specifically engineered for multi-utility AMI tabular telemetry:
+VoltWatch runs inference directly in TypeScript from a real trained **XGBoost (`xgboost 3.2.0`)** model exported to `src/model/model.json`, with all reported metrics loaded from `src/model/metrics.json`:
 
-- **Objective Function:** `multi:softprob` (3-Class Softmax probability distribution: Normal, Theft, Overuse).
-- **Split Optimization:** Second-order Taylor expansion utilizing exact gradient ($g_{i,k} = p_{i,k} - y_{i,k}$) and Hessian ($h_{i,k} = 2p_{i,k}(1 - p_{i,k})$) metrics with $L_2$ regularization ($\lambda = 1.5$) to prevent overfitting on noisy secondary lines.
-- **Ensemble Dimensions:** 60 GBDT estimators (20 boosting iterations $\times$ 3 classes), maximum tree depth 4, learning rate $\eta = 0.10$, subsample ratio $0.85$, colsample by tree $0.80$.
-- **10-Dimensional Engineered Feature Vector $\mathbf{x}$:**
-  1. $f_0$: Active Real Power ($kW$)
-  2. $f_1$: Municipal Water AMI Flow ($L/h$)
-  3. $f_2$: Sanctioned Contract Limit ($kW$)
-  4. $f_3$: Contracted Load Ratio ($P / P_{\text{sanctioned}}$)
-  5. $f_4$: Occupancy Consistency Index ($\text{OCI} = \text{Water} / \max(P, 0.05)$)
-  6. $f_5$: Cross-Utility Z-Divergence ($|Z_{\text{water}} - Z_{\text{power}}|$)
-  7. $f_6$: Diurnal Residual Deviation ($\Delta$ from expected hourly curve)
-  8. $f_7$: Consecutive Overuse Duration (hours sustained overload)
-  9. $f_8$: Terminal Voltage Sag Index ($|V - 230| / 230$)
-  10. $f_9$: Power Factor ($\cos \phi$)
-- **TreeSHAP Explainable AI (XAI):** Calculates additive feature attributions for every prediction, showing grid operators exactly which variables drove the decision.
-- **Benchmark Performance:**
-  - **Accuracy:** 98.7%
-  - **Theft ROC-AUC:** 0.992
-  - **Theft Precision:** 98.4%
-  - **Theft Recall:** 97.9%
-  - **False Alarm Suppression Rate:** 99.4% (vs. 41.2% in single-utility SGCC electricity-only baseline!)
+- **Objective Function:** `multi:softprob` (3-Class Softmax: Normal, Theft, Overuse).
+- **Split Optimization & Regularization:** Histogram-based tree building (`tree_method = hist`), maximum depth `4`, learning rate `η = 0.08`, subsample `0.85`, colsample by tree `0.85`, `min_child_weight = 5.0`, `γ = 0.1`, `L1` (`α = 0.1`), `L2` (`λ = 2.0`), validation-only early stopping (`early_stopping_rounds = 25`).
+- **Trained Ensemble:** **426 trees** (**142 boosting rounds × 3 classes**, `best_iteration = 141`), validation `mlogloss = 0.153375`.
+- **10-Dimensional Feature Vector `x` (identical in Python `ml/train_xgboost.py` and TypeScript `src/services/xgboostEngine.ts`):**
+  1. `f0_power_kw`: Active Real Power (kW)
+  2. `f1_water_lph`: Water Flow Rate (L/h)
+  3. `f2_sanctioned_kw`: Sanctioned Capacity Limit (kW)
+  4. `f3_load_ratio`: Contracted Load Ratio (`power / sanctioned`)
+  5. `f4_oci_index`: Occupancy Consistency Index (`water / max(power, 0.05)`)
+  6. `f5_cross_utility_divergence`: Cross-Utility Divergence (`min(1, water / 45) - min(1, power / sanctioned)`)
+  7. `f6_diurnal_deviation`: Diurnal Residual Index (`|power - expectedPower|`)
+  8. `f7_consecutive_overuse_hrs`: Consecutive Overuse Hours (`power > 1.25 × sanctioned`; first hour = `0`)
+  9. `f8_voltage_stability_idx`: Voltage Stability Index (`|voltage - 230| / 230`)
+  10. `f9_power_factor`: Power Factor (`cos φ`)
+- **Explainability:** Computes real cover-weighted **Saabas tree-path contributions** directly from the trained trees (not heuristic rules).
+
+### Evaluation Metrics (Synthetic Data — Held-Out Test Split)
+
+All metrics below come directly from `src/model/metrics.json` on the held-out **synthetic data** test split (**48 households, 8,064 rows**):
+
+| Model Variant (synthetic data) | Accuracy | Macro F1 | Theft Precision | Theft Recall | Theft F1 | Theft ROC-AUC | Macro OvR ROC-AUC | Vacant False Alarm Rate | Vacant Suppression Rate | Trees |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Multi-Source XGBoost (all 10 features)** | **89.24%** | **87.68%** | **85.90%** | **74.45%** | **79.76%** | **0.9502** | **0.9662** | **7.44%** | **92.56%** | 426 |
+| **Without Voltage & Power Factor (`f8`, `f9` removed)** | 86.55% | 84.38% | 83.68% | 64.66% | 72.95% | 0.9159 | 0.9421 | 12.35% | 87.65% | 189 |
+| **Electricity-Only Baseline (no water/OCI/divergence)** | 85.86% | 83.68% | 80.67% | 61.61% | 69.87% | 0.9163 | 0.9453 | 12.65% | 87.35% | 177 |
+
+Additional test-set details from `src/model/metrics.json` (synthetic data):
+- **Normal (support 5,143):** precision `89.30%`, recall `94.44%`, F1 `91.80%`, ROC-AUC `0.9509`
+- **Theft (support 1,808):** precision `85.90%`, recall `74.45%`, F1 `79.76%`, ROC-AUC `0.9502`
+- **Overuse (support 1,113):** precision `93.86%`, recall `89.22%`, F1 `91.48%`, ROC-AUC `0.9975`
+- **Test Log-Loss:** `0.29624`
+
+### Reproducing Training & Parity Verification
+
+```bash
+python3 -m venv ml/.venv
+source ml/.venv/bin/activate
+pip install -r ml/requirements.txt
+
+python3 ml/generate_data.py
+python3 ml/train_xgboost.py
+python3 ml/test_parity.py
+```
+
+`ml/test_parity.py` confirms TypeScript (`src/services/xgboostEngine.ts`) and Python XGBoost predictions match on 100 held-out test rows (`ml/parity_fixtures.json`).
 
 ---
 
@@ -81,10 +105,10 @@ VoltWatch implements a multi-class **XGBoost (eXtreme Gradient Boosted Decision 
 
 2. **Occupancy Consistency Index (OCI)**:
    $$\text{OCI} = \frac{\text{Water Flow (L/h)}}{\max(\text{Active Power (kW)}, 0.05)}$$
-   - Computes continuous cross-utility ratios to establish real-time confidence scores.
+   - Quantifies water-to-power ratio as one input feature to the XGBoost classifier.
 
 3. **Distribution Grid Topology & Adjacency Graph**:
-   - Maps substation distribution transformers (`TX-104 Greenwood`, `TX-105 Oakridge`) to downstream consumer meters.
+   - Maps substation distribution transformers to downstream consumer meters.
    - Computes technical vs. non-technical losses (NTL) and feeder discrepancy ($P_{\text{transformer}} - \sum P_{\text{meters}}$).
 
 4. **Real-Time Firebase Firestore Integration**:
@@ -108,8 +132,8 @@ VoltWatch implements a multi-class **XGBoost (eXtreme Gradient Boosted Decision 
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/alan-varghese-git/voltwatch-theft-detection.git
-cd voltwatch-theft-detection
+git clone https://github.com/alan-varghese-git/electricity-theft-and-overuse-detection.git
+cd electricity-theft-and-overuse-detection
 
 # Install dependencies
 npm install

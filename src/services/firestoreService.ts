@@ -236,29 +236,19 @@ export async function updateMeterSimulationReading(
   const newTamperState = updates.tamperState !== undefined ? updates.tamperState : meter.tamperState;
   const hour = updates.hourOfDay ?? getGoogleNow().getHours();
 
-  let inputConsecutiveHours = classificationResultConsecutiveHours(meter, newPower);
-  if (newTamperState === 'crypto_mining' && newPower > meter.sanctionedLoadKw * 1.25) {
-    inputConsecutiveHours = Math.max(4, inputConsecutiveHours);
-  } else if (newTamperState === 'none' || newTamperState === 'vacation') {
-    inputConsecutiveHours = 0;
-  }
+  const consecutiveHours = computeConsecutiveOveruseHours(meter, newPower);
 
   // Run XGBoost Multi-Source Classification
   const classificationResult = classifyMultiSourceReading({
     powerKw: newPower,
     waterLph: newWater,
     sanctionedLoadKw: meter.sanctionedLoadKw,
-    consecutiveOveruseHours: inputConsecutiveHours,
+    consecutiveOveruseHours: consecutiveHours,
     hourOfDay: hour,
     consumerType: meter.consumerType,
     voltageV: newVoltage,
     powerFactor: newPowerFactor,
   });
-
-  const consecutiveHours =
-    classificationResult.classification === 'overuse'
-      ? Math.max(1, inputConsecutiveHours)
-      : 0;
 
   const safeReason = classificationResult.anomalyReason.slice(0, 490);
 
@@ -343,9 +333,13 @@ export async function updateMeterSimulationReading(
   }
 }
 
-function classificationResultConsecutiveHours(meter: Meter, newPower: number): number {
-  if (newPower > meter.sanctionedLoadKw * 1.25) {
-    return (meter.consecutiveOveruseHours || 0) + 1;
+// Unified overuse duration rule (matches ml/generate_data.py):
+// power > 1.25 * sanctionedLoadKw; first such hour is counted as 0.
+function computeConsecutiveOveruseHours(meter: Meter, newPower: number): number {
+  const threshold = meter.sanctionedLoadKw * 1.25;
+  if (newPower > threshold) {
+    const wasOveruse = meter.currentPowerKw > threshold;
+    return wasOveruse ? Math.min((meter.consecutiveOveruseHours || 0) + 1, 24) : 0;
   }
   return 0;
 }

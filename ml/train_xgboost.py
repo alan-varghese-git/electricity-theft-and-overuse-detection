@@ -66,6 +66,10 @@ ELECTRICITY_ONLY_FEATURES = [
     "f9_power_factor",
 ]
 
+NO_VOLTAGE_PF_FEATURES = [
+    f for f in FEATURE_ORDER if f not in ("f8_voltage_stability_idx", "f9_power_factor")
+]
+
 
 def round_js(value: float, decimals: int) -> float:
     """Match JavaScript Number(x.toFixed(decimals)) using the exact IEEE 754 binary64 float."""
@@ -645,6 +649,43 @@ def main() -> None:
     base_probs = baseline_model.get_booster().predict(d_test_elec, iteration_range=(0, base_rounds))
     baseline_metrics = compute_classification_metrics(y_test, base_probs, vacant_mask=vacant_mask)
 
+    # Ablation model WITHOUT voltage stability index (f8) and power factor (f9)
+    # on the EXACT SAME household split and validation-only early stopping
+    no_vpf_model = xgb.XGBClassifier(
+        objective="multi:softprob",
+        num_class=3,
+        eval_metric="mlogloss",
+        n_estimators=hyperparams["nEstimators"],
+        learning_rate=hyperparams["learningRate"],
+        max_depth=hyperparams["maxDepth"],
+        min_child_weight=hyperparams["minChildWeight"],
+        subsample=hyperparams["subsample"],
+        colsample_bytree=hyperparams["colsampleByTree"],
+        reg_lambda=hyperparams["regLambda"],
+        reg_alpha=hyperparams["regAlpha"],
+        gamma=hyperparams["gamma"],
+        tree_method=hyperparams["treeMethod"],
+        early_stopping_rounds=hyperparams["earlyStoppingRounds"],
+        random_state=args.seed,
+        n_jobs=1,
+    )
+    no_vpf_model.fit(
+        X_train[NO_VOLTAGE_PF_FEATURES],
+        y_train,
+        eval_set=[(X_val[NO_VOLTAGE_PF_FEATURES], y_val)],
+        verbose=False,
+    )
+    no_vpf_rounds = int(no_vpf_model.best_iteration) + 1
+    no_vpf_val_loss = float(no_vpf_model.best_score)
+    d_test_no_vpf = xgb.DMatrix(
+        X_test[NO_VOLTAGE_PF_FEATURES].to_numpy(dtype=np.float32),
+        feature_names=NO_VOLTAGE_PF_FEATURES,
+    )
+    no_vpf_booster = no_vpf_model.get_booster()
+    no_vpf_probs = no_vpf_booster.predict(d_test_no_vpf, iteration_range=(0, no_vpf_rounds))
+    no_vpf_metrics = compute_classification_metrics(y_test, no_vpf_probs, vacant_mask=vacant_mask)
+    no_vpf_importance = extract_feature_importance(no_vpf_booster, NO_VOLTAGE_PF_FEATURES)
+
     class_dist = {
         split_name: {
             CLASS_LABELS[c]: int((part["label"] == c).sum()) for c in (0, 1, 2)
@@ -660,6 +701,7 @@ def main() -> None:
             f"{hh_counts['householdsTotal']} households, seed={args.seed}), including vacant homes, "
             "vacant homes with leaks/irrigation, low-water theft, partial bypass theft, "
             "high-power legitimate use, sensor noise, and overlapping class boundaries. "
+            "Overuse duration rule: power > 1.25 x sanctioned load (first hour = 0). "
             "Split by household (60/20/20)."
         ),
         "trainedAt": datetime.now(timezone.utc).isoformat(),
@@ -697,6 +739,16 @@ def main() -> None:
         "pythonBatchPerRowMs": round(per_row_ms, 5),
         **test_metrics,
         "featureImportance": feature_importance,
+        "withoutVoltageAndPowerFactor": {
+            "featuresUsed": NO_VOLTAGE_PF_FEATURES,
+            "excludedFeatures": ["f8_voltage_stability_idx", "f9_power_factor"],
+            "bestIteration": int(no_vpf_model.best_iteration),
+            "boostingRounds": no_vpf_rounds,
+            "totalTrees": no_vpf_rounds * 3,
+            "validationLogLoss": round(no_vpf_val_loss, 6),
+            **no_vpf_metrics,
+            "featureImportance": no_vpf_importance,
+        },
         "electricityOnlyBaseline": {
             "featuresUsed": ELECTRICITY_ONLY_FEATURES,
             "boostingRounds": base_rounds,
@@ -727,6 +779,14 @@ def main() -> None:
         f"{test_metrics['perClass']['theft']['f1'] * 100:.2f}% | "
         f"Theft ROC-AUC: {test_metrics['rocAuc']['perClass']['theft']:.4f} | "
         f"Vacant FAR: {test_metrics['vacantFalseAlarmRate'] * 100:.2f}%"
+    )
+    print(
+        f"No V/PF ablation Acc: {no_vpf_metrics['accuracy'] * 100:.2f}% | "
+        f"Theft P/R/F1: {no_vpf_metrics['perClass']['theft']['precision'] * 100:.2f}% / "
+        f"{no_vpf_metrics['perClass']['theft']['recall'] * 100:.2f}% / "
+        f"{no_vpf_metrics['perClass']['theft']['f1'] * 100:.2f}% | "
+        f"Theft ROC-AUC: {no_vpf_metrics['rocAuc']['perClass']['theft']:.4f} | "
+        f"Vacant FAR: {no_vpf_metrics['vacantFalseAlarmRate'] * 100:.2f}%"
     )
     print(
         f"Elec-only baseline Acc: {baseline_metrics['accuracy'] * 100:.2f}% | "

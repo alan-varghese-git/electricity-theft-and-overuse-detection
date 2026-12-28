@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Meter, Transformer } from '../types';
+import { XGBOOST_BENCHMARK_METRICS } from '../services/xgboostEngine';
 
 interface ExecutiveGridPulseProps {
   meters: Meter[];
@@ -302,7 +303,9 @@ export const ExecutiveGridPulse: React.FC<ExecutiveGridPulseProps> = ({
             </span>
           </div>
           <div className="my-space-xs flex items-baseline justify-between">
-            <span className="font-label-numeric-lg text-label-numeric-lg text-secondary">98.6%</span>
+            <span className="font-label-numeric-lg text-label-numeric-lg text-secondary">
+              {(XGBOOST_BENCHMARK_METRICS.rocAuc.macroOvr * 100).toFixed(1)}%
+            </span>
             <span className="font-label-numeric-sm text-label-numeric-sm text-primary">142ms Inf.</span>
           </div>
           <div className="w-full flex items-center justify-between pt-1">

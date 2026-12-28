@@ -280,11 +280,11 @@ def generate_household_series(
         voltage_v = float(np.clip(voltage_v, 195.0, 252.0))
         power_factor = float(np.clip(power_factor, 0.60, 1.00))
 
-        # Leak-free consecutive overuse counter derived strictly from observed power_kw
-        if power_kw > sanctioned_kw * 1.12:
+        # Leak-free consecutive overuse counter derived strictly from observed power_kw:
+        # Rule: power > 1.25 * sanctioned_load_kw; first such hour is counted as 0.
+        if power_kw > sanctioned_kw * 1.25:
+            reported_consecutive = consecutive_overuse
             consecutive_overuse = min(consecutive_overuse + 1, 24)
-            # Reported counter reflects hours already completed prior to/at reading
-            reported_consecutive = consecutive_overuse - 1
         else:
             consecutive_overuse = 0
             reported_consecutive = 0
