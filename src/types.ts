@@ -17,12 +17,11 @@ export interface AdminUser {
 export interface AuthSession {
   id: string;
   role: 'admin' | 'user';
-  subjectId: string; // Verified Admin Email or Consumer Meter ID from custom claim
-  meterId?: string; // Verified meterId custom claim for consumer accounts
+  subjectId: string; // Verified Admin Email or Dataset Meter ID
   displayName: string;
   subtitle: string;
-  authMethod: 'firebase_google' | 'firebase_email';
-  firebaseUid: string;
+  authMethod: 'firebase_google' | 'firebase_email' | 'consumer_meter';
+  firebaseUid?: string;
   status: 'active' | 'signed_out';
   createdAt: string;
   lastActiveAt: string;

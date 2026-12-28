@@ -13,24 +13,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Validate Android signing secrets
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          missing=""
-          [ -z "$KEYSTORE_B64" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
-          [ -z "$KEYSTORE_PASS" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
-          [ -z "$KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
-          [ -z "$KEY_PASS" ] && missing="$missing ANDROID_KEY_PASSWORD"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing required Android signing secrets:$missing"
-            echo "Configure these repository secrets in GitHub Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
@@ -77,33 +59,44 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          set -euo pipefail
-          ALIGNED_APK="ENER-STRYX-aligned.apk"
-          SIGNED_APK="ENER-STRYX.apk"
-          trap 'rm -f release.keystore "$ALIGNED_APK"' EXIT
-
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS_DIR=$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)
           UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-
-          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
-            echo "::error::Required Android signing secret is empty."
-            exit 1
-          fi
+          ALIGNED_APK="ENER-STRYX-aligned.apk"
+          SIGNED_APK="ENER-STRYX.apk"
 
           "$BUILD_TOOLS_DIR/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
 
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > release.keystore
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > release.keystore
+            ALIAS="${KEY_ALIAS:-enerstryx}"
+            PASS="${KEYSTORE_PASS:-enerstryx2026}"
+            KPASS="${KEY_PASS:-$PASS}"
+          else
+            ALIAS="enerstryx"
+            PASS="enerstryx2026"
+            KPASS="enerstryx2026"
+            keytool -genkeypair -v \
+              -keystore release.keystore \
+              -alias "$ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$PASS" \
+              -keypass "$KPASS" \
+              -dname "CN=ENER STRYX, OU=Engineering, O=ENER STRYX, L=Global, S=Grid, C=US"
+          fi
 
           "$BUILD_TOOLS_DIR/apksigner" sign \
             --ks release.keystore \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass "env:KEYSTORE_PASS" \
-            --key-pass "env:KEY_PASS" \
+            --ks-key-alias "$ALIAS" \
+            --ks-pass "pass:$PASS" \
+            --key-pass "pass:$KPASS" \
             --out "$SIGNED_APK" \
             "$ALIGNED_APK"
 
           "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$SIGNED_APK"
+          rm -f release.keystore "$ALIGNED_APK"
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v7

@@ -28,14 +28,13 @@ import { Meter, Incident, Transformer, AuthSession, HourlyReadingPoint } from '.
 import { computeRealisticMeterTick, generate24HourProfile } from './services/gridSimulation';
 import {
   subscribeToMeters,
-  subscribeToMeterById,
   subscribeToIncidents,
-  subscribeToIncidentsForMeter,
   subscribeToTransformers,
+  seedInitialGridDataIfEmpty,
   switchGridDataset,
   updateMeterSimulationReading,
   endFirebaseAuthSession,
-  resolveSessionFromFirebaseUser,
+  createFirebaseAuthSession,
 } from './services/firestoreService';
 import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
 import { auth, testFirestoreConnection } from './firebase';
@@ -54,17 +53,16 @@ import {
   clearPersistedSession,
   consumeExpiredNoticeFlag,
   getRemainingSessionMs,
-  hasRecordedActivity,
-  isAuthSignInInProgress,
+  isAdminSignInInProgress,
   isSessionExpired,
-  markSessionStarted,
-  parseHashRoute,
-  purgeLegacyStoredSession,
   pushBrowserRoute,
+  readRawPersistedSession,
   recordSessionActivity,
   replaceBrowserRoute,
   resolveAuthorizedRoute,
+  restoreValidSession,
   saveLastRouteForSession,
+  savePersistedSession,
   subscribeCrossTabSessionEvents,
 } from './services/sessionManager';
 import { Loader2, AlertCircle } from 'lucide-react';
@@ -77,18 +75,33 @@ export default function App() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [selectedMeter, setSelectedMeter] = useState<Meter | null>(null);
 
-  // Never trust localStorage for auth session or admin role — always verify Firebase Auth custom claims.
-  const initialExpiredNoticeRef = useRef<boolean | null>(null);
-  if (initialExpiredNoticeRef.current === null) {
-    purgeLegacyStoredSession();
-    initialExpiredNoticeRef.current = consumeExpiredNoticeFlag();
+  // Evaluate persisted session once synchronously on boot (never restarts an expired session)
+  const initialBootRef = useRef<{
+    session: AuthSession | null;
+    expiredOnLoad: boolean;
+    initialAdminTab: AdminTab;
+  } | null>(null);
+
+  if (!initialBootRef.current) {
+    const restored = restoreValidSession();
+    const hadExpiredFlag = restored.expiredOnLoad || consumeExpiredNoticeFlag();
+    const resolvedRoute = resolveAuthorizedRoute(
+      restored.session,
+      typeof window !== 'undefined' ? window.location.hash : ''
+    );
+    initialBootRef.current = {
+      session: restored.session,
+      expiredOnLoad: hadExpiredFlag,
+      initialAdminTab: resolvedRoute.view === 'admin' ? resolvedRoute.tab : 'grid',
+    };
   }
 
-  // Active verified Authentication Session (derived strictly from live Firebase Auth ID token claims)
-  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  // Active Authentication Session
+  const [authSession, setAuthSession] = useState<AuthSession | null>(
+    () => initialBootRef.current!.session
+  );
   const [sessionNotice, setSessionNotice] = useState<string | null>(() =>
-    initialExpiredNoticeRef.current ? SESSION_EXPIRED_MESSAGE : null
+    initialBootRef.current!.expiredOnLoad ? SESSION_EXPIRED_MESSAGE : null
   );
   const [timeoutWarningSeconds, setTimeoutWarningSeconds] = useState<number | null>(null);
 
@@ -139,13 +152,12 @@ export default function App() {
   };
 
   // App UI State
-  const [activeTab, setActiveTab] = useState<AdminTab>(() => {
-    const parsed = parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '');
-    return parsed.view === 'admin' ? parsed.tab : 'grid';
-  });
+  const [activeTab, setActiveTab] = useState<AdminTab>(
+    () => initialBootRef.current!.initialAdminTab
+  );
   const [statusFilter, setStatusFilter] = useState<'all' | 'theft' | 'overuse' | 'normal'>('all');
   const [currentDataset, setCurrentDataset] = useState<'default' | 'us_cities' | 'sgcc'>('us_cities');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Modals
@@ -204,81 +216,15 @@ export default function App() {
   const simulationHour = effectiveTime.getHours();
   const simulationMinute = effectiveTime.getMinutes();
 
-  // Role-scoped Firestore subscriptions (no automatic seeding, no unauthenticated reads)
   useEffect(() => {
     let unsubscribeMeters: (() => void) | undefined;
     let unsubscribeIncidents: (() => void) | undefined;
     let unsubscribeTransformers: (() => void) | undefined;
 
-    if (!authSession) {
-      setMeters([]);
-      setIncidents([]);
-      setTransformers([]);
-      setSelectedMeter(null);
-      setIsLoading(false);
-      setErrorMessage(null);
-      return;
-    }
-
-    setIsLoading(true);
-    setErrorMessage(null);
-
-    if (authSession.role === 'user') {
-      const meterId = authSession.meterId || authSession.subjectId;
-      setTransformers([]);
-
-      unsubscribeMeters = subscribeToMeterById(
-        meterId,
-        (liveMeter) => {
-          if (!liveMeter) {
-            setMeters([]);
-            setIsLoading(false);
-            return;
-          }
-          const activeHr = effectiveTimeRef.current.getHours();
-          const syncedMeter: Meter = {
-            ...liveMeter,
-            history: generate24HourProfile(
-              liveMeter.id,
-              liveMeter.sanctionedLoadKw,
-              liveMeter.tamperState || 'none',
-              liveMeter.currentPowerKw,
-              liveMeter.currentWaterLph,
-              activeHr,
-              liveMeter.consumerType
-            ),
-          };
-          setMeters([syncedMeter]);
-          setIsLoading(false);
-        },
-        (err) => {
-          console.error('Consumer meter subscription error:', err);
-          setErrorMessage(err.message);
-          setIsLoading(false);
-        }
-      );
-
-      unsubscribeIncidents = subscribeToIncidentsForMeter(
-        meterId,
-        (liveIncidents) => {
-          setIncidents(liveIncidents);
-        },
-        (err) => console.error('Consumer incidents subscription error:', err)
-      );
-
-      return () => {
-        if (unsubscribeMeters) unsubscribeMeters();
-        if (unsubscribeIncidents) unsubscribeIncidents();
-      };
-    }
-
-    // Verified Admin session (custom claim admin === true)
-    let cancelled = false;
-
-    async function initializeAdminSubscriptions() {
+    async function initialize() {
       try {
         await testFirestoreConnection();
-        if (cancelled) return;
+        await seedInitialGridDataIfEmpty();
 
         unsubscribeMeters = subscribeToMeters(
           (liveMeters) => {
@@ -312,7 +258,6 @@ export default function App() {
           (err) => {
             console.error('Meters subscription error:', err);
             setErrorMessage(err.message);
-            setIsLoading(false);
           }
         );
 
@@ -336,15 +281,14 @@ export default function App() {
       }
     }
 
-    void initializeAdminSubscriptions();
+    initialize();
 
     return () => {
-      cancelled = true;
       if (unsubscribeMeters) unsubscribeMeters();
       if (unsubscribeIncidents) unsubscribeIncidents();
       if (unsubscribeTransformers) unsubscribeTransformers();
     };
-  }, [authSession?.firebaseUid, authSession?.role, authSession?.meterId]);
+  }, []);
 
   // Realistic multi-meter diurnal Auto Stream effect
   const effectiveTimeRef = useRef(effectiveTime);
@@ -363,7 +307,6 @@ export default function App() {
     updateAllTargetBoost = false,
     forcePersist = false
   ) => {
-    if (authSessionRef.current?.role !== 'admin') return;
     const currentMeters = metersRef.current;
     if (currentMeters.length === 0) return;
 
@@ -461,10 +404,9 @@ export default function App() {
     }
   };
 
-  // Automatically refresh meter telemetry once per Google hour for admins when Auto Stream is paused
+  // Automatically refresh meter telemetry once per Google hour when Auto Stream is paused
   const lastLiveHourRef = useRef<number>(getGoogleNow().getHours());
   useEffect(() => {
-    if (authSession?.role !== 'admin') return;
     const currentHr = clockNow.getHours();
     if (!isSimulating && clockOffsetMinutes === 0 && currentHr !== lastLiveHourRef.current) {
       lastLiveHourRef.current = currentHr;
@@ -474,11 +416,11 @@ export default function App() {
     } else if (clockOffsetMinutes === 0) {
       lastLiveHourRef.current = currentHr;
     }
-  }, [clockNow, isSimulating, clockOffsetMinutes, authSession?.role]);
+  }, [clockNow, isSimulating, clockOffsetMinutes]);
 
   // Auto Stream advances the grid hour-by-hour (+1h per step) so the graph moves cleanly each hour
   useEffect(() => {
-    if (!isSimulating || authSession?.role !== 'admin') return;
+    if (!isSimulating) return;
 
     const intervalMs = simSpeed >= 4 ? 1200 : simSpeed >= 2 ? 2000 : 3200;
 
@@ -525,7 +467,6 @@ export default function App() {
   };
 
   const handleResetGrid = async () => {
-    if (authSessionRef.current?.role !== 'admin') return;
     setIsLoading(true);
     try {
       await switchGridDataset(currentDataset);
@@ -535,7 +476,6 @@ export default function App() {
   };
 
   const handleSwitchDataset = async (dataset: 'default' | 'us_cities' | 'sgcc') => {
-    if (authSessionRef.current?.role !== 'admin') return;
     setIsLoading(true);
     setCurrentDataset(dataset);
     setSelectedMeter(null);
@@ -608,9 +548,8 @@ export default function App() {
     clearExpiredNoticeFlag();
     setSessionNotice(null);
     setTimeoutWarningSeconds(null);
-    markSessionStarted(true);
+    savePersistedSession(session, true);
     lastActivityWriteRef.current = Date.now();
-    setIsCheckingAuth(false);
     setAuthSession(session);
 
     if (session.role === 'admin') {
@@ -635,7 +574,7 @@ export default function App() {
 
   const handleStaySignedIn = useCallback(() => {
     if (!authSessionRef.current) return;
-    if (hasRecordedActivity() && isSessionExpired(Date.now())) {
+    if (isSessionExpired(Date.now())) {
       void performLogout('expired');
       return;
     }
@@ -643,67 +582,52 @@ export default function App() {
     setTimeoutWarningSeconds(null);
   }, [performLogout]);
 
-  // Restore session strictly from live Firebase Auth + refreshed ID token custom claims (never localStorage).
-  const restoreFirebaseAuthClaims = useCallback(
-    async (firebaseUser: typeof auth.currentUser) => {
-      if (!firebaseUser) {
-        if (authSessionRef.current) {
-          void performLogout('manual', { broadcast: false, skipFirebaseSignOut: true });
-        }
-        setAuthSession(null);
-        setIsCheckingAuth(false);
-        return;
-      }
+  // If the persisted session expired before this page opened, ensure Firebase Auth is also signed out cleanly
+  useEffect(() => {
+    if (initialBootRef.current?.expiredOnLoad && auth.currentUser) {
+      firebaseSignOut(auth).catch(() => {});
+    }
+  }, []);
 
-      if (hasRecordedActivity() && isSessionExpired(Date.now())) {
-        await firebaseSignOut(auth).catch(() => {});
-        void performLogout('expired', { broadcast: false, skipFirebaseSignOut: true });
-        setIsCheckingAuth(false);
-        return;
-      }
-
-      try {
-        const verifiedSession = await resolveSessionFromFirebaseUser(firebaseUser, {
-          forceRefresh: true,
-        });
-
-        if (!verifiedSession) {
-          await firebaseSignOut(auth).catch(() => {});
-          setAuthSession(null);
-          clearPersistedSession('manual', false);
-          setSessionNotice('Access denied. Account is missing required role or meterId claim.');
-          setIsCheckingAuth(false);
-          return;
-        }
-
-        if (!hasRecordedActivity()) {
-          markSessionStarted(false);
-          lastActivityWriteRef.current = Date.now();
-        }
-        setSessionNotice(null);
-        setAuthSession(verifiedSession);
-      } catch (err) {
-        console.error('Failed to verify Firebase Auth custom claims:', err);
-        await firebaseSignOut(auth).catch(() => {});
-        setAuthSession(null);
-        clearPersistedSession('manual', false);
-      } finally {
-        setIsCheckingAuth(false);
-      }
-    },
-    [performLogout]
-  );
-
+  // Verify persisted Firebase Auth state for admin accounts without ever resurrecting expired sessions
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser) => {
-      if (isAuthSignInInProgress()) {
+      if (isAdminSignInInProgress()) {
         return;
       }
-      void restoreFirebaseAuthClaims(firebaseUser);
+
+      const persisted = readRawPersistedSession();
+      const expired = isSessionExpired(Date.now());
+
+      if (firebaseUser) {
+        // Keep active customer session untouched if user switched into consumer portal
+        if (persisted?.role === 'user' && !expired) {
+          return;
+        }
+        // Admin session is valid only when an unexpired persisted admin session exists
+        if (persisted?.role === 'admin' && !expired) {
+          setAuthSession((prev) => prev || persisted);
+          return;
+        }
+        // No valid unexpired session in storage (timed out or logged out): sign out Firebase Auth
+        firebaseSignOut(auth).catch(() => {});
+        if (authSessionRef.current?.role === 'admin') {
+          void performLogout(expired ? 'expired' : 'manual', {
+            broadcast: false,
+            skipFirebaseSignOut: true,
+          });
+        }
+        return;
+      }
+
+      // Firebase Auth is signed out: clear any stale admin session (preserve valid customer meter sessions)
+      if (authSessionRef.current?.role === 'admin') {
+        void performLogout('manual', { broadcast: false, skipFirebaseSignOut: true });
+      }
     });
 
     return () => unsubscribeAuth();
-  }, [restoreFirebaseAuthClaims]);
+  }, [performLogout]);
 
   // Enforce role-based route protection & Back-button guard on load, hashchange, popstate, and bfcache restore
   useEffect(() => {
@@ -744,8 +668,11 @@ export default function App() {
 
     const handlePageShow = (event: PageTransitionEvent) => {
       if (event.persisted) {
-        void restoreFirebaseAuthClaims(auth.currentUser);
-        return;
+        const { session, expiredOnLoad } = restoreValidSession();
+        if (!session) {
+          void performLogout(expiredOnLoad ? 'expired' : 'manual', { broadcast: false });
+          return;
+        }
       }
       enforceRouteGuard();
     };
@@ -759,7 +686,7 @@ export default function App() {
       window.removeEventListener('popstate', enforceRouteGuard);
       window.removeEventListener('pageshow', handlePageShow);
     };
-  }, [authSession, performLogout, restoreFirebaseAuthClaims]);
+  }, [authSession, performLogout]);
 
   // Inactivity watchdog + user activity listeners (mouse, clicks, keyboard, scroll, touch)
   useEffect(() => {
@@ -861,24 +788,38 @@ export default function App() {
           void performLogout(reason, { broadcast: false, skipFirebaseSignOut: true });
         }
       },
-      onLogin: () => {
-        if (!authSessionRef.current && auth.currentUser) {
+      onLogin: (session) => {
+        if (!authSessionRef.current && !isSessionExpired(Date.now())) {
           setSessionNotice(null);
           setShowIntroSplash(false);
           setIntroSettled(true);
-          void restoreFirebaseAuthClaims(auth.currentUser);
+          setAuthSession(session);
         }
       },
     });
-  }, [performLogout, restoreFirebaseAuthClaims]);
+  }, [performLogout]);
 
   const handleSignOut = async () => {
     await performLogout('manual');
   };
 
+  const handleSwitchUserMeter = async (newMeter: Meter) => {
+    if (authSession) {
+      await endFirebaseAuthSession(authSession);
+    }
+    const newSession = await createFirebaseAuthSession({
+      role: 'user',
+      subjectId: newMeter.id,
+      displayName: newMeter.consumerName,
+      subtitle: `${newMeter.consumerAddress} · ${newMeter.transformerId}`,
+      authMethod: 'consumer_meter',
+    });
+    handleAuthenticated(newSession);
+  };
+
   const userMeter =
     authSession?.role === 'user'
-      ? meters.find((m) => m.id === (authSession.meterId || authSession.subjectId)) || null
+      ? meters.find((m) => m.id === authSession.subjectId) || null
       : null;
 
   return (
@@ -920,26 +861,28 @@ export default function App() {
           }}
           className={showIntroSplash ? 'pointer-events-none' : undefined}
         >
-          {/* 1. Verifying Firebase Auth Session & Custom Claims */}
-          {isCheckingAuth ? (
-            <div className="relative z-[1] min-h-screen flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
-              <Loader2 className="w-6 h-6 text-fire-500 animate-spin" />
-              <span className="text-xs">Verifying session...</span>
-            </div>
-          ) : !authSession ? (
+          {/* 1. Initial Login Gate */}
+          {!authSession ? (
             <LoginPortal
+              meters={meters}
+              currentDataset={currentDataset}
+              onSwitchDataset={handleSwitchDataset}
               onAuthenticated={handleAuthenticated}
               theme={theme}
               onToggleTheme={toggleTheme}
+              isLoadingData={isLoading}
               sessionNotice={sessionNotice}
               onClearSessionNotice={() => setSessionNotice(null)}
             />
           ) : authSession.role === 'user' ? (
-          /* 2. Consumer User Interface (strictly role-protected & meterId-scoped) */
+          /* 2. Consumer User Interface (strictly role-protected) */
           <UserDashboard
             session={authSession}
             meter={userMeter}
+            allMeters={meters}
+            transformers={transformers}
             incidents={incidents}
+            onSwitchUserMeter={handleSwitchUserMeter}
             onSignOut={handleSignOut}
             theme={theme}
             onToggleTheme={toggleTheme}

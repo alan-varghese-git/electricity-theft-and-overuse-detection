@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { X, Download, Printer } from 'lucide-react';
 import { Meter, Incident, Transformer } from '../types';
-import { downloadSafeCsv } from '../utils/csv';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface AuditReportModalProps {
@@ -34,13 +33,13 @@ export const AuditReportModal: React.FC<AuditReportModalProps> = ({
       'Classification',
       'Theft Probability',
       'Overuse Probability',
-      'Anomaly Reason',
+      'Anomaly Reason'
     ];
 
     const rows = meters.map((m) => [
       m.id,
-      m.consumerName,
-      m.consumerAddress,
+      `"${m.consumerName.replace(/"/g, '""')}"`,
+      `"${m.consumerAddress.replace(/"/g, '""')}"`,
       m.consumerType,
       m.transformerId,
       m.sanctionedLoadKw,
@@ -50,14 +49,22 @@ export const AuditReportModal: React.FC<AuditReportModalProps> = ({
       m.classification,
       m.theftProbability,
       m.overuseProbability,
-      m.anomalyReason,
+      `"${m.anomalyReason.replace(/"/g, '""')}"`
     ]);
 
-    downloadSafeCsv(
-      `ener_stryx_grid_audit_${new Date().toISOString().slice(0, 10)}.csv`,
-      headers,
-      rows
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute(
+      'download',
+      `ener_stryx_grid_audit_${new Date().toISOString().slice(0, 10)}.csv`
     );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
