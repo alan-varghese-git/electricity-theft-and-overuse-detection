@@ -1,34 +1,22 @@
-# Security Specification: VoltWatch Multi-Source Theft & Overuse Detection
+# Security Specification: ENER STRYX Multi-Source Theft & Overuse Detection
 
-## 1. Data Invariants
-- **Meters (/meters/{meterId})**:
-  - `id` must match `{meterId}` and comply with safe alphanumeric identifiers (`^[a-zA-Z0-9_\-]+$`).
-  - `consumerName` must be a valid string <= 100 characters.
-  - `sanctionedLoadKw`, `currentPowerKw`, and `currentWaterLph` must be numeric and non-negative.
-  - `classification` must be strictly one of `["normal", "theft", "overuse"]`.
-  - `tamperState` must be one of `["none", "meter_bypass", "line_tap", "vacation", "crypto_mining"]`.
+## 1. Access Control & Custom Claims
+- **Admins**: Must hold a verified Firebase Auth ID token with custom claim `admin == true`. Checked on login, on session restore (`onAuthStateChanged` + `getIdTokenResult(true)`), before privileged client writes, and enforced server-side in `firestore.rules`. Never derived from `localStorage`.
+- **Consumers**: Must hold a verified Firebase Auth account carrying a valid `meterId` custom claim (`^[a-zA-Z0-9_\-]{1,128}$`). Legacy Meter ID + PIN login is removed.
+- **Authorization Matrix (`firestore.rules`)**:
+  - Default deny catch-all (`match /{document=**} { allow read, write: if false; }`).
+  - `/meters/{meterId}`: Admins read/write all; consumers can `get` only their own `request.auth.token.meterId` document (no `list`, no writes).
+  - `/incidents/{incidentId}`: Admins read/write all; consumers can `get`/`list` only incidents where `resource.data.meterId == request.auth.token.meterId` (no writes).
+  - `/transformers/{transformerId}`, `/admins/{adminId}`, `/auth_sessions/{sessionId}`, `/test/{docId}`: Admins only (except `/test/{docId}` is read-only for admins).
+  - Unauthenticated users or authenticated users without `admin == true` or a valid `meterId` claim receive no access to any collection.
 
-- **Incidents (/incidents/{incidentId})**:
-  - `id` must match `{incidentId}`.
-  - `type` must be strictly `theft`, `overuse`, or `tamper_flag`.
-  - `status` transitions must follow valid operational workflow (`investigating` -> `confirmed`/`dismissed`/`resolved`).
-  - Terminal status records cannot have arbitrary fields injected.
+## 2. Data Invariants
+- **Meters (`/meters/{meterId}`)**: Strict `hasAll`/`hasOnly` keys, `id == meterId`, `^[a-zA-Z0-9_\-]+$`, bounded string lengths, non-negative numbers, valid enums for `classification`, `consumerType`, `occupancyStatus`, and `tamperState`.
+- **Incidents (`/incidents/{incidentId}`)**: Strict `hasAll`/`hasOnly` keys, `id == incidentId`, non-empty `meterId`, bounded string lengths, valid enums for `type`, `severity`, and `status`.
+- **Transformers (`/transformers/{transformerId}`)**: Strict `hasAll`/`hasOnly` keys, `id == transformerId`, non-negative `capacityKva`/`currentLoadKw`, valid `status`.
+- **Auth Sessions (`/auth_sessions/{sessionId}`)**: Admins only, strict `hasAll`/`hasOnly` keys, `firebaseUid` required and bound to `request.auth.uid` on create and immutable on update.
 
-- **Transformers (/transformers/{transformerId})**:
-  - `id` must match `{transformerId}`.
-  - `capacityKva` and `currentLoadKw` must be non-negative numbers.
-  - Status must be `normal`, `warning`, or `overloaded`.
-
-## 2. The "Dirty Dozen" Threat Payloads
-1. **Payload 1 (ID Mismatch / Poisoning)**: Write to `/meters/MTR-101` with `id: "MTR-999"`.
-2. **Payload 2 (Extreme String Injection)**: Attempt to inject a 50KB string into `consumerName`.
-3. **Payload 3 (Negative Power Values)**: Attempt to inject `currentPowerKw: -150.0`.
-4. **Payload 4 (Invalid Classification Enum)**: Attempt to set `classification: "superuser_bypass"`.
-5. **Payload 5 (Ghost Field Attack)**: Inject `{ isVerifiedAdmin: true, bypassThreshold: 9999 }` into a Meter.
-6. **Payload 6 (Incident Status Spoofing)**: Inject fake status `status: "system_admin_override"`.
-7. **Payload 7 (Unsanctioned Load Override)**: Inject non-numeric NaN/string into `sanctionedLoadKw`.
-8. **Payload 8 (Transformer Overload Tamper)**: Inject negative `capacityKva: -500`.
-9. **Payload 9 (Cross-Path Injection)**: Document ID containing illegal URI/path characters `/meters/../../etc/passwd`.
-10. **Payload 10 (Null Meter Reference in Incident)**: Attempt to file incident with missing required `meterId`.
-11. **Payload 11 (Invalid Severity Injection)**: Incident with `severity: "apocalyptic"`.
-12. **Payload 12 (Direct DB Drop / Unauthenticated Wipe)**: Deletion of root collections without administrative token.
+## 3. Additional Hardening
+- **CSV Exports**: Shared `escapeCsvCell` / `downloadSafeCsv` helper prefixes values beginning with `=`, `+`, `-`, `@`, tab, or carriage return (including after leading whitespace) with a single quote to prevent formula injection, and applies RFC 4180 quoting.
+- **No Automatic Seeding / Non-Admin Writes**: Client startup never seeds Firestore. Dataset switching, resets, meter creation, incident updates, and simulation telemetry writes are restricted to verified `admin == true` users.
+- **Android APK Signing**: `.github/workflows/build-android-apk.yml` has no default keystore passwords or self-signed fallback; the build fails if any required signing secret is missing.

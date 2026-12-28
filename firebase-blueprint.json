@@ -81,21 +81,22 @@
     },
     "AuthSession": {
       "title": "Firebase Authentication Session",
-      "description": "Active or historical authentication session for a Firebase-authenticated Admin or Dataset Consumer User",
+      "description": "Active or historical authentication session for a Firebase-authenticated Admin or Consumer account",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
         "role": { "type": "string", "enum": ["admin", "user"] },
         "subjectId": { "type": "string", "maxLength": 120 },
+        "meterId": { "type": "string", "maxLength": 128 },
         "displayName": { "type": "string", "maxLength": 100 },
         "subtitle": { "type": "string", "maxLength": 200 },
-        "authMethod": { "type": "string", "enum": ["firebase_google", "firebase_email", "consumer_meter"] },
+        "authMethod": { "type": "string", "enum": ["firebase_google", "firebase_email"] },
         "firebaseUid": { "type": "string", "maxLength": 128 },
         "status": { "type": "string", "enum": ["active", "signed_out"] },
         "createdAt": { "type": "string", "maxLength": 64 },
         "lastActiveAt": { "type": "string", "maxLength": 64 }
       },
-      "required": ["id", "role", "subjectId", "displayName", "authMethod", "status", "createdAt"]
+      "required": ["id", "role", "subjectId", "displayName", "authMethod", "firebaseUid", "status", "createdAt"]
     }
   },
   "firestore": {

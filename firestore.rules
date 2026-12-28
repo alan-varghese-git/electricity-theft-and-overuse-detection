@@ -2,16 +2,51 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // --- Primitive Guards ---
     function isValidId(id) {
-      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string
+        && id.size() > 0
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function incoming() {
       return request.resource.data;
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified solely from server-signed Firebase Auth custom claims (never from client payloads or Firestore fields).
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function hasMeterClaim() {
+      return isSignedIn()
+        && request.auth.token.meterId is string
+        && request.auth.token.meterId.size() > 0
+        && request.auth.token.meterId.size() <= 128
+        && request.auth.token.meterId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isConsumerOf(meterId) {
+      return hasMeterClaim() && request.auth.token.meterId == meterId;
+    }
+
+    // --- Validation Blueprints (strict key allowlists + types + bounds) ---
     function isValidMeter(data) {
-      return data.id is string && data.id.size() <= 64
+      return data.keys().hasAll([
+          'id', 'consumerName', 'sanctionedLoadKw', 'currentPowerKw', 'currentWaterLph', 'classification'
+        ])
+        && data.keys().hasOnly([
+          'id', 'consumerName', 'consumerAddress', 'consumerType', 'transformerId',
+          'sanctionedLoadKw', 'currentPowerKw', 'currentWaterLph', 'voltageV', 'powerFactor',
+          'classification', 'theftProbability', 'overuseProbability', 'occupancyStatus',
+          'anomalyReason', 'consecutiveOveruseHours', 'tamperState', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64
         && data.consumerName is string && data.consumerName.size() <= 100
         && (!('consumerAddress' in data) || (data.consumerAddress is string && data.consumerAddress.size() <= 200))
         && (!('consumerType' in data) || (data.consumerType in ['residential', 'commercial', 'industrial']))
@@ -32,8 +67,15 @@ service cloud.firestore {
     }
 
     function isValidIncident(data) {
-      return data.id is string && data.id.size() <= 64
-        && data.meterId is string && data.meterId.size() <= 64
+      return data.keys().hasAll([
+          'id', 'meterId', 'type', 'severity', 'status', 'timestamp'
+        ])
+        && data.keys().hasOnly([
+          'id', 'meterId', 'consumerName', 'type', 'severity', 'powerKw', 'waterLph',
+          'occupancyScore', 'description', 'timestamp', 'status', 'actionNotes', 'inspectorAssigned'
+        ])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64
+        && data.meterId is string && data.meterId.size() > 0 && data.meterId.size() <= 64
         && (!('consumerName' in data) || (data.consumerName is string && data.consumerName.size() <= 100))
         && data.type in ['theft', 'overuse', 'tamper_flag']
         && data.severity in ['critical', 'high', 'medium', 'low']
@@ -48,7 +90,14 @@ service cloud.firestore {
     }
 
     function isValidTransformer(data) {
-      return data.id is string && data.id.size() <= 64
+      return data.keys().hasAll([
+          'id', 'name', 'capacityKva', 'currentLoadKw', 'status'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'capacityKva', 'currentLoadKw', 'aggregateMeterLoadKw',
+          'lossDiscrepancyKw', 'lossPercentage', 'meterCount', 'status', 'location', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64
         && data.name is string && data.name.size() <= 100
         && data.capacityKva is number && data.capacityKva >= 0
         && data.currentLoadKw is number && data.currentLoadKw >= 0
@@ -62,7 +111,9 @@ service cloud.firestore {
     }
 
     function isValidAdminSlot(data) {
-      return data.id in ['ADMIN-1', 'ADMIN-2', 'ADMIN-3', 'ADMIN-4']
+      return data.keys().hasAll(['id', 'slotNumber', 'email', 'roleTitle'])
+        && data.keys().hasOnly(['id', 'slotNumber', 'email', 'roleTitle', 'lastLoginAt'])
+        && data.id in ['ADMIN-1', 'ADMIN-2', 'ADMIN-3', 'ADMIN-4']
         && data.slotNumber is number && data.slotNumber >= 1 && data.slotNumber <= 4
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
         && data.roleTitle is string && data.roleTitle.size() <= 120
@@ -70,64 +121,80 @@ service cloud.firestore {
     }
 
     function isValidAuthSession(data) {
-      return data.id is string && data.id.size() <= 128
+      return data.keys().hasAll([
+          'id', 'role', 'subjectId', 'displayName', 'authMethod', 'firebaseUid', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'role', 'subjectId', 'meterId', 'displayName', 'subtitle',
+          'authMethod', 'firebaseUid', 'status', 'createdAt', 'lastActiveAt'
+        ])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 128
         && data.role in ['admin', 'user']
         && data.subjectId is string && data.subjectId.size() <= 120
+        && (!('meterId' in data) || (data.meterId is string && data.meterId.size() <= 128))
         && data.displayName is string && data.displayName.size() <= 100
         && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 200))
-        && data.authMethod in ['admin_passkey', 'firebase_google', 'firebase_email', 'consumer_meter']
-        && (!('firebaseUid' in data) || (data.firebaseUid is string && data.firebaseUid.size() <= 128))
+        && data.authMethod in ['firebase_google', 'firebase_email']
+        && data.firebaseUid is string && data.firebaseUid.size() > 0 && data.firebaseUid.size() <= 128
         && data.status in ['active', 'signed_out']
         && data.createdAt is string && data.createdAt.size() <= 64
         && (!('lastActiveAt' in data) || (data.lastActiveAt is string && data.lastActiveAt.size() <= 64));
     }
 
-    // Default deny catch-all
+    // Default deny catch-all: nobody without an explicit rule below gets access.
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // Test connection probe document
-    match /test/{docId} {
-      allow read: if true;
-    }
-
-    // Meters collection
+    // Meters: admins read/write all; consumers can get ONLY their own meterId doc (no list).
     match /meters/{meterId} {
-      allow get, list: if true;
-      allow create: if isValidId(meterId) && incoming().id == meterId && isValidMeter(incoming());
-      allow update: if isValidId(meterId) && incoming().id == meterId && isValidMeter(incoming());
-      allow delete: if isValidId(meterId);
+      allow get: if isValidId(meterId) && (isAdmin() || isConsumerOf(meterId));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(meterId) && incoming().id == meterId && isValidMeter(incoming());
+      allow update: if isAdmin() && isValidId(meterId) && incoming().id == meterId && isValidMeter(incoming());
+      allow delete: if isAdmin() && isValidId(meterId);
     }
 
-    // Incidents collection
+    // Incidents: admins read/write all; consumers can read/list ONLY incidents matching their meterId claim.
     match /incidents/{incidentId} {
-      allow get, list: if true;
-      allow create: if isValidId(incidentId) && incoming().id == incidentId && isValidIncident(incoming());
-      allow update: if isValidId(incidentId) && incoming().id == incidentId && isValidIncident(incoming());
-      allow delete: if isValidId(incidentId);
+      allow get: if isValidId(incidentId) && (isAdmin() || isConsumerOf(resource.data.meterId));
+      allow list: if isAdmin() || (hasMeterClaim() && resource.data.meterId == request.auth.token.meterId);
+      allow create: if isAdmin() && isValidId(incidentId) && incoming().id == incidentId && isValidIncident(incoming());
+      allow update: if isAdmin() && isValidId(incidentId) && incoming().id == incidentId && isValidIncident(incoming());
+      allow delete: if isAdmin() && isValidId(incidentId);
     }
 
-    // Transformers collection
+    // Transformers: admins only.
     match /transformers/{transformerId} {
-      allow get, list: if true;
-      allow create: if isValidId(transformerId) && incoming().id == transformerId && isValidTransformer(incoming());
-      allow update: if isValidId(transformerId) && incoming().id == transformerId && isValidTransformer(incoming());
-      allow delete: if isValidId(transformerId);
+      allow get: if isAdmin() && isValidId(transformerId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(transformerId) && incoming().id == transformerId && isValidTransformer(incoming());
+      allow update: if isAdmin() && isValidId(transformerId) && incoming().id == transformerId && isValidTransformer(incoming());
+      allow delete: if isAdmin() && isValidId(transformerId);
     }
 
-    // 4 Authorized Administrator Email Slots (ADMIN-1 through ADMIN-4)
+    // Authorized admin directory: admins only.
     match /admins/{adminId} {
-      allow get, list: if true;
-      allow create, update: if isValidId(adminId) && incoming().id == adminId && isValidAdminSlot(incoming());
-      allow delete: if isValidId(adminId);
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && incoming().id == adminId && isValidAdminSlot(incoming());
+      allow update: if isAdmin() && isValidId(adminId) && incoming().id == adminId && isValidAdminSlot(incoming());
+      allow delete: if isAdmin() && isValidId(adminId);
     }
 
-    // Authentication Sessions collection
+    // Auth session audit records: admins only.
     match /auth_sessions/{sessionId} {
-      allow get, list: if true;
-      allow create, update: if isValidId(sessionId) && incoming().id == sessionId && isValidAuthSession(incoming());
-      allow delete: if isValidId(sessionId);
+      allow get: if isAdmin() && isValidId(sessionId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(sessionId) && incoming().id == sessionId && isValidAuthSession(incoming()) && incoming().firebaseUid == request.auth.uid;
+      allow update: if isAdmin() && isValidId(sessionId) && incoming().id == sessionId && isValidAuthSession(incoming()) && incoming().firebaseUid == resource.data.firebaseUid;
+      allow delete: if isAdmin() && isValidId(sessionId);
+    }
+
+    // Connection probe: admins only (no public read).
+    match /test/{docId} {
+      allow get: if isAdmin() && isValidId(docId);
+      allow list, write: if false;
     }
   }
 }

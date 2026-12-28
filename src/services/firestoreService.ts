@@ -6,8 +6,11 @@ import {
   updateDoc,
   deleteDoc,
   onSnapshot,
+  query,
+  where,
 } from 'firebase/firestore';
 import {
+  User,
   browserLocalPersistence,
   setPersistence,
   signInWithEmailAndPassword,
@@ -25,54 +28,138 @@ import {
   SGCC_METERS,
   SGCC_TRANSFORMERS,
   SGCC_INCIDENTS,
-  generate24HourProfile
+  generate24HourProfile,
 } from './gridSimulation';
 import { classifyMultiSourceReading } from './aiClassifier';
 import { getGoogleNow } from './googleTimeService';
-import { savePersistedSession, setAdminSignInInProgress } from './sessionManager';
+import { markSessionStarted, setAuthSignInInProgress } from './sessionManager';
 
-// Create an authentication session record
-export async function createFirebaseAuthSession(params: {
-  role: 'admin' | 'user';
-  subjectId: string;
-  displayName: string;
-  subtitle: string;
-  authMethod: 'firebase_email' | 'consumer_meter';
-  firebaseUid?: string;
-}): Promise<AuthSession> {
+const VALID_ID_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
+
+function isValidMeterIdClaim(value: unknown): value is string {
+  return typeof value === 'string' && VALID_ID_PATTERN.test(value.trim());
+}
+
+/**
+ * Verifies the Firebase Auth ID token custom claims on the live user object.
+ * Never reads role, admin status, or meterId from localStorage.
+ */
+export async function resolveSessionFromFirebaseUser(
+  firebaseUser: User,
+  options?: { forceRefresh?: boolean; requiredRole?: 'admin' | 'user' }
+): Promise<AuthSession | null> {
+  const tokenResult = await firebaseUser.getIdTokenResult(options?.forceRefresh ?? true);
+  const claims = tokenResult.claims;
   const now = getGoogleNow().toISOString();
-  const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
-  const cleanSub = params.subjectId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
-  const sessionId = `SES-${params.role.toUpperCase()}-${cleanSub}-${randomSuffix}`;
+  const verifiedEmail = firebaseUser.email || '';
 
-  const session: AuthSession = {
-    id: sessionId,
-    role: params.role,
-    subjectId: params.subjectId,
-    displayName: params.displayName,
-    subtitle: params.subtitle.slice(0, 190),
-    authMethod: params.authMethod,
-    ...(params.firebaseUid ? { firebaseUid: params.firebaseUid } : {}),
-    status: 'active',
-    createdAt: now,
-    lastActiveAt: now,
-  };
+  const isAdminClaim = claims.admin === true;
+  const meterIdClaim = isValidMeterIdClaim(claims.meterId) ? claims.meterId.trim() : null;
 
+  if (options?.requiredRole === 'admin') {
+    if (!isAdminClaim) {
+      return null;
+    }
+    return {
+      id: `SES-ADMIN-${firebaseUser.uid.slice(0, 24)}`,
+      role: 'admin',
+      subjectId: verifiedEmail || firebaseUser.uid,
+      displayName: firebaseUser.displayName || verifiedEmail || 'Administrator',
+      subtitle: 'System Administrator',
+      authMethod: 'firebase_email',
+      firebaseUid: firebaseUser.uid,
+      status: 'active',
+      createdAt: now,
+      lastActiveAt: now,
+    };
+  }
+
+  if (options?.requiredRole === 'user') {
+    if (!meterIdClaim) {
+      return null;
+    }
+    return {
+      id: `SES-USER-${meterIdClaim.slice(0, 24)}`,
+      role: 'user',
+      subjectId: meterIdClaim,
+      meterId: meterIdClaim,
+      displayName: firebaseUser.displayName || verifiedEmail || meterIdClaim,
+      subtitle: verifiedEmail || `Smart Meter ${meterIdClaim}`,
+      authMethod: 'firebase_email',
+      firebaseUid: firebaseUser.uid,
+      status: 'active',
+      createdAt: now,
+      lastActiveAt: now,
+    };
+  }
+
+  // Session restore: check admin claim first, then consumer meterId claim.
+  if (isAdminClaim) {
+    return {
+      id: `SES-ADMIN-${firebaseUser.uid.slice(0, 24)}`,
+      role: 'admin',
+      subjectId: verifiedEmail || firebaseUser.uid,
+      displayName: firebaseUser.displayName || verifiedEmail || 'Administrator',
+      subtitle: 'System Administrator',
+      authMethod: 'firebase_email',
+      firebaseUid: firebaseUser.uid,
+      status: 'active',
+      createdAt: now,
+      lastActiveAt: now,
+    };
+  }
+
+  if (meterIdClaim) {
+    return {
+      id: `SES-USER-${meterIdClaim.slice(0, 24)}`,
+      role: 'user',
+      subjectId: meterIdClaim,
+      meterId: meterIdClaim,
+      displayName: firebaseUser.displayName || verifiedEmail || meterIdClaim,
+      subtitle: verifiedEmail || `Smart Meter ${meterIdClaim}`,
+      authMethod: 'firebase_email',
+      firebaseUid: firebaseUser.uid,
+      status: 'active',
+      createdAt: now,
+      lastActiveAt: now,
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Ensures the currently signed-in Firebase Auth user carries admin === true
+ * before issuing privileged Firestore writes.
+ */
+async function requireAdminClaim(): Promise<User> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Administrator sign-in is required.');
+  }
+  const tokenResult = await user.getIdTokenResult();
+  if (tokenResult.claims.admin !== true) {
+    throw new Error('Administrator privileges (admin=true custom claim) are required.');
+  }
+  return user;
+}
+
+// Record an active admin authentication session in Firestore (admins only per firestore.rules)
+async function recordAdminAuthSession(session: AuthSession): Promise<void> {
   try {
     await setDoc(doc(db, 'auth_sessions', session.id), session);
   } catch (error) {
-    console.warn('Session Firestore audit log warning (proceeding with local session):', error);
+    console.warn('Admin session audit record warning:', error);
   }
-  return session;
 }
 
-// Admin Sign-In strictly using Email & Password registered in Firebase Authentication
+// Admin Sign-In using Firebase Auth Email & Password + mandatory admin=true custom claim
 export async function signInAdminWithEmailPassword(
   email: string,
   password: string
 ): Promise<AuthSession> {
   const normalizedEmail = email.trim().toLowerCase();
-  setAdminSignInInProgress(true);
+  setAuthSignInInProgress(true);
   try {
     try {
       await setPersistence(auth, browserLocalPersistence);
@@ -80,40 +167,94 @@ export async function signInAdminWithEmailPassword(
       // Fallback to default Firebase persistence if storage is restricted
     }
     const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-    const verifiedEmail = cred.user.email || normalizedEmail;
-
-    const session = await createFirebaseAuthSession({
-      role: 'admin',
-      subjectId: verifiedEmail,
-      displayName: verifiedEmail,
-      subtitle: 'System Administrator',
-      authMethod: 'firebase_email',
-      firebaseUid: cred.user.uid,
+    const session = await resolveSessionFromFirebaseUser(cred.user, {
+      forceRefresh: true,
+      requiredRole: 'admin',
     });
-    savePersistedSession(session, false);
+
+    if (!session) {
+      await firebaseSignOut(auth).catch(() => {});
+      throw new Error('Access denied. This account does not have the admin=true custom claim.');
+    }
+
+    markSessionStarted(false);
+    await recordAdminAuthSession(session);
     return session;
   } finally {
-    setAdminSignInInProgress(false);
+    setAuthSignInInProgress(false);
+  }
+}
+
+// Consumer Sign-In using Firebase Auth Email & Password + mandatory meterId custom claim
+export async function signInConsumerWithEmailPassword(
+  email: string,
+  password: string
+): Promise<AuthSession> {
+  const normalizedEmail = email.trim().toLowerCase();
+  setAuthSignInInProgress(true);
+  try {
+    try {
+      await setPersistence(auth, browserLocalPersistence);
+    } catch {
+      // Fallback to default Firebase persistence if storage is restricted
+    }
+    const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+    const session = await resolveSessionFromFirebaseUser(cred.user, {
+      forceRefresh: true,
+      requiredRole: 'user',
+    });
+
+    if (!session) {
+      await firebaseSignOut(auth).catch(() => {});
+      throw new Error('Access denied. This account is not linked to a Smart Meter ID claim.');
+    }
+
+    markSessionStarted(false);
+    return session;
+  } finally {
+    setAuthSignInInProgress(false);
   }
 }
 
 // End an active authentication session
 export async function endFirebaseAuthSession(session: AuthSession | null): Promise<void> {
-  if (!session) return;
   try {
-    await updateDoc(doc(db, 'auth_sessions', session.id), {
-      status: 'signed_out',
-      lastActiveAt: getGoogleNow().toISOString(),
-    });
-    if (auth.currentUser) {
-      await firebaseSignOut(auth);
+    if (session?.role === 'admin' && auth.currentUser) {
+      const tokenResult = await auth.currentUser.getIdTokenResult();
+      if (tokenResult.claims.admin === true) {
+        await updateDoc(doc(db, 'auth_sessions', session.id), {
+          status: 'signed_out',
+          lastActiveAt: getGoogleNow().toISOString(),
+        });
+      }
     }
   } catch (error) {
-    console.warn('Session sign-out update warning:', error);
+    console.warn('Session sign-out audit update warning:', error);
+  } finally {
+    if (auth.currentUser) {
+      await firebaseSignOut(auth).catch((err) => {
+        console.warn('Firebase sign-out warning:', err);
+      });
+    }
   }
 }
 
-// Subscribe to all meters in real-time
+function attachHistoryProfile(data: Meter): Meter {
+  return {
+    ...data,
+    history: generate24HourProfile(
+      data.id,
+      data.sanctionedLoadKw,
+      data.tamperState || 'none',
+      data.currentPowerKw,
+      data.currentWaterLph,
+      getGoogleNow().getHours(),
+      data.consumerType
+    ),
+  };
+}
+
+// Admin-only: Subscribe to all meters in real-time
 export function subscribeToMeters(
   callback: (meters: Meter[]) => void,
   onError?: (err: Error) => void
@@ -124,26 +265,14 @@ export function subscribeToMeters(
     (snapshot) => {
       const meters: Meter[] = [];
       snapshot.forEach((docSnap) => {
-        const data = docSnap.data() as Meter;
-        // Generate 24-hour profile anchored at current local hour reflecting tamperState & readings
-        data.history = generate24HourProfile(
-          data.id,
-          data.sanctionedLoadKw,
-          data.tamperState || 'none',
-          data.currentPowerKw,
-          data.currentWaterLph,
-          getGoogleNow().getHours(),
-          data.consumerType
-        );
-        meters.push(data);
+        meters.push(attachHistoryProfile(docSnap.data() as Meter));
       });
-      // Sort stably by ID
       meters.sort((a, b) => a.id.localeCompare(b.id));
       callback(meters);
     },
     (error) => {
       try {
-        handleFirestoreError(error, OperationType.GET, 'meters');
+        handleFirestoreError(error, OperationType.LIST, 'meters');
       } catch (e) {
         if (onError) onError(e as Error);
       }
@@ -151,7 +280,33 @@ export function subscribeToMeters(
   );
 }
 
-// Subscribe to incidents in real-time
+// Consumer-scoped: Subscribe ONLY to the signed-in consumer's own meter document
+export function subscribeToMeterById(
+  meterId: string,
+  callback: (meter: Meter | null) => void,
+  onError?: (err: Error) => void
+) {
+  const meterRef = doc(db, 'meters', meterId);
+  return onSnapshot(
+    meterRef,
+    (docSnap) => {
+      if (!docSnap.exists()) {
+        callback(null);
+        return;
+      }
+      callback(attachHistoryProfile(docSnap.data() as Meter));
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.GET, `meters/${meterId}`);
+      } catch (e) {
+        if (onError) onError(e as Error);
+      }
+    }
+  );
+}
+
+// Admin-only: Subscribe to all incidents in real-time
 export function subscribeToIncidents(
   callback: (incidents: Incident[]) => void,
   onError?: (err: Error) => void
@@ -164,13 +319,12 @@ export function subscribeToIncidents(
       snapshot.forEach((docSnap) => {
         incidents.push(docSnap.data() as Incident);
       });
-      // Sort by newest timestamp first
       incidents.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
       callback(incidents);
     },
     (error) => {
       try {
-        handleFirestoreError(error, OperationType.GET, 'incidents');
+        handleFirestoreError(error, OperationType.LIST, 'incidents');
       } catch (e) {
         if (onError) onError(e as Error);
       }
@@ -178,7 +332,37 @@ export function subscribeToIncidents(
   );
 }
 
-// Subscribe to transformers in real-time
+// Consumer-scoped: Subscribe ONLY to incidents matching the consumer's meterId claim
+export function subscribeToIncidentsForMeter(
+  meterId: string,
+  callback: (incidents: Incident[]) => void,
+  onError?: (err: Error) => void
+) {
+  const incidentsQuery = query(
+    collection(db, 'incidents'),
+    where('meterId', '==', meterId)
+  );
+  return onSnapshot(
+    incidentsQuery,
+    (snapshot) => {
+      const incidents: Incident[] = [];
+      snapshot.forEach((docSnap) => {
+        incidents.push(docSnap.data() as Incident);
+      });
+      incidents.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      callback(incidents);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, `incidents?meterId=${meterId}`);
+      } catch (e) {
+        if (onError) onError(e as Error);
+      }
+    }
+  );
+}
+
+// Admin-only: Subscribe to transformers in real-time
 export function subscribeToTransformers(
   callback: (transformers: Transformer[]) => void,
   onError?: (err: Error) => void
@@ -196,7 +380,7 @@ export function subscribeToTransformers(
     },
     (error) => {
       try {
-        handleFirestoreError(error, OperationType.GET, 'transformers');
+        handleFirestoreError(error, OperationType.LIST, 'transformers');
       } catch (e) {
         if (onError) onError(e as Error);
       }
@@ -204,19 +388,7 @@ export function subscribeToTransformers(
   );
 }
 
-// Seed initial data if database is empty or still holds the legacy 8-node dataset
-export async function seedInitialGridDataIfEmpty(): Promise<void> {
-  try {
-    const snap = await getDocs(collection(db, 'meters'));
-    if (snap.empty || snap.size < 12) {
-      await switchGridDataset('us_cities');
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'meters_seed');
-  }
-}
-
-// Update a meter reading and reclassify via XGBoost
+// Admin-only: Update a meter reading and reclassify via XGBoost
 export async function updateMeterSimulationReading(
   meter: Meter,
   updates: {
@@ -228,6 +400,8 @@ export async function updateMeterSimulationReading(
     hourOfDay?: number;
   }
 ): Promise<Meter> {
+  await requireAdminClaim();
+
   const newPower = updates.powerKw !== undefined ? Number(updates.powerKw.toFixed(2)) : meter.currentPowerKw;
   const newWater = updates.waterLph !== undefined ? Number(updates.waterLph.toFixed(1)) : meter.currentWaterLph;
   const newVoltage = updates.voltageV !== undefined ? Math.round(updates.voltageV) : meter.voltageV;
@@ -344,11 +518,12 @@ function computeConsecutiveOveruseHours(meter: Meter, newPower: number): number 
   return 0;
 }
 
-// Update incident status
+// Admin-only: Update incident status or inspector
 export async function updateIncident(
   incidentId: string,
   updates: Partial<Incident>
 ): Promise<void> {
+  await requireAdminClaim();
   try {
     const cleanUpdates: Record<string, unknown> = {};
     Object.entries(updates).forEach(([k, v]) => {
@@ -360,7 +535,7 @@ export async function updateIncident(
   }
 }
 
-// Add a new consumer meter
+// Admin-only: Add a new consumer meter
 export async function addCustomMeter(
   meter: Omit<
     Meter,
@@ -372,6 +547,8 @@ export async function addCustomMeter(
     | 'updatedAt'
   >
 ): Promise<void> {
+  await requireAdminClaim();
+
   const classificationResult = classifyMultiSourceReading({
     powerKw: meter.currentPowerKw,
     waterLph: meter.currentWaterLph,
@@ -399,13 +576,14 @@ export async function addCustomMeter(
   }
 }
 
-// Reset grid back to default baseline
+// Admin-only: Reset grid back to default baseline
 export async function resetGridToDefault(): Promise<void> {
   await switchGridDataset('default');
 }
 
-// Switch dataset between Synthetic Greenwood (12 nodes), US Cities (30 nodes), and SGCC State Grid (28 nodes)
+// Admin-only: Switch dataset between Synthetic Greenwood (12 nodes), US Cities (30 nodes), and SGCC State Grid (28 nodes)
 export async function switchGridDataset(dataset: 'default' | 'us_cities' | 'sgcc'): Promise<void> {
+  await requireAdminClaim();
   try {
     let metersToLoad = INITIAL_METERS;
     let transformersToLoad = INITIAL_TRANSFORMERS;
@@ -421,7 +599,6 @@ export async function switchGridDataset(dataset: 'default' | 'us_cities' | 'sgcc
       incidentsToLoad = US_CITIES_INCIDENTS;
     }
 
-    // Remove existing records for a clean state
     const currentMetersSnap = await getDocs(collection(db, 'meters'));
     await Promise.all(currentMetersSnap.docs.map((d) => deleteDoc(d.ref)));
 

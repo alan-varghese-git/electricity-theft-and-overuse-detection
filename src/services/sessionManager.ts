@@ -20,29 +20,40 @@ export type AppRoute =
   | { view: 'admin'; tab: AdminTab };
 
 const STORAGE_KEYS = {
-  SESSION: 'enerstryx-auth-session-v1',
   LAST_ACTIVITY: 'enerstryx-last-activity-v1',
   ACTIVE_ROUTE: 'enerstryx-active-route-v1',
   LOGOUT_EVENT: 'enerstryx-logout-event-v1',
+  LOGIN_EVENT: 'enerstryx-login-event-v1',
   EXPIRED_NOTICE: 'enerstryx-session-expired-notice-v1',
 } as const;
+
+// Clean up any legacy role/session cache from earlier versions so auth claims are never read from localStorage.
+const LEGACY_SESSION_KEY = 'enerstryx-auth-session-v1';
 
 const BROADCAST_CHANNEL_NAME = 'enerstryx-session-sync-v1';
 
 export type CrossTabSessionMessage =
   | { type: 'ACTIVITY'; timestamp: number }
   | { type: 'LOGOUT'; reason: LogoutReason; timestamp: number }
-  | { type: 'LOGIN'; session: AuthSession; timestamp: number };
+  | { type: 'LOGIN'; timestamp: number };
 
 let broadcastChannel: BroadcastChannel | null = null;
-let adminSignInInProgress = false;
+let authSignInInProgress = false;
 
-export function setAdminSignInInProgress(inProgress: boolean): void {
-  adminSignInInProgress = inProgress;
+export function setAuthSignInInProgress(inProgress: boolean): void {
+  authSignInInProgress = inProgress;
 }
 
-export function isAdminSignInInProgress(): boolean {
-  return adminSignInInProgress;
+export function isAuthSignInInProgress(): boolean {
+  return authSignInInProgress;
+}
+
+export function purgeLegacyStoredSession(): void {
+  try {
+    localStorage.removeItem(LEGACY_SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function getBroadcastChannel(): BroadcastChannel | null {
@@ -82,13 +93,17 @@ export function getLastActivityTimestamp(): number | null {
 
 export function isSessionExpired(nowMs: number = Date.now()): boolean {
   const lastActivity = getLastActivityTimestamp();
-  if (lastActivity === null) return true;
+  if (lastActivity === null) return false;
   return nowMs - lastActivity >= SESSION_TIMEOUT_MS;
+}
+
+export function hasRecordedActivity(): boolean {
+  return getLastActivityTimestamp() !== null;
 }
 
 export function getRemainingSessionMs(nowMs: number = Date.now()): number {
   const lastActivity = getLastActivityTimestamp();
-  if (lastActivity === null) return 0;
+  if (lastActivity === null) return SESSION_TIMEOUT_MS;
   return Math.max(0, SESSION_TIMEOUT_MS - (nowMs - lastActivity));
 }
 
@@ -106,84 +121,30 @@ export function recordSessionActivity(broadcast = true): number {
 }
 
 /**
- * Strips any sensitive fields and stores only safe session metadata (never passwords or PINs).
+ * Marks a newly verified Firebase Auth session as active for inactivity tracking.
+ * Never persists role, claims, or user profile data in localStorage.
  */
-function sanitizeSession(session: AuthSession): AuthSession {
-  return {
-    id: session.id,
-    role: session.role,
-    subjectId: session.subjectId,
-    displayName: session.displayName,
-    subtitle: session.subtitle,
-    authMethod: session.authMethod,
-    ...(session.firebaseUid ? { firebaseUid: session.firebaseUid } : {}),
-    status: session.status,
-    createdAt: session.createdAt,
-    lastActiveAt: session.lastActiveAt,
-  };
-}
-
-export function savePersistedSession(session: AuthSession, broadcast = true): void {
-  const safeSession = sanitizeSession(session);
+export function markSessionStarted(broadcast = true): void {
   const now = Date.now();
+  purgeLegacyStoredSession();
   try {
-    localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(safeSession));
     localStorage.setItem(STORAGE_KEYS.LAST_ACTIVITY, String(now));
     localStorage.removeItem(STORAGE_KEYS.EXPIRED_NOTICE);
+    if (broadcast) {
+      localStorage.setItem(STORAGE_KEYS.LOGIN_EVENT, String(now));
+    }
   } catch {
     // ignore storage errors
   }
   if (broadcast) {
-    postCrossTabMessage({ type: 'LOGIN', session: safeSession, timestamp: now });
+    postCrossTabMessage({ type: 'LOGIN', timestamp: now });
   }
-}
-
-export function readRawPersistedSession(): AuthSession | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<AuthSession>;
-    if (
-      parsed &&
-      typeof parsed.id === 'string' &&
-      (parsed.role === 'admin' || parsed.role === 'user') &&
-      typeof parsed.subjectId === 'string' &&
-      typeof parsed.displayName === 'string' &&
-      parsed.status === 'active'
-    ) {
-      return sanitizeSession(parsed as AuthSession);
-    }
-  } catch {
-    // ignore malformed storage
-  }
-  return null;
-}
-
-/**
- * Loads the persisted session ONLY if it has not exceeded SESSION_TIMEOUT_MS.
- * If a session exists in storage but is expired, clears it immediately without restarting it.
- */
-export function restoreValidSession(): {
-  session: AuthSession | null;
-  expiredOnLoad: boolean;
-} {
-  const stored = readRawPersistedSession();
-  if (!stored) {
-    return { session: null, expiredOnLoad: false };
-  }
-
-  if (isSessionExpired(Date.now())) {
-    clearPersistedSession('expired', false);
-    return { session: null, expiredOnLoad: true };
-  }
-
-  return { session: stored, expiredOnLoad: false };
 }
 
 export function clearPersistedSession(reason: LogoutReason, broadcast = true): void {
   const now = Date.now();
+  purgeLegacyStoredSession();
   try {
-    localStorage.removeItem(STORAGE_KEYS.SESSION);
     localStorage.removeItem(STORAGE_KEYS.LAST_ACTIVITY);
     localStorage.removeItem(STORAGE_KEYS.ACTIVE_ROUTE);
     if (reason === 'expired') {
@@ -271,9 +232,9 @@ export function loadLastSavedRoute(): AppRoute | null {
 }
 
 /**
- * Resolves the permitted route for the given session, enforcing strict role-based access control.
+ * Resolves the permitted route for the given verified Firebase Auth session.
  * - Logged-out users are always forced to #/login.
- * - Customers are strictly restricted to #/customer (never #/admin/*).
+ * - Consumers are strictly restricted to #/customer (never #/admin/*).
  * - Admins are strictly restricted to #/admin/{grid|topology|incidents}.
  */
 export function resolveAuthorizedRoute(
@@ -291,7 +252,7 @@ export function resolveAuthorizedRoute(
     return { view: 'customer' };
   }
 
-  // Admin role
+  // Admin role (already verified via Firebase custom claim admin === true)
   if (parsed.view === 'admin') {
     return parsed;
   }
@@ -330,11 +291,12 @@ export function pushBrowserRoute(route: AppRoute): void {
 
 /**
  * Subscribes to cross-tab activity, login, and logout events via both BroadcastChannel and storage events.
+ * Login sync only notifies other tabs to re-check Firebase Auth claims; it never trusts stored role data.
  */
 export function subscribeCrossTabSessionEvents(handlers: {
   onActivity: (timestamp: number) => void;
   onLogout: (reason: LogoutReason) => void;
-  onLogin: (session: AuthSession) => void;
+  onLogin: () => void;
 }): () => void {
   const handleChannelMessage = (event: MessageEvent<CrossTabSessionMessage>) => {
     const data = event.data;
@@ -343,8 +305,8 @@ export function subscribeCrossTabSessionEvents(handlers: {
       handlers.onActivity(data.timestamp);
     } else if (data.type === 'LOGOUT') {
       handlers.onLogout(data.reason);
-    } else if (data.type === 'LOGIN' && data.session) {
-      handlers.onLogin(sanitizeSession(data.session));
+    } else if (data.type === 'LOGIN') {
+      handlers.onLogin();
     }
   };
 
@@ -369,16 +331,8 @@ export function subscribeCrossTabSessionEvents(handlers: {
       return;
     }
 
-    if (event.key === STORAGE_KEYS.SESSION) {
-      if (!event.newValue) {
-        const expired = localStorage.getItem(STORAGE_KEYS.EXPIRED_NOTICE) === '1';
-        handlers.onLogout(expired ? 'expired' : 'manual');
-      } else {
-        const synced = readRawPersistedSession();
-        if (synced && !isSessionExpired()) {
-          handlers.onLogin(synced);
-        }
-      }
+    if (event.key === STORAGE_KEYS.LOGIN_EVENT && event.newValue) {
+      handlers.onLogin();
     }
   };
 

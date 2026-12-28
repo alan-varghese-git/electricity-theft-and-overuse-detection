@@ -7,52 +7,68 @@ import {
   Sun,
   Moon,
   AlertCircle,
-  Zap,
-  Layers,
   Mail,
 } from 'lucide-react';
-import { AuthSession, Meter } from '../types';
+import { AuthSession } from '../types';
 import {
-  createFirebaseAuthSession,
   signInAdminWithEmailPassword,
+  signInConsumerWithEmailPassword,
 } from '../services/firestoreService';
 import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { InteractiveHoverButton } from './InteractiveHoverButton';
 
 interface LoginPortalProps {
-  meters: Meter[];
-  currentDataset: 'default' | 'us_cities' | 'sgcc';
-  onSwitchDataset: (dataset: 'default' | 'us_cities' | 'sgcc') => Promise<void>;
   onAuthenticated: (session: AuthSession) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  isLoadingData: boolean;
   sessionNotice?: string | null;
   onClearSessionNotice?: () => void;
 }
 
+function mapAuthError(err: unknown, fallback: string): string {
+  const firebaseError = err as { code?: string; message?: string };
+  const code = firebaseError?.code || '';
+
+  if (code === 'auth/unauthorized-domain') {
+    return 'Domain not authorized in Firebase Authentication.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email/Password sign-in is disabled in Firebase Authentication.';
+  }
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/user-not-found' ||
+    code === 'auth/wrong-password'
+  ) {
+    return 'Invalid email or password.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many failed attempts. Please try again later.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error. Check your internet connection.';
+  }
+  return firebaseError?.message || fallback;
+}
+
 export const LoginPortal: React.FC<LoginPortalProps> = ({
-  meters,
-  currentDataset,
-  onSwitchDataset,
   onAuthenticated,
   theme,
   onToggleTheme,
-  isLoadingData,
   sessionNotice = null,
   onClearSessionNotice,
 }) => {
   const [loginMode, setLoginMode] = useState<'user' | 'admin'>('user');
   const isAdminMode = loginMode === 'admin';
 
-  // Admin Login State (Email & Password only)
+  // Admin Login State (Firebase Auth Email & Password + admin=true claim)
   const [adminEmail, setAdminEmail] = useState<string>('');
   const [adminPassword, setAdminPassword] = useState<string>('');
 
-  // Consumer Login State (Meter ID & PIN)
-  const [meterIdInput, setMeterIdInput] = useState<string>('');
-  const [consumerPin, setConsumerPin] = useState<string>('1234');
+  // Consumer Login State (Firebase Auth Email & Password + meterId claim)
+  const [consumerEmail, setConsumerEmail] = useState<string>('');
+  const [consumerPassword, setConsumerPassword] = useState<string>('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -78,28 +94,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
       onAuthenticated(session);
     } catch (err: unknown) {
       console.error('Administrator authentication error:', err);
-      const firebaseError = err as { code?: string; message?: string };
-      const code = firebaseError?.code || '';
-
-      if (code === 'auth/unauthorized-domain') {
-        setErrorMsg(
-          'Domain not authorized: Add "alan-varghese-git.github.io" to Authorized Domains in Firebase Authentication.'
-        );
-      } else if (code === 'auth/operation-not-allowed') {
-        setErrorMsg('Email/Password sign-in is disabled in Firebase Authentication.');
-      } else if (
-        code === 'auth/invalid-credential' ||
-        code === 'auth/user-not-found' ||
-        code === 'auth/wrong-password'
-      ) {
-        setErrorMsg('Invalid email or password.');
-      } else if (code === 'auth/too-many-requests') {
-        setErrorMsg('Too many failed attempts. Please try again later.');
-      } else if (code === 'auth/network-request-failed') {
-        setErrorMsg('Network error. Check your internet connection.');
-      } else {
-        setErrorMsg(firebaseError?.message || 'Authentication failed.');
-      }
+      setErrorMsg(mapAuthError(err, 'Authentication failed.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -110,35 +105,18 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
     setErrorMsg(null);
     onClearSessionNotice?.();
 
-    const trimmedMeterId = meterIdInput.trim().toUpperCase();
-    if (!trimmedMeterId) {
-      setErrorMsg('Enter your Smart Meter ID.');
-      return;
-    }
-
-    const matchedMeter = meters.find((m) => m.id.toUpperCase() === trimmedMeterId);
-    if (!matchedMeter) {
-      setErrorMsg(`Meter ID "${trimmedMeterId}" not found in the selected grid network.`);
-      return;
-    }
-
-    if (!consumerPin.trim()) {
-      setErrorMsg('Enter your access PIN (default: 1234).');
+    if (!consumerEmail.trim() || !consumerPassword) {
+      setErrorMsg('Enter your consumer email and password.');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const session = await createFirebaseAuthSession({
-        role: 'user',
-        subjectId: matchedMeter.id,
-        displayName: matchedMeter.consumerName,
-        subtitle: `${matchedMeter.consumerAddress} · ${matchedMeter.transformerId}`,
-        authMethod: 'consumer_meter',
-      });
+      const session = await signInConsumerWithEmailPassword(consumerEmail, consumerPassword);
       onAuthenticated(session);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Sign-in failed.');
+    } catch (err: unknown) {
+      console.error('Consumer authentication error:', err);
+      setErrorMsg(mapAuthError(err, 'Sign-in failed.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -286,78 +264,41 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
 
               <div>
                 <label className="block text-[9.5px] md:text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-1.5">
-                  Grid Network
+                  Email
                 </label>
                 <div className="relative">
-                  <Layers className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <select
-                    value={currentDataset}
-                    onChange={(e) => {
-                      onSwitchDataset(e.target.value as 'default' | 'us_cities' | 'sgcc');
-                      setErrorMsg(null);
-                    }}
-                    disabled={isLoadingData}
-                    className="w-full min-h-[38px] md:min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-8 py-2 text-[12px] md:text-xs font-medium tracking-[-0.005em] text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 cursor-pointer disabled:opacity-60 transition-all"
-                  >
-                    <option value="sgcc">SGCC State Grid (28 Meters)</option>
-                    <option value="us_cities">US Metro Grid (30 Meters)</option>
-                    <option value="default">Greenwood Municipal (12 Meters)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-[9.5px] md:text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    Smart Meter ID
-                  </label>
-                  {meters.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setMeterIdInput(meters[0].id)}
-                      className="text-[10px] md:text-[11px] text-fire-600 dark:text-fire-400 hover:underline font-mono font-medium tracking-[0.02em] cursor-pointer"
-                    >
-                      Use {meters[0].id}
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <Zap className="w-3.5 h-3.5 text-fire-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="text"
+                    type="email"
                     required
-                    value={meterIdInput}
+                    autoComplete="email"
+                    value={consumerEmail}
                     onChange={(e) => {
-                      setMeterIdInput(e.target.value);
+                      setConsumerEmail(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    placeholder={
-                      currentDataset === 'sgcc'
-                        ? 'SGCC-SHA-101'
-                        : currentDataset === 'us_cities'
-                        ? 'US-ATX-101'
-                        : 'MTR-1001'
-                    }
-                    className="w-full min-h-[38px] md:min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-[12px] md:text-xs font-mono font-semibold tracking-[0.04em] uppercase text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 placeholder:normal-case focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
+                    placeholder="consumer@example.com"
+                    className="w-full min-h-[38px] md:min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-[12px] md:text-xs font-mono tracking-[0.02em] text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[9.5px] md:text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-1.5">
-                  Access PIN
+                  Password
                 </label>
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     required
-                    value={consumerPin}
+                    autoComplete="current-password"
+                    value={consumerPassword}
                     onChange={(e) => {
-                      setConsumerPin(e.target.value);
+                      setConsumerPassword(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    placeholder="1234"
+                    placeholder="••••••••"
                     className="w-full min-h-[38px] md:min-h-[42px] bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200/90 dark:border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-[12px] md:text-xs font-mono tracking-[0.02em] text-slate-900 dark:text-white focus:outline-none focus:border-fire-500 focus:ring-2 focus:ring-fire-500/20 transition-all"
                   />
                 </div>
@@ -431,6 +372,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   <input
                     type="email"
                     required
+                    autoComplete="email"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                     placeholder="admin@example.com"
@@ -448,6 +390,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   <input
                     type="password"
                     required
+                    autoComplete="current-password"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="••••••••"
@@ -491,7 +434,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   Consumer Portal
                 </h2>
                 <p className="text-xs text-white/80 mt-2 mb-6 max-w-[230px] leading-relaxed">
-                  Switch here to sign in with your Smart Meter ID and PIN.
+                  Switch here to sign in with your consumer account credentials.
                 </p>
                 <button
                   type="button"

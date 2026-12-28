@@ -12,6 +12,12 @@ android/
 dev-dist/
 *.apk
 *.keystore
+*.jks
+*.p12
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*-adminsdk-*.json
 ml/data/
 ml/.venv/
 __pycache__/

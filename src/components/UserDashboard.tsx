@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   AlertTriangle,
   Flame,
@@ -9,20 +9,16 @@ import {
   LogOut,
   Sun,
   Moon,
-  RotateCcw,
   Clock,
-  Play,
-  Pause,
   Loader2,
 } from 'lucide-react';
-import { AuthSession, Incident, Meter, Transformer } from '../types';
-import { updateMeterSimulationReading } from '../services/firestoreService';
-import { computeRealisticMeterTick } from '../services/gridSimulation';
+import { AuthSession, Incident, Meter } from '../types';
 import {
   ensureGoogleTimeSync,
   getGoogleNow,
   subscribeGoogleTimeSync,
 } from '../services/googleTimeService';
+import { downloadSafeCsv } from '../utils/csv';
 import { UsageVariationChart } from './UsageVariationChart';
 import { EnerStryxMark, EnerStryxWordmark } from './EnerStryxLogo';
 import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
@@ -30,10 +26,7 @@ import { ScrollProgressBar, ScrollReveal, AnimatedCounter, EASE_OUT_EXPO } from 
 interface UserDashboardProps {
   session: AuthSession;
   meter: Meter | null;
-  allMeters: Meter[];
-  transformers: Transformer[];
   incidents: Incident[];
-  onSwitchUserMeter: (meter: Meter) => void;
   onSignOut: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
@@ -43,24 +36,14 @@ interface UserDashboardProps {
 export const UserDashboard: React.FC<UserDashboardProps> = ({
   session,
   meter,
-  allMeters,
-  transformers,
   incidents,
-  onSwitchUserMeter,
   onSignOut,
   theme,
   onToggleTheme,
   isLoadingData = false,
 }) => {
   const [chartMetric, setChartMetric] = useState<'both' | 'power' | 'water'>('both');
-  const [isUpdatingMode, setIsUpdatingMode] = useState(false);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [nowTime, setNowTime] = useState<Date>(() => getGoogleNow());
-  const [isLiveStreamOn, setIsLiveStreamOn] = useState(false);
-  const [lastPowerDeltaKw, setLastPowerDeltaKw] = useState(0);
-
-  const meterRef = useRef(meter);
-  meterRef.current = meter;
 
   // Authoritative Google Time clock ticking every second
   useEffect(() => {
@@ -72,30 +55,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       clearInterval(timer);
     };
   }, []);
-
-  // Optional consumer live telemetry auto-stream
-  useEffect(() => {
-    if (!isLiveStreamOn || !meterRef.current) return;
-
-    const runTick = () => {
-      const m = meterRef.current;
-      if (!m) return;
-      const now = getGoogleNow();
-      const tick = computeRealisticMeterTick(m, now.getHours(), now.getMinutes());
-      setLastPowerDeltaKw(Number((tick.powerKw - m.currentPowerKw).toFixed(2)));
-      updateMeterSimulationReading(m, {
-        powerKw: tick.powerKw,
-        waterLph: tick.waterLph,
-        voltageV: tick.voltageV,
-        powerFactor: tick.powerFactor,
-        hourOfDay: now.getHours(),
-      }).catch(console.error);
-    };
-
-    runTick();
-    const timer = setInterval(runTick, 2200);
-    return () => clearInterval(timer);
-  }, [isLiveStreamOn]);
 
   const currentHour = nowTime.getHours();
   const currentMinute = nowTime.getMinutes();
@@ -109,7 +68,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         <div className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6 gap-3">
           <Loader2 className="w-6 h-6 text-fire-500 animate-spin" />
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Restoring consumer session ({session.subjectId})...
+            Loading your meter ({session.subjectId})...
           </span>
         </div>
       );
@@ -120,7 +79,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 max-w-md w-full text-center space-y-4">
           <div className="text-sm font-bold">Consumer Meter Record Not Found</div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            The meter ID ({session.subjectId}) is not in the currently loaded dataset.
+            The meter ID ({session.subjectId}) linked to your account could not be found.
           </p>
           <button
             type="button"
@@ -135,7 +94,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   }
 
   const history = meter.history || [];
-  const transformer = transformers.find((t) => t.id === meter.transformerId);
   const userIncidents = incidents.filter((inc) => inc.meterId === meter.id);
 
   // Compute comprehensive usage statistics from 24-hour profile
@@ -145,10 +103,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const peakHourPoint = history.find((pt) => pt.powerKw === peakPowerKw);
 
   const dailyWaterLiters = history.reduce((sum, pt) => sum + pt.waterLph, 0);
-  const avgWaterLph = history.length > 0 ? dailyWaterLiters / history.length : meter.currentWaterLph;
 
   // Time-of-Use (ToU) Breakdown
-  const offPeakHours = history.filter((pt) => pt.hour >= 0 && pt.hour < 6 || pt.hour === 23);
+  const offPeakHours = history.filter((pt) => (pt.hour >= 0 && pt.hour < 6) || pt.hour === 23);
   const peakHours = history.filter((pt) => (pt.hour >= 6 && pt.hour <= 9) || (pt.hour >= 17 && pt.hour <= 22));
   const midPeakHours = history.filter((pt) => pt.hour >= 10 && pt.hour <= 16);
 
@@ -163,48 +120,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const isOveruse = meter.classification === 'overuse';
   const isVacant = meter.occupancyStatus === 'vacant';
   const loadPct = Math.round((meter.currentPowerKw / meter.sanctionedLoadKw) * 100);
+  const overuseThresholdKw = meter.sanctionedLoadKw * 1.25;
 
   const estimatedMonthlyEnergyCost = dailyEnergyKwh * 30 * ratePerKwh;
   const estimatedMonthlyWaterCost = (dailyWaterLiters * 30 / 1000) * waterRatePer1000L;
   const overusePenalty = isOveruse ? (meter.currentPowerKw - meter.sanctionedLoadKw) * 14.5 : 0;
   const estimatedTotalMonthlyBill = estimatedMonthlyEnergyCost + estimatedMonthlyWaterCost + overusePenalty;
-
-  const handleUpdateConsumerMode = async (mode: 'normal' | 'vacation' | 'heavy_appliance') => {
-    if (isUpdatingMode) return;
-    setIsUpdatingMode(true);
-    try {
-      if (mode === 'vacation') {
-        await updateMeterSimulationReading(meter, {
-          powerKw: 0.11,
-          waterLph: 0.1,
-          tamperState: 'vacation',
-          hourOfDay: currentHour,
-        });
-        setFeedbackMessage('Vacation / Away Mode enabled. Standby power (0.11 kW) and zero water flow synced.');
-      } else if (mode === 'heavy_appliance') {
-        const highLoad = Number((meter.sanctionedLoadKw * 2.1).toFixed(2));
-        await updateMeterSimulationReading(meter, {
-          powerKw: highLoad,
-          waterLph: 26.0,
-          tamperState: 'crypto_mining',
-          hourOfDay: currentHour,
-        });
-        setFeedbackMessage(`Heavy Load simulated (${highLoad} kW). Overuse warning triggered in real time.`);
-      } else {
-        const nominalLoad = Number((meter.sanctionedLoadKw * 0.48).toFixed(2));
-        await updateMeterSimulationReading(meter, {
-          powerKw: nominalLoad,
-          waterLph: 21.0,
-          tamperState: 'none',
-          hourOfDay: currentHour,
-        });
-        setFeedbackMessage(`Normal Household Load restored (${nominalLoad} kW, 21.0 L/h).`);
-      }
-      setTimeout(() => setFeedbackMessage(null), 4000);
-    } finally {
-      setIsUpdatingMode(false);
-    }
-  };
 
   const handleDownloadStatement = () => {
     const headers = ['Hour', 'Power (kW)', 'Sanctioned Limit (kW)', 'Water Flow (L/h)', 'Hourly Cost ($)', 'Status'];
@@ -216,18 +137,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       (pt.powerKw * ratePerKwh).toFixed(3),
       pt.classification,
     ]);
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `${meter.id}_usage_statement.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadSafeCsv(`${meter.id}_usage_statement.csv`, headers, rows);
   };
-
-  // Active hour live telemetry anchored inside UsageVariationChart
 
   return (
     <div className="relative z-[1] min-h-screen text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-150">
@@ -253,24 +164,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </div>
           </div>
 
-          {/* Right Controls: Switch Dataset User, Export Statement, Theme Toggle, Sign Out */}
+          {/* Right Controls: Export Statement, Theme Toggle, Sign Out */}
           <div className="flex items-center gap-2 shrink-0">
-            <select
-              value={meter.id}
-              onChange={(e) => {
-                const found = allMeters.find((m) => m.id === e.target.value);
-                if (found) onSwitchUserMeter(found);
-              }}
-              className="hidden md:block h-9 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer whitespace-nowrap shrink-0"
-              aria-label="Switch Consumer Account"
-            >
-              {allMeters.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.id} — {m.consumerName.split('(')[0].trim()}
-                </option>
-              ))}
-            </select>
-
             <button
               type="button"
               onClick={handleDownloadStatement}
@@ -354,9 +249,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
 
           <div className="text-xs font-mono shrink-0 md:text-right space-y-0.5">
-            <div className="font-semibold">
-              Feeder: {meter.transformerId} {transformer ? `(${transformer.name.split('(')[0].trim()})` : ''}
-            </div>
+            <div className="font-semibold">Feeder: {meter.transformerId}</div>
             <div className="opacity-80 capitalize">
               Tariff: {meter.consumerType} · Sanctioned Limit: {meter.sanctionedLoadKw.toFixed(1)} kW
             </div>
@@ -440,7 +333,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
         </ScrollReveal>
 
-        {/* Chart & Self-Service Appliance Controls Row */}
+        {/* Chart & Account Details Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* 24-Hour Diurnal Load & Water Chart */}
           <ScrollReveal
@@ -480,28 +373,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsLiveStreamOn((prev) => !prev)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                      isLiveStreamOn
-                        ? 'bg-fire-500 hover:bg-fire-600 text-white shadow-xs'
-                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    {isLiveStreamOn ? (
-                      <>
-                        <Pause className="w-3 h-3 fill-current" />
-                        <span>Live</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-3 h-3 fill-current" />
-                        <span>Auto Stream</span>
-                      </>
-                    )}
-                  </button>
-
                   <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
                     {(['both', 'power', 'water'] as const).map((mode) => (
                       <button
@@ -541,8 +412,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 heightClassName="h-48 sm:h-52"
                 chartWidth={760}
                 chartHeight={195}
-                isLiveStreaming={isLiveStreamOn}
-                powerDeltaKw={lastPowerDeltaKw}
+                isLiveStreaming={false}
+                powerDeltaKw={0}
                 seriesKey={`consumer-${meter.id}`}
               />
             </div>
@@ -564,78 +435,37 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </div>
           </ScrollReveal>
 
-          {/* Right Column: Usage Summary & Consumer Controls */}
+          {/* Right Column: Read-Only Meter Details & Billing Summary */}
           <ScrollReveal delay={0.14} className="lg:col-span-4 space-y-5">
-            {/* Consumer Load & Mode Controls */}
+            {/* Read-Only Account & Threshold Card */}
             <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xs">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Household Mode &amp; Load Controls
+                  Smart Meter Profile
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Test how your smart meter responds to vacation mode or high-power appliances in real time.
+                  Read-only telemetry synced for your registered meter ID.
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateConsumerMode('normal')}
-                  disabled={isUpdatingMode}
-                  className="w-full min-h-[50px] p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left flex items-center justify-between text-xs transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
-                    <RotateCcw className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>Standard Household Load</span>
-                  </span>
-                  <span className="font-mono text-slate-500 dark:text-slate-400 shrink-0">
-                    {(meter.sanctionedLoadKw * 0.48).toFixed(1)} kW
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleUpdateConsumerMode('vacation')}
-                  disabled={isUpdatingMode}
-                  className="w-full min-h-[50px] p-3 rounded-lg border border-sky-200 dark:border-sky-800/80 bg-sky-50/40 dark:bg-sky-950/30 hover:bg-sky-100/50 dark:hover:bg-sky-900/40 text-left flex items-center justify-between text-xs transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 font-medium text-sky-900 dark:text-sky-200">
-                    <ShieldCheck className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                    <span>Enable Vacation / Away Mode</span>
-                  </span>
-                  <span className="font-mono text-sky-700 dark:text-sky-400 shrink-0">0.1 L/h · 0.11 kW</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleUpdateConsumerMode('heavy_appliance')}
-                  disabled={isUpdatingMode}
-                  className="w-full min-h-[50px] p-3 rounded-lg border border-amber-200 dark:border-amber-800/80 bg-amber-50/40 dark:bg-amber-950/30 hover:bg-amber-100/50 dark:hover:bg-amber-900/40 text-left flex items-center justify-between text-xs transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 font-medium text-amber-900 dark:text-amber-200">
-                    <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span>Simulate Heavy EV / HVAC Overload</span>
-                  </span>
-                  <span className="font-mono text-amber-700 dark:text-amber-400 shrink-0">
-                    {(meter.sanctionedLoadKw * 2.1).toFixed(1)} kW
-                  </span>
-                </button>
+              <div className="space-y-2.5 text-xs font-mono tabular-nums">
+                <div className="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                  <span className="font-sans text-slate-500 dark:text-slate-400">Meter ID</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{meter.id}</span>
+                </div>
+                <div className="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                  <span className="font-sans text-slate-500 dark:text-slate-400">Sanctioned Load</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{meter.sanctionedLoadKw.toFixed(1)} kW</span>
+                </div>
+                <div className="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                  <span className="font-sans text-slate-500 dark:text-slate-400">Overuse Threshold (1.25×)</span>
+                  <span className="font-semibold text-amber-700 dark:text-amber-400">{overuseThresholdKw.toFixed(2)} kW</span>
+                </div>
+                <div className="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                  <span className="font-sans text-slate-500 dark:text-slate-400">Account Classification</span>
+                  <span className="font-semibold capitalize text-slate-900 dark:text-white">{meter.classification}</span>
+                </div>
               </div>
-
-              <AnimatePresence>
-                {feedbackMessage && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                    className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-2"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>{feedbackMessage}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
 
             {/* Billing & Contract Summary Card */}
