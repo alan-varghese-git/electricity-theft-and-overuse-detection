@@ -54,3 +54,22 @@ pip install -r ml/requirements.txt
 `f0_power_kw`, `f1_water_lph`, `f2_sanctioned_kw`, `f3_load_ratio`, `f4_oci_index`, `f5_cross_utility_divergence`, `f6_diurnal_deviation`, `f7_consecutive_overuse_hrs`, `f8_voltage_stability_idx`, `f9_power_factor`.
 
 TypeScript evaluates split conditions using IEEE 754 `float32` (`Math.fround`) to match XGBoost's C++ inference exactly, and computes real cover-weighted Saabas tree-path contributions whose sum plus the class base score equals the exact raw margin.
+
+## Semi-Synthetic SGCC Benchmark (`ml/sgcc_semisynthetic.py`)
+
+Standalone evaluation script (**does not modify `src/model/*` or the app**). All outputs are labelled:
+`"semi-synthetic: real SGCC electricity, synthetic water and theft"`.
+
+- Uses only SGCC customers originally labelled normal (`FLAG == 0`); note that some may still be undetected thieves.
+- Generates daily water from each customer's original electricity consumption (household differences, strong noise, leaks, missing days, and disagreement windows).
+- Injects electricity-only theft (partial reduction, zero periods, random scaling) while leaving water unchanged, alongside honest low-use windows (vacancy and energy saving).
+- Splits strictly by customer and compares `electricity_only` vs. `electricity_plus_water` XGBoost across water noise levels using precision, recall, F1, and PR-AUC.
+
+```bash
+python3 ml/sgcc_semisynthetic.py \
+  --csv /path/to/sgcc/data.csv \
+  --noise-levels 0.25 0.50 0.80 1.20 \
+  --out-json ml/data/sgcc_semisynthetic_results.json \
+  --out-csv ml/data/sgcc_semisynthetic_summary.csv
+```
+
